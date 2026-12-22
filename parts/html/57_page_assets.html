@@ -1,0 +1,56 @@
+<div id="pg-assets" style="display:none">
+<style>
+.as-w{position:relative;flex:1;min-width:260px}.as-w input{width:100%;box-sizing:border-box}
+.as-l{display:none;position:absolute;z-index:30;inset-inline:0;top:100%;max-height:280px;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.as-opt{padding:7px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--bd)}.as-opt:hover{background:var(--acc-soft)}
+.as-bar{height:8px;border-radius:4px;background:var(--acc);min-width:2px}
+@media print{#pg-assets>.card:not(#as-rep-c),#pg-assets>.grid,#pg-assets>.two,#pg-assets>.nx,#as-rep-c .no-print{display:none!important}#as-rep-c .sc{max-height:none!important;overflow:visible!important}}
+.as-f{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:10px}.as-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:700}.as-f select,.as-f input{min-width:150px}
+</style>
+<div class="card">
+  <h2>مراقبة حالة الأصول</h2>
+  <div class="sm" id="as-note"></div>
+  <div class="sl-filters">
+    <label class="as-w" id="as-item-w">الصنف (اكتب الكود أو جزءًا من الاسم)<input type="search" id="as-item" autocomplete="off"><div class="as-l" id="as-item-l"></div></label>
+    <label class="as-w" id="as-place-w">المكان (اكتب الكود أو جزءًا من الاسم)<input type="search" id="as-place" autocomplete="off"><div class="as-l" id="as-place-l"></div></label>
+    <button type="button" class="icon-btn no-print" id="as-clear">مسح الاختيار</button>
+  </div>
+</div>
+<div class="card" id="as-sel-c">
+  <h2 id="as-sel-h"></h2>
+  <div class="sm" id="as-sel-n"></div>
+  <div class="sc" style="max-height:360px;overflow-y:auto;margin-top:10px"><table id="as-sel-t"></table></div>
+  <div id="as-form" style="display:none;margin-top:14px">
+    <h3>نقل صنف من مكان إلى مكان آخر</h3>
+    <div class="as-f">
+      <label>من مكان <select id="as-from"></select></label>
+      <label>إلى مكان آخر <select id="as-to"></select></label>
+      <label>الكمية <input type="number" id="as-qty" min="1" step="1" value="1"></label>
+      <label>ملاحظة <input type="text" id="as-tnote" autocomplete="off"></label>
+      <button type="button" class="icon-btn" id="as-go">تسجيل النقل</button>
+    </div>
+    <div class="sm" id="as-msg"></div>
+  </div>
+</div>
+<div class="grid" id="as-kpi"></div>
+<div class="two">
+  <div class="card"><h2>حسب الدور</h2><div class="sc"><table id="as-floor"></table></div></div>
+  <div class="card"><h2>أعلى 10 أماكن بالعدد</h2><div class="sc"><table id="as-topp"></table></div></div>
+</div>
+<div class="card"><h2>أعلى 10 أصناف بالعدد</h2><div class="sc"><table id="as-topi"></table></div></div>
+<div class="card" id="as-rep-c">
+  <h2>تقرير الأصناف المطابقة</h2>
+  <div class="sm" id="as-rep-n"></div>
+  <div style="margin:10px 0"><button type="button" class="icon-btn no-print" id="as-rep-dl">تنزيل التقرير (Excel)</button> <span class="sm no-print" id="as-rep-msg"></span></div>
+  <div class="sc" style="max-height:480px;overflow-y:auto"><table id="as-rep"></table></div>
+  <div class="sm no-print">عند الطباعة أو الحفظ كـ PDF من هذه الصفحة يُطبع هذا التقرير فقط.</div>
+</div>
+<div class="card"><h2>أرصدة سالبة تحتاج مراجعة</h2><div class="sm">المباع أو المنقول من مكان أكثر من الكمية المسجلة فيه.</div><div class="sc" style="max-height:300px;overflow-y:auto"><table id="as-neg"></table></div></div>
+<div class="card">
+  <h2>سجل النقل</h2>
+  <div class="sm">الملف الأصلي لا يتغير من الصفحة. تُحفظ عمليات النقل هنا، ثم نزّلها والصقها في ملف الأصول داخل شيت جديد اسمه Transfers (بنفس العناوين)، وحمّل الملف مجددًا لتصبح جزءًا من البيانات الأصلية.</div>
+  <div style="margin:10px 0"><button type="button" class="icon-btn no-print" id="as-dl">تنزيل سجل النقل (Excel)</button> <span class="sm" id="as-dl-msg"></span></div>
+  <div class="sc" style="max-height:360px;overflow-y:auto"><table id="as-log"></table></div>
+</div>
+<div class="nx"><button type="button" data-go="salaries">→ الصفحة السابقة: تحليل الرواتب</button></div>
+</div>

@@ -1,0 +1,4 @@
+askLang();
+crLang();
+
+applyLang();

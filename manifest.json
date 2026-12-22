@@ -1,0 +1,76 @@
+{
+  "head": "parts/html/00_head.html",
+  "css": "parts/styles.css",
+  "html": [
+    "parts/html/10_shell.html",
+    "parts/html/20_page_overview.html",
+    "parts/html/30_page_fb.html",
+    "parts/html/40_page_history.html",
+    "parts/html/50_page_budget.html",
+    "parts/html/55_page_salaries.html",
+    "parts/html/57_page_assets.html",
+    "parts/html/60_page_review.html"
+  ],
+  "scripts_open": "parts/html/90_scripts_open.html",
+  "js": [
+    "parts/js/00_core_helpers.js",
+    "parts/js/10_i18n_dict.js",
+    "parts/js/10b_i18n_salaries.js",
+    "parts/js/10c_i18n_assets.js",
+    "parts/js/11_i18n_engine.js",
+    "parts/js/20_ui_shell.js",
+    "parts/js/25_state_and_helpers.js",
+    "parts/js/30_fb_data.js",
+    "parts/js/35_salaries_data.js",
+    "parts/js/36_assets.js",
+    "parts/js/40_navigation.js",
+    "parts/js/45_data_load.js",
+    "parts/js/50_render_overview.js",
+    "parts/js/55_fb_page.js",
+    "parts/js/58_salaries_page.js",
+    "parts/js/59_salaries_checks.js",
+    "parts/js/60_audit_findings.js",
+    "parts/js/65_overview_charts.js",
+    "parts/js/70_yoy_page.js",
+    "parts/js/75_budget_page.js",
+    "parts/js/80_history_page.js",
+    "parts/js/85_ask_engine.js",
+    "parts/js/86_ask_voice_and_log.js",
+    "parts/js/87_ask_ai_providers.js",
+    "parts/js/90_audit_custom_rules.js",
+    "parts/js/99_init.js"
+  ],
+  "close": "parts/html/99_close.html",
+  "logo": "assets/logo.datauri.txt",
+  "output": "../hotel_pl_dashboard.html",
+  "pages": [
+    {
+      "id": "overview",
+      "label": "الإحصائيات"
+    },
+    {
+      "id": "fb",
+      "label": "تحليل إيرادات F&B"
+    },
+    {
+      "id": "history",
+      "label": "مقارنة العام السابق"
+    },
+    {
+      "id": "budget",
+      "label": "مقارنة الميزانية"
+    },
+    {
+      "id": "review",
+      "label": "تقرير المراجعة"
+    },
+    {
+      "id": "salaries",
+      "label": "تحليل الرواتب"
+    },
+    {
+      "id": "assets",
+      "label": "مراقبة الأصول"
+    }
+  ]
+}

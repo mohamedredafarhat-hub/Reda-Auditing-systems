@@ -1,0 +1,33 @@
+function anomalies(P){
+  const inP=i=>P.cur.includes(i),rows=[],HOTEL='الفندق ككل';
+  const T={ob:'مصروف أعلى من الميزانية',rb:'إيراد أقل من الميزانية',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',cr:'قاعدة مخصصة'};
+  const add=(t,dept,acct,m,act,ref,basis,ui)=>{const ok=act!=null&&ref!=null;rows.push({t,dept,acct,m,act,ref,basis,ui,diff:ok?act-ref:null,pct:ok?dl(act,ref):null})};
+  SP.filter(x=>inP(x.i)).forEach(x=>add(x.up?'up':'dn',x.a.dept,x.a.name,lab(x.i),x.v,x.md,'متوسط ستة شهور سابقة'));
+  P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>20)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
+  Object.values(ACC).filter(a=>a.g==='Revenue').forEach(a=>{const nz=IDX.filter(i=>(a.s[i]||0)!==0);if(nz.length>=6&&nz[nz.length-1]<=LAST-2)add('st',a.dept,a.name,lab(nz[nz.length-1]),null,null,'')});
+  P.cur.filter(i=>Math.abs(sm([i],'Alloc'))>100).forEach(i=>add('al',HOTEL,'صافي تحويلات الأقسام',lab(i),sm([i],'Alloc'),0,'صفر',1));
+  NEG.filter(o=>inP(o.i)).forEach(o=>add('ng',o.dept,o.name,lab(o.i),o.amt,null,''));
+  if(HASB){const bm=P.cur.filter(i=>BM[i]);
+    if(bm.length){const per=bm.length>1?lab(bm[0])+' – '+lab(bm[bm.length-1]):lab(bm[0]);
+      for(const no in BACC){const b=BACC[no];if(b.g==='Alloc'||b.g==='NonOp')continue;
+        const bv=bm.reduce((s,i)=>s+(b.s[i]||0),0),av=bm.reduce((s,i)=>s+((((ACC[no]||{}).s)||{})[i]||0),0),df=av-bv;
+        if(b.g==='Revenue'){if(bv>1e5&&av<.8*bv)add('rb',b.dept,b.name,per,av,bv,'الميزانية')}
+        else if((bv>0&&av>1.25*bv&&df>5e4)||(bv<=0&&df>5e4))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
+  crRows(P).forEach(x=>rows.push(x));
+  const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
+  $('#an-sum').innerHTML=Object.keys(T).filter(t=>counts[t]).map(t=>`<span class="an-chip">${T[t]}: ${counts[t]}</span>`).join('');
+  const sel=$('#an-type').value,all=$('#an-all').checked;let out=[];
+  for(const t of Object.keys(T)){if(sel&&sel!==t)continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}
+  const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
+  const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='cr'?'warn':'neg'));
+  const head='<tr><th class="tl">اسم الحساب</th><th class="tl">نوع الملاحظة</th><th class="tl">الشهر</th><th>الفعلي</th><th class="tl">مقارنة بـ</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
+  if(!out.length){$('#an').innerHTML=head+'<tr><td colspan="8" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
+  const by={};out.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
+  const depts=Object.keys(by).sort((a,b)=>(a===HOTEL?-1:b===HOTEL?1:by[b].length-by[a].length||a.localeCompare(b)));
+  const to=Object.keys(T);let h=head;
+  for(const d of depts){
+    h+=`<tr class="grp"><td colspan="8">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
+    by[d].sort((a,b)=>String(a.acct).localeCompare(String(b.acct))||to.indexOf(a.t)-to.indexOf(b.t)).forEach(r=>{
+      h+=`<tr><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.lbl?'<bdi>'+htmlEsc(r.lbl)+'</bdi>':T[r.t]}</td><td class="tl">${r.m}</td><td>${f(r.act)}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`})}
+  $('#an').innerHTML=h;
+}

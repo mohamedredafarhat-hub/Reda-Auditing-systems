@@ -1,0 +1,18 @@
+let M,ACC,DR,IDX,LAST,SP,NEG,SEL=[],ch={},NROWS=0,NFB=0,NUNM=0,FILES='',BM={},BACC={},BDR={},HASB=false;
+let FBR=[],FBMAP={},FBSUM=null,FBRPT=null,FBUNM=0,fbCharts={},FB_TABLE_METRIC='revenue';
+const lab=i=>MN[i%12]+' '+Math.floor(i/12);
+const MIN_Y=2023;
+const mshort=i=>fbMonthName(((i%12)+12)%12);
+const f2=v=>(v/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const k0=v=>Math.round(v).toLocaleString('en-US');
+const fx=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sm=(ix,g,S=M)=>ix.reduce((a,i)=>a+((S[i]||{})[g]||0),0);
+const kp=(ix,S=M)=>{const rev=sm(ix,'Revenue',S),exp=OPX.reduce((a,g)=>a+sm(ix,g,S),0),no=sm(ix,'NonOp',S),net=rev-exp-no;return{rev,exp,no,pr:rev-exp,net,mg:rev?(rev-exp)/rev*100:0,ng:rev?net/rev*100:0}};
+const dl=(a,b)=>b?(a-b)/Math.abs(b)*100:null;
+const chip=(p,inv)=>p==null?'<span class="mut">—</span>':`<span class="chip ${(p>=0)!==!!inv?'pos':'neg'}">${p>=0?'+':''}${p.toFixed(1)}%</span>`;
+const pp=d=>`<span class="chip ${d>=0?'pos':'neg'}">${d>=0?'+':''}${d.toFixed(1)} نقطة</span>`;
+const has=ix=>ix.some(i=>M[i]);
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const nk=(d,n)=>String(d||'').trim().toLowerCase()+'|'+String(n||'').trim().toLowerCase();
+const htmlEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const ymOf=v=>{let d;if(typeof v==='number')d=new Date(Math.round((v-25569)*864e5));else if(v instanceof Date)d=v;else{d=new Date(v);if(isNaN(d))return null}return d.getUTCFullYear()*12+d.getUTCMonth()};

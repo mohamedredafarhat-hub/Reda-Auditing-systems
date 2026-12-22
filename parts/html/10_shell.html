@@ -1,0 +1,64 @@
+
+</head>
+<body>
+<div class="w">
+<div class="top">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <img src="{{LOGO_DATAURI}}" alt="MCDR Logo" style="height:52px;width:auto;border-radius:6px;background:#fff;padding:2px;border:1px solid var(--bd);">
+    <div>
+      <h1 style="display: flex; align-items: center; gap: 12px;"><svg width="36" height="36" viewBox="0 0 100 100" style="vertical-align: middle; flex-shrink: 0;" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="50,10 90,75 10,75" fill="#105129"/>
+  <polygon points="50,10 50,75 90,75" fill="#0d4221" opacity="0.3"/>
+  <path d="M15,80 L50,45 L85,80 L70,80 L50,60 L30,80 Z" fill="#272C6A"/>
+  <rect x="10" y="85" width="80" height="8" fill="#272C6A"/>
+</svg> <div><div>لوحة مراجعة الأداء المالي للفندق</div><div style="font-size: 11.5px; font-weight: 500; color: var(--mut); margin-top: 2px;">شركة مصر للمقاصة والإيداع والقيد المركزي (MCDR)</div></div></h1>
+      <div class="mut">نسخة تجريبية: الصفحة تقرأ ملفات Excel داخل المتصفح فقط، ولا يُرفع شيء لأي خادم.</div>
+    </div>
+  </div>
+  <div class="actions no-print">
+    <button type="button" class="icon-btn" id="theme-btn" title="تبديل المظهر">🌓 <span>المظهر</span></button>
+    <div class="lang"><button type="button" data-lang="en">English</button><button type="button" data-lang="ar">عربي</button></div>
+  </div>
+</div>
+
+<div id="app">
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="nav">
+      {{NAV_BUTTONS}}
+    <button type="button" class="icon-btn ask-btn" id="ask-btn">🔍 <span>اسأل عن أي معلومة</span></button></div>
+    <div class="period-filters">
+      <div class="bar" id="pl-period-filter">
+        <label>السنة <select id="y"></select></label>
+        <label>الشهر <select id="m"></select></label>
+        <span class="sm" id="pl" style="margin:0;font-weight:600"></span>
+      </div>
+      <div class="bar" id="fb-period-filter" style="display:none">
+        <label>سنة F&amp;B <select id="fb-y"></select></label>
+        <label>شهر F&amp;B <select id="fb-m"></select></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="ask-panel" style="display:none">
+  <div class="ask-row">
+    <input type="search" id="ask-q" autocomplete="off">
+    <button type="button" class="icon-btn" id="ask-go">🔍 <span>بحث</span></button>
+    <button type="button" class="icon-btn" id="ask-mic" style="display:none">🎤</button>
+    <button type="button" class="icon-btn" id="say-stop" style="display:none">⏹ <span>إيقاف القراءة</span></button>
+  </div>
+  <div class="ask-row" style="margin-top:8px">
+    <select id="ai-prov"><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select>
+    <button type="button" class="icon-btn" id="ask-ai">🤖 <span class="ai-l">اسأل الذكاء الاصطناعي</span><span class="ai-s" style="display:none">إيقاف</span></button>
+  </div>
+  <details id="ai-set" class="ai-set"><summary>ربط نماذج ذكاء اصطناعي أخرى</summary>
+    <div class="sm" id="ai-note"></div>
+    <div id="ai-keys" class="ask-row" style="margin-top:8px"><label><span id="lb-key"></span> <input type="password" id="ai-key" autocomplete="off"></label><label><span id="lb-model"></span> <input type="text" id="ai-model"></label><label><input type="checkbox" id="ai-rem"> <span id="lb-rem"></span></label></div>
+  </details>
+  <div class="ask-ex" id="ask-ex"></div>
+  <div class="sm" id="ask-hint"></div>
+  <div class="ask-row" id="ask-filter" style="margin:10px 0 6px"></div>
+  <div id="ask-out"></div>
+  <div class="sm"><b>البحث المحلي</b>: يعمل داخل المتصفح ولا يرسل أي بيانات. <b>الذكاء الاصطناعي</b>: يرسل سؤالك وأرقامًا ملخصة فقط وليس كل الصفوف، وقد يخطئ، فراجع الأرقام.</div>
+</div>
