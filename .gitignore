@@ -1,0 +1,8 @@
+out.html
+dist/
+node_modules/
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+.DS_Store
