@@ -264,3 +264,36 @@ a.icon-btn{text-decoration:none;display:inline-block}
   #as-rep-c thead{display:table-header-group}
   #as-rep-c tr{break-inside:avoid}
 }
+/* Department cards for recruits and leavers */
+.sl-dept-list{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.sl-dept-card{
+  background:var(--card-alt);border:1px solid var(--bd);
+  border-radius:12px;padding:12px 14px;min-width:0
+}
+.sl-dept-head{
+  display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:10px;
+  padding-bottom:10px;border-bottom:1px solid var(--bd)
+}
+.sl-dept-name{font-size:15px;font-weight:700;color:var(--fg)}
+.sl-dept-stats{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
+.sl-dept-stat{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:999px;
+  background:var(--card);border:1px solid var(--bd);
+  color:var(--fg);font-weight:600;white-space:nowrap
+}
+.sl-dept-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin-top:12px
+}
+.sl-dept-col{min-width:0}
+.sl-dept-col h4{margin:0 0 6px;font-size:13px;font-weight:700}
+.sl-dept-empty{
+  padding:10px 12px;border-radius:8px;border:1px dashed var(--bd);
+  background:var(--card);color:var(--mut);font-size:12px
+}
+@media (max-width:640px){
+  .sl-dept-grid{grid-template-columns:minmax(0,1fr)}
+  .sl-dept-head{gap:8px}
+}
