@@ -210,7 +210,6 @@ function slLang(){
   slFillMonths(f,t);slFillFilters(false);
 }
 ['#sl-from','#sl-to','#sl-pl','#sl-dep','#sl-sec'].forEach(id=>$(id).addEventListener('change',()=>{
-  if(id==='#sl-from'||id==='#sl-to'){const a=$('#sl-from'),b=$('#sl-to');if(+a.value>+b.value){const x=a.value;a.value=b.value;b.value=x}}
   if(id==='#sl-pl'||id==='#sl-dep')slFillFilters(false);else if(id==='#sl-sec')slFillEmp();
   slSelEmp=null;drawSalaries();
 }));
