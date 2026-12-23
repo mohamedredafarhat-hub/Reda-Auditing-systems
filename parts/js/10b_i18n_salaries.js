@@ -165,3 +165,4 @@ Object.assign(EN,{
   "كل الملاحظات": "All findings",
   "باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.": "The other pages need the data file (P&L) and the chart of accounts.",
 });
+Object.assign(EN,{"كل السنوات":"All years"});
