@@ -80,10 +80,10 @@ function slEvents(){
 // ---- filters ----
 function slSel(){
   const v=id=>($(id)||{}).value||'';
-  return{from:+v('#sl-from')||0,to:+v('#sl-to')||0,pl:v('#sl-pl'),dep:v('#sl-dep'),sec:v('#sl-sec'),emp:v('#sl-en')};
+  return{year:+v('#sl-from')||0,month:+v('#sl-to')||0,pl:v('#sl-pl'),dep:v('#sl-dep'),sec:v('#sl-sec'),emp:v('#sl-en')};
 }
 const slMatchAttr=(r,S)=>(!S.pl||r.pl===S.pl)&&(!S.dep||r.dep===S.dep)&&(!S.sec||r.sec===S.sec)&&(!S.emp||r.code===S.emp);
-const slInRange=(i,S)=>(!S.from||i>=S.from)&&(!S.to||i<=S.to);
+const slInRange=(i,S)=>(!S.year||Math.floor(i/12)===S.year)&&(!S.month||i%12+1===S.month);
 const slRows=S=>SAL.rows.filter(r=>slInRange(r.i,S)&&slMatchAttr(r,S));
 
 function slOpts(sel,vals,keep,allLabel){
@@ -94,11 +94,12 @@ function slOpts(sel,vals,keep,allLabel){
 }
 const slUniq=a=>[...new Set(a)].filter(Boolean).sort((x,y)=>x.localeCompare(y));
 
-function slFillMonths(keepFrom,keepTo){
-  const ms=SAL.months,mo=ms.map(i=>`<option value="${i}">${slLab(i)}</option>`).join('');
-  $('#sl-from').innerHTML=mo;$('#sl-to').innerHTML=mo;
-  $('#sl-from').value=keepFrom&&ms.includes(+keepFrom)?keepFrom:ms[0];
-  $('#sl-to').value=keepTo&&ms.includes(+keepTo)?keepTo:ms[ms.length-1];
+function slFillMonths(keepYear,keepMonth){
+  const years=[...new Set(SAL.months.map(i=>Math.floor(i/12)))].sort((a,b)=>a-b);
+  $('#sl-from').innerHTML='<option value="0">'+tr('كل السنوات')+'</option>'+years.map(y=>'<option value="'+y+'">'+y+'</option>').join('');
+  $('#sl-to').innerHTML='<option value="0">'+tr('كل الشهور المتاحة')+'</option>'+Array.from({length:12},(_,m)=>'<option value="'+(m+1)+'">'+fbMonthName(m)+'</option>').join('');
+  $('#sl-from').value=years.includes(+keepYear)?String(keepYear):'0';
+  $('#sl-to').value=+keepMonth>=1&&+keepMonth<=12?String(keepMonth):'0';
 }
 // Cascading dropdowns: P&L dept -> department -> section
 function slFillFilters(first){
