@@ -15,7 +15,7 @@ function slThemeColors(){const cs=getComputedStyle(document.documentElement);Cha
 
 function drawSalaries(){
   Object.values(slCharts).forEach(c=>c&&c.destroy());slCharts={};
-  ['#sl-kpi','#sl-insights','#sl-month','#sl-pivot','#sl-growth','#sl-emp','#sl-jl-kpi','#sl-jl-month','#sl-join','#sl-leave','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
+  ['#sl-kpi','#sl-insights','#sl-month','#sl-pivot','#sl-growth','#sl-emp','#sl-jl-kpi','#sl-jl-month','#sl-jl-depts','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
   $('#sl-edet').style.display='none';
   slSyncSlicers();
   if(!SAL.rows.length){$('#sl-note').textContent=tr('لم يتم تحميل ملف الرواتب بعد. اختر ملف الرواتب (شيت Data) مع باقي الملفات.');return}
@@ -142,13 +142,34 @@ function slDrawJL(S){
   $('#sl-jl-note').textContent=`${tr('التعيين: أول ظهور للموظف في الرواتب بعد أول شهر في البيانات')} (${slLab(first)}). ${tr('المغادرة: آخر شهر استلم فيه راتبًا قبل آخر شهر في البيانات')} (${slLab(last)}). ${tr('الموظفون الموجودون في أول شهر يُحسبون رصيدًا افتتاحيًا، ولا يمكن معرفة من عُيّن منهم قبل ذلك.')}`;
   const mh=[tr('الشهر'),tr('عدد الموظفين'),tr('تم تعيينهم'),tr('غادروا بعد هذا الشهر'),tr('صافي التغير في العدد')];
   $('#sl-jl-month').innerHTML=slTbl(mh,ms.map(i=>{const j=jm[i]||0,l=lm[i]||0;return`<tr>${slTd(slLab(i),'tl')}${slTd(k0(hc[i]||0))}${slTd(j||'—')}${slTd(l||'—')}${slTd(j-l?((j-l>0?'+':'')+(j-l)):'—')}</tr>`}));
-  const jh=[tr('الاسم'),tr('كود الموظف'),tr('الوظيفة'),tr('القسم الفرعي'),tr('الإدارة'),tr('أول شهر راتب'),tr('الإجمالي'),tr('ملاحظة')];
-  $('#sl-join').innerHTML=slTbl(jh,J.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(htmlEsc(x.row.dep),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}${slTd(x.rejoin?tr('عاد بعد انقطاع'):'—','tl')}</tr>`));
-  $('#sl-join-h').textContent=`${tr('أسماء من تم تعيينهم')} (${J.length})`;
-  const lh=[tr('الاسم'),tr('كود الموظف'),tr('الوظيفة'),tr('القسم الفرعي'),tr('الإدارة'),tr('آخر شهر راتب'),tr('آخر إجمالي'),tr('آخر صافي'),tr('عدد أشهر الرواتب')];
-  $('#sl-leave').innerHTML=slTbl(lh,L.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(htmlEsc(x.row.dep),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}${slTd(k0(x.row.net))}${slTd(x.n)}</tr>`));
-  $('#sl-leave-h').textContent=`${tr('أسماء من غادروا')} (${L.length})`;
-  const T=SAL.T.filter(ok).sort((a,b)=>b.i-a.i);
+ const jh=[tr('الاسم'),tr('كود الموظف'),tr('الوظيفة'),tr('القسم الفرعي'),tr('أول شهر راتب'),tr('الإجمالي'),tr('ملاحظة')];
+  const lh=[tr('الاسم'),tr('كود الموظف'),tr('الوظيفة'),tr('القسم الفرعي'),tr('آخر شهر راتب'),tr('آخر إجمالي'),tr('آخر صافي'),tr('عدد أشهر الرواتب')];
+  const dm={};
+  const gd=d=>{const k=d||'—';return dm[k]=dm[k]||{dep:k,hc:{},J:[],L:[]}};
+  SAL.rows.forEach(r=>{if(slInRange(r.i,S)&&slMatchAttr(r,S)){const o=gd(r.dep);o.hc[r.i]=(o.hc[r.i]||0)+1}});
+  J.forEach(x=>gd(x.row.dep).J.push(x));
+  L.forEach(x=>gd(x.row.dep).L.push(x));
+  const depts=Object.values(dm).sort((a,b)=>(b.J.length+b.L.length)-(a.J.length+a.L.length)||a.dep.localeCompare(b.dep));
+  $('#sl-jl-depts').innerHTML=depts.map(d=>{
+    const avg=ms.length?ms.reduce((a,i)=>a+(d.hc[i]||0),0)/ms.length:0;
+    const jHtml=d.J.length?`<div class="sc" style="max-height:360px;overflow-y:auto">${slTbl(jh,d.J.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}${slTd(x.rejoin?tr('عاد بعد انقطاع'):'—','tl')}</tr>`))}</div>`:`<div class="sl-dept-empty">${tr('لا يوجد تعيينات في هذا القسم.')}</div>`;
+    const lHtml=d.L.length?`<div class="sc" style="max-height:360px;overflow-y:auto">${slTbl(lh,d.L.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}${slTd(k0(x.row.net))}${slTd(x.n)}</tr>`))}</div>`:`<div class="sl-dept-empty">${tr('لا يوجد مغادرات في هذا القسم.')}</div>`;
+    return `<div class="sl-dept-card">
+      <div class="sl-dept-head">
+        <span class="sl-dept-name">${htmlEsc(d.dep)}</span>
+        <div class="sl-dept-stats">
+          <span class="sl-dept-stat">${tr('متوسط العدد الشهري')}: ${avg.toFixed(1)}</span>
+          <span class="chip ${d.J.length?'pos':'nt'}">${tr('تم تعيينهم')}: ${d.J.length}</span>
+          <span class="chip ${d.L.length?'neg':'nt'}">${tr('غادروا')}: ${d.L.length}</span>
+        </div>
+      </div>
+      <div class="sl-dept-grid">
+        <div class="sl-dept-col"><h4>${tr('أسماء من تم تعيينهم')} (${d.J.length})</h4>${jHtml}</div>
+        <div class="sl-dept-col"><h4>${tr('أسماء من غادروا')} (${d.L.length})</h4>${lHtml}</div>
+      </div>
+    </div>`;
+  }).join('');
+     const T=SAL.T.filter(ok).sort((a,b)=>b.i-a.i);
   $('#sl-trf-h').textContent=`${tr('النقل بين الأقسام')} (${T.length})`;
   $('#sl-trf').innerHTML=slTbl([tr('الاسم'),tr('كود الموظف'),tr('من قسم'),tr('إلى قسم'),tr('في شهر'),tr('الإجمالي')],T.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.from),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}</tr>`));
 }
