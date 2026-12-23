@@ -197,3 +197,70 @@ a.icon-btn{text-decoration:none;display:inline-block}
 .chip.nt{background:var(--acc-soft);color:var(--acc)}
 .sc tr.clk{cursor:pointer}
 .sc tr.clk:hover td{background:var(--acc-soft)}
+
+/* Salary section navigation */
+.sl-jump{
+  display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;
+  padding:6px 2px 10px;margin-bottom:12px;scrollbar-width:thin
+}
+.sl-jump button{
+  flex:0 0 auto;border-radius:999px;padding:6px 12px;
+  font-size:12px;font-weight:600;cursor:pointer
+}
+.sl-jump button:hover{background:var(--acc-soft);border-color:var(--acc)}
+#pg-salaries [id^="sl-sec-"]{scroll-margin-top:110px}
+
+/* Asset search and transfer form */
+.as-w{position:relative;flex:1;min-width:240px}
+.as-w input{width:100%}
+.as-l{
+  display:none;position:absolute;z-index:30;inset-inline:0;top:100%;
+  max-height:280px;overflow-y:auto;background:var(--card);
+  border:1px solid var(--bd);border-radius:10px;box-shadow:var(--shadow)
+}
+.as-opt{padding:9px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--bd)}
+.as-opt:hover{background:var(--acc-soft)}
+.as-bar{height:8px;border-radius:4px;background:var(--acc);min-width:2px}
+.as-f{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:10px}
+.as-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:700}
+.as-f select,.as-f input{min-width:150px}
+#as-form{
+  padding:14px;background:var(--card-alt);border:1px solid var(--bd);border-radius:12px
+}
+#as-form h3{margin:0 0 8px}
+#as-go{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* Tables and narrow screens */
+.sc{max-width:100%;min-width:0;overscroll-behavior-inline:contain}
+.sc th{position:sticky;top:0;z-index:1}
+.sc td,.sc th{padding:8px 12px}
+.two>.card,.grid>.card{min-width:0}
+@media (max-width:640px){
+  .w{padding:10px}
+  .card{padding:14px 12px;border-radius:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .grid .card{padding:10px}
+  .big{font-size:17px;overflow-wrap:anywhere}
+  .spark{display:none}
+  .two{grid-template-columns:minmax(0,1fr);gap:0}
+  .nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:4px}
+  .nav button{white-space:nowrap;padding:6px 10px}
+  .sticky-inner,.period-filters{min-width:0;max-width:100%}
+  .sl-filters,.as-f{gap:8px}
+  .sl-filters label,.as-f label{flex:1 1 135px;min-width:0}
+  .sl-filters select,.sl-filters input,.as-f select,.as-f input{min-width:0;width:100%}
+  .as-w{min-width:0}
+  .sc th,.sc td{padding:6px 8px;font-size:12px}
+  .cv{height:250px}
+  #pg-salaries [id^="sl-sec-"]{scroll-margin-top:150px}
+}
+@media print{
+  #pg-assets>.card:not(#as-rep-c),#pg-assets>.grid,#pg-assets>.two,#pg-assets>.nx,
+  #as-rep-c .no-print{display:none!important}
+  #as-rep-c{box-shadow:none;border:0;padding:0;break-inside:auto}
+  #as-rep-c .sc{max-height:none!important;overflow:visible!important;border:0}
+  #as-rep-c table{min-width:0;font-size:10pt}
+  #as-rep-c th,#as-rep-c td{position:static;white-space:normal;padding:4pt}
+  #as-rep-c thead{display:table-header-group}
+  #as-rep-c tr{break-inside:avoid}
+}
