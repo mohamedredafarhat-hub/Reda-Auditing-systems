@@ -3,8 +3,6 @@
   <h2>تحليل الرواتب</h2>
   <div class="sm" id="sl-note"></div>
   <div class="sl-filters">
-    <label>من شهر <select id="sl-from"></select></label>
-    <label>إلى شهر <select id="sl-to"></select></label>
     <label>قطاع P&amp;L <select id="sl-pl"></select></label>
     <label>الإدارة <select id="sl-dep"></select></label>
     <label>القسم الفرعي <select id="sl-sec"></select></label>
@@ -13,8 +11,20 @@
     <button type="button" class="icon-btn no-print" id="sl-reset">إعادة ضبط الفلاتر</button>
   </div>
 </div>
+<nav class="sl-jump no-print" aria-label="Salary sections">
+  <button type="button" data-sl-jump="sl-sec-summary">نقاط تستحق المراجعة في الرواتب</button>
+  <button type="button" data-sl-jump="sl-sec-month">الإجماليات الشهرية</button>
+  <button type="button" data-sl-jump="sl-sec-growth">نمو المرتبات حسب القطاع والإدارة والقسم الفرعي</button>
+  <button type="button" data-sl-jump="sl-sec-employees">نمو مرتب كل موظف</button>
+  <button type="button" data-sl-jump="sl-sec-events">التعيينات والمغادرات</button>
+  <button type="button" data-sl-jump="sl-sec-findings">ملاحظات المراجعة على سطور المرتبات</button>
+  <button type="button" data-sl-jump="sl-sec-reconcile">مطابقة الرواتب مع P&amp;L ونسبتها من الإيراد والميزانية</button>
+  <button type="button" data-sl-jump="sl-sec-basic">المرتب الأساسي مقابل الإضافات</button>
+  <button type="button" data-sl-jump="sl-sec-title">الأجور حسب الوظيفة</button>
+  <button type="button" data-sl-jump="sl-sec-checks">فحوص الموظفين (موظف وهمي أو بيانات مكررة)</button>
+</nav>
 <div class="grid" id="sl-kpi"></div>
-<div class="card">
+<div class="card" id="sl-sec-summary">
   <h2>نقاط تستحق المراجعة في الرواتب</h2>
   <div class="fb-insights" id="sl-insights"></div>
   <div class="sm">مؤشرات مبنية على بيانات الرواتب المحملة؛ هي نقاط للفحص وليست أسبابًا مؤكدة.</div>
@@ -23,11 +33,11 @@
   <div class="card"><h2>مكونات إجمالي المرتبات شهريًا (بالألف جنيه)</h2><div class="cv"><canvas id="s1"></canvas></div><div class="sm">الصافي + الضرائب + التأمينات + الخصومات + السلف = الإجمالي.</div></div>
   <div class="card"><h2>عدد الموظفين ومتوسط الإجمالي للموظف</h2><div class="cv"><canvas id="s2"></canvas></div></div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-month">
   <h2>الإجماليات الشهرية</h2>
   <div class="sc"><table id="sl-month"></table></div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-growth">
   <h2>نمو المرتبات حسب القطاع والإدارة والقسم الفرعي</h2>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">التجميع حسب</span>
@@ -49,7 +59,7 @@
   <div class="sc"><table id="sl-growth"></table></div>
   <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-employees">
   <h2>نمو مرتب كل موظف</h2>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">الترتيب</span>
@@ -66,7 +76,7 @@
   <div class="cv"><canvas id="s4"></canvas></div>
   <div class="sc" style="margin-top:12px"><table id="sl-edet-t"></table></div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-events">
   <h2>التعيينات والمغادرات</h2>
   <div class="sm" id="sl-jl-note"></div>
   <div class="grid" id="sl-jl-kpi" style="margin-top:12px"></div>
@@ -78,14 +88,14 @@
   <h3 id="sl-trf-h" style="margin:16px 0 6px"></h3>
   <div class="sc" style="max-height:320px;overflow-y:auto"><table id="sl-trf"></table></div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-findings">
   <h2>ملاحظات المراجعة على سطور المرتبات</h2>
   <div class="fb-slicer-bar" id="sl-fsum" role="group"></div>
   <div class="sm" id="sl-find-note"></div>
   <div class="sc" style="max-height:520px;overflow-y:auto"><table id="sl-find"></table></div>
   <div class="sm">القواعد: صافي سالب أو صفر، صافي أقل من 20% من الإجمالي، وتغير الإجمالي 25% أو أكثر (وبفارق 1000 على الأقل) عن الشهر السابق لنفس الموظف.</div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-reconcile">
   <h2>مطابقة الرواتب مع P&amp;L ونسبتها من الإيراد والميزانية</h2>
   <div class="sm" id="sl-rec-note"></div>
   <div class="sc" style="margin-top:10px"><table id="sl-rec"></table></div>
@@ -93,20 +103,20 @@
   <div class="sc"><table id="sl-rec-d"></table></div>
   <div class="sm">فرق الرواتب عن P&amp;L قد يكون طبيعيًا (حصة صاحب العمل في التأمينات، مستحقات، توزيعات). الأرقام نقاط للفحص، والفرق الذي يتجاوز 5% يظهر باللون الأحمر.</div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-basic">
   <h2>المرتب الأساسي مقابل الإضافات</h2>
   <div class="sm" id="sl-bas-note"></div>
   <div class="sc" style="margin-top:10px"><table id="sl-bas"></table></div>
   <h3 style="margin:16px 0 6px">أعلى 10 موظفين في نسبة الإضافات</h3>
   <div class="sc"><table id="sl-bas-e"></table></div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-title">
   <h2>الأجور حسب الوظيفة</h2>
   <div class="sm" id="sl-ttl-note"></div>
   <div class="sc" style="max-height:420px;overflow-y:auto;margin-top:10px"><table id="sl-ttl"></table></div>
   <div class="sm">يظهر باللون الأحمر أي وظيفة فيها 3 موظفين أو أكثر والأعلى فيها يساوي 1.5 مثل الأدنى أو أكثر.</div>
 </div>
-<div class="card">
+<div class="card" id="sl-sec-checks">
   <h2>فحوص الموظفين (موظف وهمي أو بيانات مكررة)</h2>
   <div class="sm" id="sl-chk-note"></div>
   <div class="sc" style="max-height:420px;overflow-y:auto;margin-top:10px"><table id="sl-chk"></table></div>
