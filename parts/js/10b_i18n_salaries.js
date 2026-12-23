@@ -166,3 +166,4 @@ Object.assign(EN,{
   "باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.": "The other pages need the data file (P&L) and the chart of accounts.",
 });
 Object.assign(EN,{"كل السنوات":"All years"});
+Object.assign(EN,{"متوسط العدد الشهري":"Avg. monthly count","لا يوجد تعيينات في هذا القسم.":"No new recruits in this department.","لا يوجد مغادرات في هذا القسم.":"No leavers in this department."});
