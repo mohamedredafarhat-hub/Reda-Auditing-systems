@@ -13,9 +13,7 @@
 </div>
 <nav class="sl-jump no-print" aria-label="Salary sections">
   <button type="button" data-sl-jump="sl-sec-summary">نقاط تستحق المراجعة في الرواتب</button>
-  <button type="button" data-sl-jump="sl-sec-month">الإجماليات الشهرية</button>
   <button type="button" data-sl-jump="sl-sec-growth">نمو المرتبات حسب القطاع والإدارة والقسم الفرعي</button>
-  <button type="button" data-sl-jump="sl-sec-employees">نمو مرتب كل موظف</button>
   <button type="button" data-sl-jump="sl-sec-events">التعيينات والمغادرات</button>
   <button type="button" data-sl-jump="sl-sec-findings">ملاحظات المراجعة على سطور المرتبات</button>
   <button type="button" data-sl-jump="sl-sec-reconcile">مطابقة الرواتب مع P&amp;L ونسبتها من الإيراد والميزانية</button>
@@ -28,14 +26,6 @@
   <h2>نقاط تستحق المراجعة في الرواتب</h2>
   <div class="fb-insights" id="sl-insights"></div>
   <div class="sm">مؤشرات مبنية على بيانات الرواتب المحملة؛ هي نقاط للفحص وليست أسبابًا مؤكدة.</div>
-</div>
-<div class="two">
-  <div class="card"><h2>مكونات إجمالي المرتبات شهريًا (بالألف جنيه)</h2><div class="cv"><canvas id="s1"></canvas></div><div class="sm">الصافي + الضرائب + التأمينات + الخصومات + السلف = الإجمالي.</div></div>
-  <div class="card"><h2>عدد الموظفين ومتوسط الإجمالي للموظف</h2><div class="cv"><canvas id="s2"></canvas></div></div>
-</div>
-<div class="card" id="sl-sec-month">
-  <h2>الإجماليات الشهرية</h2>
-  <div class="sc"><table id="sl-month"></table></div>
 </div>
 <div class="card" id="sl-sec-growth">
   <h2>نمو المرتبات حسب القطاع والإدارة والقسم الفرعي</h2>
@@ -54,13 +44,7 @@
   </div>
   <h3 id="sl-s3-h" style="margin:10px 0 4px"></h3>
   <div class="cv"><canvas id="s3"></canvas></div>
-  <div class="sc" style="margin-top:12px"><table id="sl-pivot"></table></div>
-  <h3 style="margin:16px 0 4px">ملخص النمو بين أول وآخر شهر</h3>
-  <div class="sc"><table id="sl-growth"></table></div>
-  <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
-</div>
-<div class="card" id="sl-sec-employees">
-  <h2>نمو مرتب كل موظف</h2>
+  <h3 style="margin:16px 0 6px">نمو المرتبات والموظفين حسب الإدارة</h3>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">الترتيب</span>
     <button type="button" class="fb-slicer on" data-sl-emp="up" aria-pressed="true">الأعلى زيادة</button>
@@ -68,7 +52,8 @@
     <button type="button" class="fb-slicer" data-sl-emp="all" aria-pressed="false">كل الموظفين بالاسم</button>
   </div>
   <div class="sm" id="sl-emp-note"></div>
-  <div class="sc" style="max-height:520px;overflow-y:auto"><table id="sl-emp"></table></div>
+  <div class="sl-dept-list" id="sl-gdepts"></div>
+  <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
 </div>
 <div class="card" id="sl-edet" style="display:none">
   <h2 id="sl-edet-h"></h2>
@@ -80,7 +65,6 @@
   <h2>التعيينات والمغادرات</h2>
   <div class="sm" id="sl-jl-note"></div>
   <div class="grid" id="sl-jl-kpi" style="margin-top:12px"></div>
-  <div class="sc"><table id="sl-jl-month"></table></div>
   <div class="sl-dept-list" id="sl-jl-depts"></div>
   <h3 id="sl-trf-h" style="margin:16px 0 6px"></h3>
   <div class="sc" style="max-height:320px;overflow-y:auto"><table id="sl-trf"></table></div>
