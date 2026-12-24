@@ -306,3 +306,11 @@ a.icon-btn{text-decoration:none;display:inline-block}
 @media (max-width:640px){
   .sl-dept-head{gap:8px;padding:10px 12px}
 }
+
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;cursor:pointer;font:inherit;color:var(--fg);margin:0}
+.home-card:hover:not(:disabled){border-color:var(--acc)}
+.home-card:disabled{opacity:.55;cursor:default}
+.home-ic{font-size:26px}
+.home-t{font-weight:700;font-size:15px}
+.nx{display:none}

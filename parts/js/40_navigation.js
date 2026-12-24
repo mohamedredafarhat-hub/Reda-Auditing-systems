@@ -1,4 +1,22 @@
-function show(v){const pages={{PAGE_IDS}},pg=pages.includes(v)?v:'overview';for(const k of pages)$('#pg-'+k).style.display=k===pg?'block':'none';document.querySelectorAll('.nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===pg));$('#pl-period-filter').style.display=(pg==='fb'||pg==='salaries'||pg==='assets')?'none':'';$('#fb-period-filter').style.display=pg==='fb'?'':'none';$('#sl-period-filter').style.display=pg==='salaries'?'':'none';if(pg==='salaries')drawSalaries();if(pg==='assets')drawAssets();if(pg==='history'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawHist();if(pg==='budget'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawBudget(periods());if(pg==='fb'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawFB()}
+const SECTIONS=[
+  {t:'الأداء المالي',ic:'📊',p:['overview','history','budget']},
+  {t:'إيرادات F&B',ic:'🍽️',p:['fb']},
+  {t:'الرواتب',ic:'👥',p:['salaries']},
+  {t:'الأصول',ic:'📦',p:['assets']},
+  {t:'تقرير المراجعة',ic:'🔎',p:['review']}];
+function homeStat(id){
+  const pl=typeof IDX!=='undefined'&&IDX&&IDX.length>0;
+  if(id==='overview')return pl?['إيرادات آخر شهر',k0((M[LAST]||{}).Revenue||0)]:null;
+  if(id==='fb')return FBR.length?['سطور الإيرادات',k0(FBR.length)]:null;
+  if(id==='salaries'){if(!SAL.rows.length)return null;const l=SAL.months[SAL.months.length-1];return['إجمالي مرتبات آخر شهر',k0(SAL.rows.reduce((a,r)=>a+(r.i===l?r.earn:0),0))]}
+  if(id==='assets')return AST.ok?['سطور الإدخال',k0(AST.entry.length)]:null;
+  return pl?['ملاحظات تحتاج مراجعة',k0(AN_TOTAL)]:null;
+}
+function drawHome(){
+  $('#home-grid').innerHTML=SECTIONS.map(s=>{const st=homeStat(s.p[0]);return `<button type="button" class="card home-card" data-home="${s.p[0]}"${st?'':' disabled'}><span class="home-ic">${s.ic}</span><span class="home-t">${tr(s.t)}</span>${st?`<span class="big">${st[1]}</span><span class="sm mut">${tr(st[0])}</span>`:`<span class="sm mut">${tr('حمّل ملف البيانات لفتح هذا القسم')}</span>`}</button>`}).join('');
+}
+$('#home-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home]');if(b)go(b.dataset.home)});
+function show(v){const pages={{PAGE_IDS}},pg=pages.includes(v)?v:'home';for(const k of pages)$('#pg-'+k).style.display=k===pg?'block':'none';document.querySelectorAll('.nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===pg));$('#pl-period-filter').style.display=(pg==='home'||pg==='fb'||pg==='salaries'||pg==='assets')?'none':'';$('#fb-period-filter').style.display=pg==='fb'?'':'none';$('#sl-period-filter').style.display=pg==='salaries'?'':'none';if(pg==='salaries')drawSalaries();if(pg==='assets')drawAssets();if(pg==='history'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawHist();if(pg==='budget'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawBudget(periods());if(pg==='fb'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawFB();const sec=SECTIONS.find(s=>s.p.includes(pg));document.querySelectorAll('.nav [data-go]').forEach(b=>{const id=b.dataset.go;b.style.display=(id==='home'?pg!=='home':!!sec&&sec.p.length>1&&sec.p.includes(id))?'':'none'});$('#dz').style.display=pg==='home'?'':'none';if(pg==='home')drawHome();if(pg==='overview'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawCharts()}
 function go(v){try{location.hash=v}catch(e){}show(v);window.scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 addEventListener('hashchange',()=>{if($('#app').style.display==='block')show(location.hash.slice(1))});

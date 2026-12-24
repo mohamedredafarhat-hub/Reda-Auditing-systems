@@ -3,6 +3,7 @@
   "css": "parts/styles.css",
   "html": [
     "parts/html/10_shell.html",
+    "parts/html/15_page_home.html",
     "parts/html/20_page_overview.html",
     "parts/html/30_page_fb.html",
     "parts/html/40_page_history.html",
@@ -44,6 +45,10 @@
   "logo": "assets/logo.datauri.txt",
   "output": "../hotel_pl_dashboard.html",
   "pages": [
+    {
+      "id": "home",
+      "label": "🏠 الرئيسية"
+    },
     {
       "id": "overview",
       "label": "الإحصائيات"

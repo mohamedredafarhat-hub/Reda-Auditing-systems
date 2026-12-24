@@ -15,6 +15,7 @@ function anomalies(P){
         else if((bv>0&&av>1.25*bv&&df>5e4)||(bv<=0&&df>5e4))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
+  AN_TOTAL=Object.values(counts).reduce((x,n)=>x+n,0);
   $('#an-sum').innerHTML=Object.keys(T).filter(t=>counts[t]).map(t=>`<span class="an-chip">${T[t]}: ${counts[t]}</span>`).join('');
   const sel=$('#an-type').value,all=$('#an-all').checked;let out=[];
   for(const t of Object.keys(T)){if(sel&&sel!==t)continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}

@@ -16,3 +16,4 @@ const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(
 const nk=(d,n)=>String(d||'').trim().toLowerCase()+'|'+String(n||'').trim().toLowerCase();
 const htmlEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const ymOf=v=>{let d;if(typeof v==='number')d=new Date(Math.round((v-25569)*864e5));else if(v instanceof Date)d=v;else{d=new Date(v);if(isNaN(d))return null}return d.getUTCFullYear()*12+d.getUTCMonth()};
+var AN_TOTAL=0;

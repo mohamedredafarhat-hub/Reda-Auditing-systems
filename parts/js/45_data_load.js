@@ -20,7 +20,7 @@ async function load(files){
   $('#b-fb').classList.toggle('ok',FBR.length>0);
   if((!fact||!lk)&&(SAL.rows.length||AST.ok)){
     IDX=[];$('#st').innerHTML=`${tr('تم تحميل فقط')}: ${[SAL.rows.length?tr('بيانات الرواتب'):'',AST.ok?tr('بيانات الأصول'):''].filter(Boolean).join(' + ')} | <span class="warn">${tr('باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.')}</span>`;
-    dzToggle.style.display='inline-flex';dzToggle.textContent=tr('إخفاء');$('#app').style.display='block';go(SAL.rows.length?'salaries':'assets');return;
+    dzToggle.style.display='inline-flex';dzToggle.textContent=tr('إخفاء');$('#app').style.display='block';AN_TOTAL=0;go('home');return;
   }
   if(!fact||!lk){$('#st').innerHTML='<span class="neg">لازم تختار الملفين: شيت "P&amp;L" في ملف البيانات وشيت "PL" في ملف الحسابات.</span>';return}
   const LK={},LN={};
@@ -74,5 +74,5 @@ async function load(files){
   if(SAL.rows.length)$('#st').innerHTML+=` | ${tr('بيانات الرواتب')}: ${SAL.rows.length.toLocaleString('en-US')} ${tr('سجل')}`;else if(salError)$('#st').innerHTML+=` | <span class="warn">${htmlEsc(tr(salError))}</span>`;
   dzToggle.style.display='inline-flex';
   dzToggle.textContent=tr('إخفاء');
-  $('#app').style.display='block';go('overview');render();
+  $('#app').style.display='block';render();go('home');
 }
