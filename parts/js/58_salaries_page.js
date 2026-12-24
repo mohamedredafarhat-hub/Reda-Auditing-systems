@@ -142,8 +142,6 @@ function slDrawJL(S){
   $('#sl-jl-note').textContent=`${tr('التعيين: أول ظهور للموظف في الرواتب بعد أول شهر في البيانات')} (${slLab(first)}). ${tr('المغادرة: آخر شهر استلم فيه راتبًا قبل آخر شهر في البيانات')} (${slLab(last)}). ${tr('الموظفون الموجودون في أول شهر يُحسبون رصيدًا افتتاحيًا، ولا يمكن معرفة من عُيّن منهم قبل ذلك.')}`;
   const mh=[tr('الشهر'),tr('عدد الموظفين'),tr('تم تعيينهم'),tr('غادروا بعد هذا الشهر'),tr('صافي التغير في العدد')];
   $('#sl-jl-month').innerHTML=slTbl(mh,ms.map(i=>{const j=jm[i]||0,l=lm[i]||0;return`<tr>${slTd(slLab(i),'tl')}${slTd(k0(hc[i]||0))}${slTd(j||'—')}${slTd(l||'—')}${slTd(j-l?((j-l>0?'+':'')+(j-l)):'—')}</tr>`}));
-  const jh=[tr('الاسم'),tr('الوظيفة'),tr('أول شهر راتب'),tr('الإجمالي')];
-  const lh=[tr('الاسم'),tr('الوظيفة'),tr('آخر شهر راتب'),tr('آخر إجمالي')];
   const dm={};
   const gd=d=>{const k=d||'—';return dm[k]=dm[k]||{dep:k,hc:{},J:[],L:[]}};
   SAL.rows.forEach(r=>{if(slInRange(r.i,S)&&slMatchAttr(r,S)){const o=gd(r.dep);o.hc[r.i]=(o.hc[r.i]||0)+1}});
@@ -152,8 +150,15 @@ function slDrawJL(S){
   const depts=Object.values(dm).sort((a,b)=>(b.J.length+b.L.length)-(a.J.length+a.L.length)||a.dep.localeCompare(b.dep));
   $('#sl-jl-depts').innerHTML=depts.map(d=>{
     const avg=ms.length?ms.reduce((a,i)=>a+(d.hc[i]||0),0)/ms.length:0;
-    const jHtml=d.J.length?`<div class="sc" style="max-height:360px;overflow-y:auto">${slTbl(jh,d.J.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}</tr>`))}</div>`:`<div class="sl-dept-empty">${tr('لا يوجد تعيينات في هذا القسم.')}</div>`;
-    const lHtml=d.L.length?`<div class="sc" style="max-height:360px;overflow-y:auto">${slTbl(lh,d.L.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.title),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}</tr>`))}</div>`:`<div class="sl-dept-empty">${tr('لا يوجد مغادرات في هذا القسم.')}</div>`;
+    const all=[...d.J.map(x=>({...x,t:'J'})),...d.L.map(x=>({...x,t:'L'}))];
+    const months=[...new Set(all.map(x=>x.i))].sort((a,b)=>b-a);
+    const body=months.map(i=>{
+      const rows=all.filter(x=>x.i===i).sort((a,b)=>a.t.localeCompare(b.t)||a.e.name.localeCompare(b.e.name));
+      const j=rows.filter(x=>x.t==='J').length,l=rows.length-j;
+      return `<div class="sl-mv-month"><span>${slLab(i)}</span><span>${j?`<span class="chip pos">+${j}</span>`:''} ${l?`<span class="chip neg">−${l}</span>`:''}</span></div>`+
+        rows.map(x=>`<div class="sl-mv-row"><span class="chip ${x.t==='J'?'pos':'neg'}">${tr(x.t==='J'?'تعيين':'مغادرة')}</span><div class="sl-mv-who"><b>${htmlEsc(x.e.name)}</b><div class="sm mut">${htmlEsc(x.e.title||'—')}</div></div><span class="sl-mv-pay">${k0(x.row.earn)}</span></div>`).join('');
+    }).join('');
+    const mv=all.length?`<div class="sl-mv-note sm mut">${tr('الراتب: أول شهر للمعين وآخر شهر للمغادر')}</div>${body}`:`<div class="sl-dept-empty">${tr('لا توجد تعيينات أو مغادرات في هذا القسم.')}</div>`;
     return `<details class="sl-dept-card">
       <summary class="sl-dept-head">
         <span class="sl-dept-title"><span class="sl-dept-caret">▾</span><span class="sl-dept-name">${htmlEsc(d.dep)}</span></span>
@@ -163,10 +168,7 @@ function slDrawJL(S){
           <span class="chip ${d.L.length?'neg':'nt'}">${tr('غادروا')}: ${d.L.length}</span>
         </div>
       </summary>
-      <div class="sl-dept-grid">
-        <div class="sl-dept-col"><h4>${tr('أسماء من تم تعيينهم')} (${d.J.length})</h4>${jHtml}</div>
-        <div class="sl-dept-col"><h4>${tr('أسماء من غادروا')} (${d.L.length})</h4>${lHtml}</div>
-      </div>
+      <div class="sl-mv">${mv}</div>
     </details>`;
   }).join('');
      const T=SAL.T.filter(ok).sort((a,b)=>b.i-a.i);

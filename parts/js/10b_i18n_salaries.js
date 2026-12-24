@@ -167,3 +167,5 @@ Object.assign(EN,{
 });
 Object.assign(EN,{"كل السنوات":"All years"});
 Object.assign(EN,{"متوسط العدد الشهري":"Avg. monthly count","لا يوجد تعيينات في هذا القسم.":"No new recruits in this department.","لا يوجد مغادرات في هذا القسم.":"No leavers in this department."});
+
+Object.assign(EN,{"تعيين":"Joined","مغادرة":"Left","الراتب: أول شهر للمعين وآخر شهر للمغادر":"Salary: first month for joiners, last month for leavers","لا توجد تعيينات أو مغادرات في هذا القسم.":"No joiners or leavers in this department."});
