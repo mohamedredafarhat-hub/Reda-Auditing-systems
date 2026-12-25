@@ -15,12 +15,16 @@ function mkTools(){return [
 function aiPrompt(q,ctx){const P=periods(),cur=P.cur.filter(i=>M[i]);
   return `You are a financial analyst helping an internal audit team of a hotel-owning company review the management company's P&L. Currency: EGP. Definitions: gross profit = revenue minus operating expenses (direct cost of food and beverage, payroll, P.T & others, other expenses); net profit = gross profit minus non-operating expenses. HR and Cafeteria are allocation departments that net to about zero and are excluded. Data covers ${iso(IDX[0])} to ${iso(LAST)}; the dashboard is currently showing ${iso(cur[0])} to ${iso(cur[cur.length-1])}. ${ctx?'Context (JSON): '+JSON.stringify(ctx):'Use the tools to fetch every number you quote; start with search_dashboard.'} Never invent numbers; if the data cannot answer, say so. Answer in ${LANG==='ar'?'Arabic':'English'}, concisely, with the key figures and what they mean for an auditor. Question: ${q}`}
 const KS={get:p=>{try{return sessionStorage.getItem('k_'+p)||localStorage.getItem('k_'+p)||''}catch(e){return ''}},set:(p,v,rem)=>{try{sessionStorage.setItem('k_'+p,v);rem?localStorage.setItem('k_'+p,v):localStorage.removeItem('k_'+p)}catch(e){}}};
-const DEFM={chatgpt:'gpt-4o-mini',gemini:'gemini-2.5-flash'};
-function loadKeyUi(){const p=$('#ai-prov').value;if(p==='claude')return;$('#ai-key').value=KS.get(p);let m='';try{m=localStorage.getItem('m_'+p)}catch(e){}$('#ai-model').value=m||DEFM[p]}
-$('#ai-prov').addEventListener('change',loadKeyUi);
+const DEFM={claude:'claude-sonnet-5-6',chatgpt:'gpt-4o-mini',gemini:'gemini-3.5-flash-lite'};
+function loadKeyUi(){const p=$('#ai-prov').value;$('#ai-key').value=KS.get(p);$('#ai-rem').checked=true;let m='';try{m=localStorage.getItem('m_'+p)}catch(e){}if(m==='gemini-2.5-flash')m='';$('#ai-model').value=m||DEFM[p]}
+const saveKey=()=>{const p=$('#ai-prov').value;KS.set(p,$('#ai-key').value.trim(),$('#ai-rem').checked);try{localStorage.setItem('m_'+p,$('#ai-model').value.trim())}catch(e){}};
+['#ai-key','#ai-model','#ai-rem'].forEach(x=>$(x).addEventListener('change',saveKey));
+$('#ai-forget').addEventListener('click',()=>{for(const p of Object.keys(DEFM)){try{sessionStorage.removeItem('k_'+p);localStorage.removeItem('k_'+p)}catch(e){}}$('#ai-key').value=''});
+$('#ai-prov').addEventListener('change',()=>{try{localStorage.setItem('ai_prov',$('#ai-prov').value)}catch(e){}loadKeyUi()});
 const ctxPack=q=>{let loc='';try{loc=answer(q).plain}catch(e){}return {totals:mkTools()[2].execute({}),local_answer:loc}};
 const setBusy=b=>{const x=$('#ask-ai');x.querySelector('.ai-l').style.display=b?'none':'';x.querySelector('.ai-s').style.display=b?'':'none'};
 async function callExt(prov,key,model,prompt,signal){
+  if(prov==='claude'){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:4000,messages:[{role:'user',content:prompt}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return (j.content||[]).map(x=>x.text||'').join('')}
   if(prov==='chatgpt'){const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:[{role:'user',content:prompt}]})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
@@ -42,7 +46,7 @@ async function runExt(prov,q,key){
   catch(e){setText(c,()=>e&&e.name==='AbortError'?A2('تم الإيقاف.','Stopped.'):A2('تعذر الاتصال: ','Request failed: ')+((e&&e.message)||e))}
   finally{CTL=null;setBusy(false)}}
 function promptCard(prov,q){
-  const c=addCard(prov,q),P=aiPrompt(q,ctxPack(q)),nm=SRC[prov].n(),url=prov==='chatgpt'?'https://chatgpt.com/':'https://gemini.google.com/app';
+  const c=addCard(prov,q),P=aiPrompt(q,ctxPack(q)),nm=SRC[prov].n(),url=prov==='claude'?'https://claude.ai/new':prov==='chatgpt'?'https://chatgpt.com/':'https://gemini.google.com/app';
   c.body.innerHTML='<div class="sm s1"></div><textarea class="pc-p" rows="5" readonly></textarea><div class="ask-row" style="margin:8px 0"><button type="button" class="icon-btn pc-copy"></button><a class="icon-btn pc-open" target="_blank" rel="noopener"></a></div><div class="sm s2"></div><textarea class="pc-a" rows="4"></textarea><div class="ask-row" style="margin-top:8px"><button type="button" class="icon-btn pc-save"></button></div>';
   const $c=x=>c.body.querySelector(x);
   const lang=()=>{$c('.s1').textContent=A2('الخطوة 1: انسخ الطلب والصقه في '+nm+'. الطلب يحتوي على سؤالك وأرقام ملخصة فقط.','Step 1: copy the prompt and paste it into '+nm+'. It contains your question and summary numbers only.');
@@ -55,12 +59,12 @@ function promptCard(prov,q){
 async function runAI(){
   const q=$('#ask-q').value.trim(),prov=$('#ai-prov').value;if(!q)return;
   if(CTL){CTL.abort();return}speakStop();
-  if(prov==='claude'){if(!SAMPLE){setText(addCard('claude',q),()=>A2('Claude غير متاح هنا، فهو يعمل في الصفحة المنشورة فقط. اختر ChatGPT أو Gemini.','Claude is not available here; it works on the hosted page only. Choose ChatGPT or Gemini.'));return}return runClaude(q)}
+  if(prov==='claude'&&SAMPLE)return runClaude(q);
   const hosted=!!(window.claude&&window.claude.use),key=hosted?'':($('#ai-key').value.trim()||KS.get(prov));
   if(!hosted&&key)return runExt(prov,q,key);promptCard(prov,q)}
 $('#ask-ai').addEventListener('click',runAI);
 (async()=>{try{if(window.claude&&window.claude.use){SAMPLE=await window.claude.use('sample');DICT=await window.claude.use('dictation')}}catch(e){}
-  if(!SAMPLE&&$('#ai-prov').value==='claude'){$('#ai-prov').value='chatgpt'}loadKeyUi();setAiUi();
+  try{const last=localStorage.getItem('ai_prov');if(DEFM[last])$('#ai-prov').value=last}catch(e){}loadKeyUi();setAiUi();
   if(DICT){const mics={'#ask-q':$('#ask-mic'),'#cr-q':$('#cr-mic')};let base='';Object.values(mics).forEach(m=>m.style.display='');
     DICT.onPartial(({text})=>{$(DTGT).value=(base+' '+text).trim()});
     DICT.onFinal(({text})=>{base=(base+text).replace(/^\s+/,'');$(DTGT).value=base});
