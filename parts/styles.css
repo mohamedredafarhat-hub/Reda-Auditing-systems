@@ -314,3 +314,11 @@ a.icon-btn{text-decoration:none;display:inline-block}
 .home-ic{font-size:26px}
 .home-t{font-weight:700;font-size:15px}
 .nx{display:none}
+
+#pg-salaries[data-tab="summary"] [data-sltab]:not([data-sltab="summary"]),
+#pg-salaries[data-tab="growth"] [data-sltab]:not([data-sltab="growth"]),
+#pg-salaries[data-tab="moves"] [data-sltab]:not([data-sltab="moves"]),
+#pg-salaries[data-tab="checks"] [data-sltab]:not([data-sltab="checks"]),
+#pg-salaries[data-tab="pay"] [data-sltab]:not([data-sltab="pay"]){display:none}
+#sl-kpi:not(.all)>:nth-child(n+5){display:none}
+.sl-more>summary{cursor:pointer;font-weight:700;color:var(--acc);padding:8px 0}

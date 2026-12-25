@@ -45,7 +45,7 @@ function slDrawKpi(rows,bm,mon){
     [tr('السلف والقروض'),k0(tot.loan),`${share(tot.loan)} ${tr('من الإجمالي')}`+mom('loan'),'k-ng'],
     [tr('عدد الموظفين (آخر شهر)'),k0(la.n),`${tr('متوسط الإجمالي للموظف')}: ${k0(la.n?la.earn/la.n:0)} ${c}`+(pa?`<br>${tr('آخر شهر عن السابق')}: ${la.n-pa.n>=0?'+':''}${la.n-pa.n}`:''),'k-rev']
   ];
-  $('#sl-kpi').innerHTML=cards.map(([t,v,s,k])=>`<div class="card ${k}"><div class="mut">${t}</div><div class="big">${v}</div><div class="sm">${s}</div></div>`).join('');
+  $('#sl-kpi').innerHTML=[0,1,6,3,2,4,5].map(i=>cards[i]).map(([t,v,s,k])=>`<div class="card ${k}"><div class="mut">${t}</div><div class="big">${v}</div><div class="sm">${s}</div></div>`).join('');
 }
 
 const SL_ML={gross:'إجمالي المرتبات',net:'صافي المرتبات',avg:'متوسط الإجمالي للموظف',head:'عدد الموظفين'};
@@ -219,3 +219,10 @@ document.addEventListener('click',e=>{
   else if(b.dataset.slcode){slSelEmp=b.dataset.slcode;drawSalaries();const d=$('#sl-edet');if(d&&d.scrollIntoView)d.scrollIntoView({behavior:'smooth',block:'start'});return}
   drawSalaries();
 });
+
+document.querySelectorAll('[data-sltab-go]').forEach(b=>b.addEventListener('click',()=>{
+  $('#pg-salaries').dataset.tab=b.dataset.sltabGo;
+  document.querySelectorAll('[data-sltab-go]').forEach(x=>x.classList.toggle('on',x===b));
+  slSelEmp=null;$('#sl-edet').style.display='none';window.scrollTo(0,0);
+}));
+$('#sl-more').addEventListener('click',()=>{const all=$('#sl-kpi').classList.toggle('all');$('#sl-more').textContent=tr(all?'إخفاء باقي الأرقام':'عرض باقي الأرقام')});

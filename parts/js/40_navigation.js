@@ -7,7 +7,7 @@ const SECTIONS=[
 function homeStat(id){
   const pl=typeof IDX!=='undefined'&&IDX&&IDX.length>0;
   if(id==='overview')return pl?['إيرادات آخر شهر',k0((M[LAST]||{}).Revenue||0)]:null;
-  if(id==='fb')return FBR.length?['سطور الإيرادات',k0(FBR.length)]:null;
+  if(id==='fb'){if(!FBR.length)return null;const l=Math.max(...FBR.map(r=>r.i));return['إيرادات F&B آخر شهر',k0(FBR.reduce((a,r)=>a+(r.i===l?r.revenue:0),0))]}
   if(id==='salaries'){if(!SAL.rows.length)return null;const l=SAL.months[SAL.months.length-1];return['إجمالي مرتبات آخر شهر',k0(SAL.rows.reduce((a,r)=>a+(r.i===l?r.earn:0),0))]}
   if(id==='assets')return AST.ok?['سطور الإدخال',k0(AST.entry.length)]:null;
   return pl?['ملاحظات تحتاج مراجعة',k0(AN_TOTAL)]:null;
