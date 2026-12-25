@@ -15,10 +15,20 @@ function mkTools(){return [
 function aiPrompt(q,ctx){const P=periods(),cur=P.cur.filter(i=>M[i]);
   return `You are a financial analyst helping an internal audit team of a hotel-owning company review the management company's P&L. Currency: EGP. Definitions: gross profit = revenue minus operating expenses (direct cost of food and beverage, payroll, P.T & others, other expenses); net profit = gross profit minus non-operating expenses. HR and Cafeteria are allocation departments that net to about zero and are excluded. Data covers ${iso(IDX[0])} to ${iso(LAST)}; the dashboard is currently showing ${iso(cur[0])} to ${iso(cur[cur.length-1])}. ${ctx?'Context (JSON): '+JSON.stringify(ctx):'Use the tools to fetch every number you quote; start with search_dashboard.'} Never invent numbers; if the data cannot answer, say so. Answer in ${LANG==='ar'?'Arabic':'English'}, concisely, with the key figures and what they mean for an auditor. Question: ${q}`}
 const KS={get:p=>{try{return sessionStorage.getItem('k_'+p)||localStorage.getItem('k_'+p)||''}catch(e){return ''}},set:(p,v,rem)=>{try{sessionStorage.setItem('k_'+p,v);rem?localStorage.setItem('k_'+p,v):localStorage.removeItem('k_'+p)}catch(e){}}};
-const DEFM={claude:'claude-sonnet-5-6',chatgpt:'gpt-4o-mini',gemini:'gemini-3.5-flash-lite'};
-function loadKeyUi(){const p=$('#ai-prov').value;$('#ai-key').value=KS.get(p);$('#ai-rem').checked=true;let m='';try{m=localStorage.getItem('m_'+p)}catch(e){}if(m==='gemini-2.5-flash')m='';$('#ai-model').value=m||DEFM[p]}
+const DEFM={claude:'claude-sonnet-5-6',chatgpt:'gpt-6-luna',gemini:'gemini-3.5-flash-lite'};
+const MODELS={claude:['claude-sonnet-5-6','claude-opus-5-6','claude-haiku-5-5','claude-fable-5-2'],chatgpt:['gpt-6-luna','gpt-6.1-terra','gpt-6.2-sol','gpt-6.1-sol','gpt-6.3-astra'],gemini:['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.6-flash','gemini-3.1-pro-preview']};
+function fillModels(p,list){let m='';try{m=localStorage.getItem('m_'+p)}catch(e){}const s=$('#ai-model');s.innerHTML=list.map(x=>`<option value="${htmlEsc(x)}">${htmlEsc(x)}</option>`).join('');s.value=list.includes(m)?m:list.includes(DEFM[p])?DEFM[p]:list[0]}
+async function listModels(p,key){
+  const get=async(u,h)=>{const r=await fetch(u,{headers:h});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+  if(p==='claude')return (await get('https://api.anthropic.com/v1/models?limit=100',{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'})).data.map(x=>x.id);
+  if(p==='chatgpt')return (await get('https://api.openai.com/v1/models',{'Authorization':'Bearer '+key})).data.map(x=>x.id).filter(x=>/^gpt-/.test(x)&&!/audio|realtime|image|tts|transcribe|search|instruct|codex|cyber|healthcare|-\d{4}/.test(x)).sort().reverse();
+  return (await get('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{'x-goog-api-key':key})).models.filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/','')).filter(x=>/^gemini-/.test(x)&&!/tts|image|live|audio|embedding|robotics|transcribe|omni/.test(x)).sort().reverse();
+}
+async function refreshModels(p){const key=KS.get(p)||$('#ai-key').value.trim();if(!key||(window.claude&&window.claude.use))return;try{const l=await listModels(p,key);if(l.length&&$('#ai-prov').value===p)fillModels(p,l)}catch(e){}}
+function loadKeyUi(){const p=$('#ai-prov').value;$('#ai-key').value=KS.get(p);$('#ai-rem').checked=true;fillModels(p,MODELS[p]);refreshModels(p)}
 const saveKey=()=>{const p=$('#ai-prov').value;KS.set(p,$('#ai-key').value.trim(),$('#ai-rem').checked);try{localStorage.setItem('m_'+p,$('#ai-model').value.trim())}catch(e){}};
 ['#ai-key','#ai-model','#ai-rem'].forEach(x=>$(x).addEventListener('change',saveKey));
+$('#ai-key').addEventListener('change',()=>refreshModels($('#ai-prov').value));
 $('#ai-forget').addEventListener('click',()=>{for(const p of Object.keys(DEFM)){try{sessionStorage.removeItem('k_'+p);localStorage.removeItem('k_'+p)}catch(e){}}$('#ai-key').value=''});
 $('#ai-prov').addEventListener('change',()=>{try{localStorage.setItem('ai_prov',$('#ai-prov').value)}catch(e){}loadKeyUi()});
 const ctxPack=q=>{let loc='';try{loc=answer(q).plain}catch(e){}return {totals:mkTools()[2].execute({}),local_answer:loc}};
