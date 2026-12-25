@@ -11,11 +11,11 @@ function drawFB(){
   const ix=fbSelectedIx(),year=+$('#fb-y').value,month=+$('#fb-m').value,priorIx=ix.map(i=>i-12),current=fbStats(ix),prior=fbStats(priorIx),hasPrior=prior.rows>0;
   const periodText=month?`${fbMonthName(month-1)} ${year}`:`${year} (${ix.length} ${tr('شهر')})`;
   if(!FBR.length){
-    $('#fb-note').textContent=tr('لم يتم تحميل ملف إيرادات F&B');$('#fb-kpi').innerHTML='';$('#fb-insights').innerHTML=fbInsight(tr('بيانات إيرادات F&B'),tr('الإيراد غير متاح للفترة المختارة'),'warn');$('#fb-table').innerHTML='';drawFBTable(current,prior);return;
+    $('#fb-note').textContent=tr('لم يتم تحميل ملف إيرادات F&B');$('#fb-kpi').innerHTML='';$('#fb-insights').innerHTML=fbInsight(tr('بيانات إيرادات F&B'),tr('الإيراد غير متاح للفترة المختارة'),'warn');drawFBTable(current,prior);return;
   }
   if(!current.rows){
     $('#fb-note').textContent=`${tr('الفترة المختارة')}: ${periodText} | ${tr('المصدر: جدول Date entry للتفاصيل اليومية، وتصنيف المنافذ من جدول Calculations.')}`;
-    $('#fb-kpi').innerHTML=`<div class="card warn">${tr('الإيراد غير متاح للفترة المختارة')}</div>`;$('#fb-insights').innerHTML=fbInsight(tr('الفترة المختارة'),tr('لا تتوفر بيانات إيراد مسجلة للفترة المحددة.'),'warn');$('#fb-table').innerHTML='';drawFBTable(current,prior);return;
+    $('#fb-kpi').innerHTML=`<div class="card warn">${tr('الإيراد غير متاح للفترة المختارة')}</div>`;$('#fb-insights').innerHTML=fbInsight(tr('الفترة المختارة'),tr('لا تتوفر بيانات إيراد مسجلة للفترة المحددة.'),'warn');drawFBTable(current,prior);return;
   }
   const summaryMatches=!!FBSUM&&((month>0&&ix[0]===FBSUM.i)||(month===0&&year===FBSUM.y));
   const officialActual=summaryMatches?(month>0?FBSUM.actualMtd:FBSUM.actualYtd):null;

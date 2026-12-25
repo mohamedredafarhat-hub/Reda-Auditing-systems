@@ -49,27 +49,20 @@ const FB_TABLE_METRICS={revenue:{key:'revenue',label:'إجمالي الإيرا�
 function drawFBTable(current,prior){
   const metric=FB_TABLE_METRICS[FB_TABLE_METRIC]||FB_TABLE_METRICS.revenue;
   document.querySelectorAll('[data-fb-metric]').forEach(b=>{const active=b.dataset.fbMetric===FB_TABLE_METRIC;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active))});
-  const makeGroups=()=>({other:{label:'دخل آخر لـ F&B',outlets:[],value:0,pax:0},otherCategories:{label:'المطاعم وقاعات الحفلات',outlets:[],value:0,pax:0}});
-  const groupFor=a=>{const t=fbNorm(a.type);return t.includes('restur')||t.includes('restaurant')||t.includes('ballroom')||t==='rooms f&b'?'otherCategories':'other'};
-  const currentGroups=makeGroups(),priorGroups=makeGroups();
-  for(const a of Object.values(current.outlets)){const g=currentGroups[groupFor(a)];g.outlets.push(a);g.value+=a[metric.key]||0;g.pax+=a.corePax||0}
-  for(const a of Object.values(prior.outlets)){const g=priorGroups[groupFor(a)];g.outlets.push(a);g.value+=a[metric.key]||0;g.pax+=a.corePax||0}
-  const total=current[metric.key]||0;
-  const rows=['otherCategories','other'].map(key=>{
-    const g=currentGroups[key],p=priorGroups[key];
-    if(!g.outlets.length&&!p.outlets.length)return'';
-    const pct=p.outlets.length?dl(g.value,p.value):null,change=pct==null?'<span class="mut">—</span>':chip(pct,false);
-    const sharePct=total?g.value/total*100:0;
-    const summary='<tr class="fb-group-total"><td colspan="2">'+tr(g.label)+'</td><td>'+fx(g.value)+'</td><td>'+sharePct.toFixed(1)+'%</td><td>'+k0(g.pax)+'</td><td>'+(p.outlets.length?fx(p.value):'—')+'</td><td>'+change+'</td></tr>';
-    const details=g.outlets.sort((a,b)=>(b[metric.key]||0)-(a[metric.key]||0)).map(a=>{
-      const value=a[metric.key]||0,old=prior.outlets[fbNorm(a.name)],oldValue=old?(old[metric.key]||0):null,changePct=old?dl(value,oldValue):null;
-      const outletShare=total?value/total*100:0;
-      const outletChange=changePct==null?'<span class="mut">—</span>':chip(changePct,false);
-      return '<tr class="fb-outlet-detail"><td><bdi>'+htmlEsc(a.name)+'</bdi></td><td>'+fbCategoryLabel(a.type)+'</td><td>'+fx(value)+'</td><td>'+outletShare.toFixed(1)+'%</td><td>'+k0(a.corePax)+'</td><td>'+(old?fx(oldValue):'—')+'</td><td>'+outletChange+'</td></tr>';
-    }).join('');
-    return summary+details;
-  }).join('');
-  $('#fb-table').innerHTML='<tr><th>'+tr('المنفذ')+'</th><th>'+tr('الفئة')+'</th><th>'+tr('الفترة المختارة')+' — '+tr(metric.label)+'</th><th>'+tr('حصة من الإيراد المختار')+'</th><th>PAX</th><th>'+tr('العام السابق')+' — '+tr(metric.label)+'</th><th>'+tr('نمو عن العام السابق')+'</th></tr>'+(rows||'<tr><td colspan="7">'+tr('لا توجد منافذ مسجلة في الفترة المختارة.')+'</td></tr>');
+  if(fbCharts.detail){fbCharts.detail.destroy();fbCharts.detail=null}
+  const val=a=>a?a[metric.key]||0:0,total=current[metric.key]||0;
+  const top=Object.values(current.outlets).filter(a=>val(a)>0).sort((a,b)=>val(b)-val(a)).slice(0,10);
+  $('#fb-detail-empty').textContent=top.length?'':tr('لا توجد منافذ مسجلة في الفترة المختارة.');
+  if(!top.length)return;
+  const olds=top.map(a=>prior.outlets[fbNorm(a.name)]),cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+  const labels=top.map((a,i)=>{const p=olds[i]?dl(val(a),val(olds[i])):null;return p==null?a.name:`${a.name} (${p>=0?'+':''}${p.toFixed(0)}%)`});
+  fbCharts.detail=new Chart($('#fb5'),{type:'bar',data:{labels,datasets:[
+      {label:`${tr('الفترة المختارة')} — ${tr(metric.label)}`,data:top.map(a=>val(a)/1e6),backgroundColor:v('--acc'),borderRadius:3},
+      {label:`${tr('العام السابق')} — ${tr(metric.label)}`,data:olds.map(o=>o?val(o)/1e6:null),backgroundColor:'#9ca3af',borderRadius:3}]},
+    options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{
+      label:c=>`${c.dataset.label}: ${fx(c.raw*1e6)}`,
+      afterBody:c=>{const a=top[c[0].dataIndex];return `${fbCategoryLabel(a.type)} | ${tr('حصة من الإيراد المختار')}: ${(total?val(a)/total*100:0).toFixed(1)}% | PAX: ${k0(a.corePax)}`}}}},
+      scales:{x:{grid:{color:v('--bd')},title:{display:true,text:LANG==='en'?'EGP millions':'مليون جنيه'}},y:{grid:{display:false}}}}});
 }
 document.querySelectorAll('[data-fb-metric]').forEach(b=>b.addEventListener('click',()=>{
   FB_TABLE_METRIC=b.dataset.fbMetric;
