@@ -6,7 +6,7 @@ const slTbl=(heads,body)=>`<thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}<
 const slTd=(v,cls)=>`<td${cls?` class="${cls}"`:''}>${v}</td>`;
 const GK={pl:r=>r.pl,dep:r=>r.dep,sec:r=>r.sec};
 const SLM={gross:rs=>rs.reduce((a,r)=>a+r.earn,0),net:rs=>rs.reduce((a,r)=>a+r.net,0),avg:rs=>rs.length?rs.reduce((a,r)=>a+r.earn,0)/rs.length:0,head:rs=>rs.length};
-const SL_PAL=['#272C6A','#059669','#d97706','#8b5cf6','#06b6d4','#ef4444','#94a3b8','#105129'];
+const SL_PAL=['#D6AD60','#059669','#d97706','#8b5cf6','#06b6d4','#ef4444','#94a3b8','#20B486'];
 // finding thresholds (adjust here)
 const SL_LOW_NET=0.2,SL_JUMP=0.25,SL_JUMP_MIN=1000;
 const SL_FT={neg:'صافي مرتب سالب',zero:'صافي مرتب صفر',low:'صافي أقل من 20% من الإجمالي',up:'قفزة في الإجمالي عن الشهر السابق',down:'انخفاض كبير في الإجمالي عن الشهر السابق'};

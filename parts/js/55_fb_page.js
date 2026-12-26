@@ -63,7 +63,7 @@ function drawFB(){
   drawFBTable(current,prior);
 
   const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),bd=cs.getPropertyValue('--bd').trim();Chart.defaults.color=cs.getPropertyValue('--mut').trim();Chart.defaults.borderColor=bd;
-  const years=[...new Set(FBR.map(r=>r.y))].filter(y=>y>=MIN_Y).sort((a,b)=>a-b),palette=['#272C6A','#059669','#d97706','#8b5cf6','#06b6d4'];
+  const years=[...new Set(FBR.map(r=>r.y))].filter(y=>y>=MIN_Y).sort((a,b)=>a-b),palette=['#D6AD60','#059669','#d97706','#8b5cf6','#06b6d4'];
   fbCharts.trend=new Chart($('#fb1'),{type:'line',data:{labels:MN.map((_,i)=>fbMonthName(i)),datasets:years.map((y,j)=>({label:String(y),data:Array.from({length:12},(_,m)=>{const st=fbStats([y*12+m]);return st.rows?st.revenue/1e6:null}),borderColor:palette[j%palette.length],backgroundColor:palette[j%palette.length],tension:.25,pointRadius:2,spanGaps:false,borderWidth:y===year?3:2}))},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd},title:{display:true,text:LANG==='en'?'EGP millions':'مليون جنيه'}}}}});
   const cats=Object.values(current.categories).filter(x=>Math.abs(x.revenue)>1).sort((a,b)=>b.revenue-a.revenue);
   fbCharts.mix=new Chart($('#fb2'),{type:'bar',data:{labels:cats.map(x=>fbCategoryLabel(x.type)),datasets:[{label:tr('إجمالي الإيراد'),data:cats.map(x=>x.revenue/1e6),backgroundColor:cats.map((_,i)=>palette[i%palette.length]),borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:bd},title:{display:true,text:LANG==='en'?'EGP millions':'مليون جنيه'}},y:{grid:{display:false}}}}});
