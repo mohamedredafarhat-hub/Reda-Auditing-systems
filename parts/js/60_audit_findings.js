@@ -15,12 +15,16 @@ function anomalies(P){
         else if((bv>0&&av>1.25*bv&&df>5e4)||(bv<=0&&df>5e4))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
-  AN_TOTAL=Object.values(counts).reduce((x,n)=>x+n,0);
+  AN_TOTAL=rows.filter(r=>r.t!=='st').length; // stopped posting is information only
   const sel=$('#an-type').value,all=$('#an-all').checked;let out=[];
   // one filter button per rule; same selection as the drop-down
-  const btn=(t,label,n)=>`<button type="button" class="an-chip${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
-  $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).map(t=>btn(t,T[t],counts[t]||0)).join('');
-  for(const t of Object.keys(T)){if(sel&&sel!==t)continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}
+  const btn=(t,label,n)=>`<button type="button" class="an-chip${t==='st'?' low':''}${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
+  $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).sort((a,b)=>(a==='st')-(b==='st')).map(t=>btn(t,T[t],counts[t]||0)).join('');
+  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}
+  // shown apart and collapsed, unless chosen in the filter
+  const st=sel?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
+  $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;
+  $('#an-st').innerHTML='<tr><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr><td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
   const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='cr'?'warn':'neg'));
   const head='<tr><th class="tl">اسم الحساب</th><th class="tl">نوع الملاحظة</th><th class="tl">الشهر</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';

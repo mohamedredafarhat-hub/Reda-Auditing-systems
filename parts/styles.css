@@ -310,3 +310,5 @@ a.icon-btn{text-decoration:none;display:inline-block}
 #pg-salaries[data-tab="pay"] [data-sltab]:not([data-sltab="pay"]){display:none}
 #sl-kpi:not(.all)>:nth-child(n+5){display:none}
 .sl-more>summary{cursor:pointer;font-weight:700;color:var(--acc);padding:8px 0}
+.an-chip.low:not(.on){border-style:dashed;color:var(--mut)}
+.an-low{margin:10px 0;color:var(--mut);font-size:12px}.an-low summary{cursor:pointer;margin-bottom:6px}

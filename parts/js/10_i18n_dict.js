@@ -340,3 +340,4 @@ const EN={
   "الفترة السابقة": "Previous period",
   "نسبة من إيراد الفندق": "Share of hotel revenue"
 };
+Object.assign(EN,{"حسابات توقف ترحيلها (للمعلومية)":"Accounts that stopped posting (for information)","آخر ترحيل":"Last posting"});
