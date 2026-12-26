@@ -1,7 +1,7 @@
 # Hotel audit dashboard: handoff for visual / layout work
 
 ## What this is
-A single-page, bilingual (Arabic default, RTL / English LTR) dashboard for a hotel management company's auditor. The user loads Excel files in the browser (nothing is uploaded anywhere) and the page analyses them. It is delivered as ONE self-contained HTML file (about 240 KB) published as a claude.ai artifact. The source is split into parts and assembled by `python3 build.py out.html` using `manifest.json`.
+A single-page, bilingual (Arabic default, RTL / English LTR) dashboard for a hotel management company's auditor. The user loads Excel files in the browser (nothing is uploaded anywhere) and the page analyses them. It is delivered as ONE self-contained HTML file (about 240 KB) published on GitHub Pages. The source is split into parts and assembled by `python3 build.py out.html` using `manifest.json`.
 
 Pages (tabs; order and labels come from `manifest.json` -> `pages`):
 1. overview (الإحصائيات): monthly P&L KPIs, charts, tables. Needs the P&L data file + chart-of-accounts file.
@@ -23,7 +23,7 @@ Pages (tabs; order and labels come from `manifest.json` -> `pages`):
 2. Every visible Arabic string must have an English entry: dictionaries are `parts/js/10_i18n_dict.js` (main) and `10b_i18n_salaries.js`, `10c_i18n_assets.js` (`Object.assign(EN,{"عربي":"English"})`). The language engine translates text nodes by exact phrase. If you add or change Arabic text, add the English too. Never put `->`/`<-` arrow characters inside a translated Arabic string (the engine flips them in English mode).
 3. Both directions must work: Arabic is RTL (`dir="rtl"`), English switches to LTR. Use logical CSS (`margin-inline-*`, `inset-inline-*`, `text-align:start`) instead of left/right.
 4. Light AND dark mode (variables above; no hard-coded colours except chart palettes in JS). Charts are Chart.js (loaded from cdnjs), their colours are set in JS and read the CSS variables via `slThemeColors()` in `58_salaries_page.js`.
-5. Published-page restrictions (it runs sandboxed): scripts only from cdnjs.cloudflare.com, cdn.jsdelivr.net/npm, cdn.tailwindcss.com, code.jquery.com; stylesheets only from fonts.googleapis.com (fonts from fonts.gstatic.com); no remote images; no `alert/confirm/prompt`; `window.print()` does nothing (printing is done by the artifact's own export to PDF, so keep `@media print` rules). Keep everything in one file after the build. Keep the viewport meta and safe-area padding that already exist.
+5. Hosting is GitHub Pages: keep everything in one file after the build, and keep the `@media print` rules, the viewport meta and the safe-area padding. Asset transfers are saved in `localStorage` and downloads use `XLSX.writeFile`.
 6. Mobile (about 380 px wide) must stay usable: wide tables scroll inside `.sc`, never the page body.
 7. Keep `manifest.json` as the only file that connects pages (tab list and file list).
 

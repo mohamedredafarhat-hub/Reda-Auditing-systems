@@ -101,12 +101,16 @@ function astFillTo(){
   if(cur&&cur!==f)to.value=cur;
 }
 function astDrawLog(){
-  const lab={file:'في الملف',db:'محفوظ في الصفحة'};
+  const lab={file:'في الملف',db:'محفوظ'};
   $('#as-log').innerHTML=slTbl([tr('التاريخ'),tr('كود الصنف'),tr('الصنف'),tr('من مكان'),tr('إلى مكان'),tr('الكمية'),tr('ملاحظة'),tr('حالة النقل'),''],AST.tr.slice().reverse().map(t=>`<tr>${slTd(htmlEsc(t.date),'tl')}${slTd(htmlEsc(t.no),'tl')}${slTd(htmlEsc(AST.names[t.no]||''),'tl')}${slTd(htmlEsc(astPN(t.from)),'tl')}${slTd(htmlEsc(astPN(t.to)),'tl')}${slTd(t.qty)}${slTd(htmlEsc(t.note),'tl')}${slTd(t.ok?tr(lab[t.src]||lab.db):`<span class="warn">${tr('غير مطبق (الكمية غير كافية)')}</span>`,'tl')}${slTd(t.src!=='file'?`<button type="button" class="icon-btn" data-as-del="${htmlEsc(t.ref)}">${tr('حذف')}</button>`:'')}</tr>`));
 }
 async function astDb(){try{return typeof claude!=='undefined'?await claude.use('db'):null}catch(e){return null}}
+// Outside Claude (e.g. GitHub Pages) there is no shared database: transfers are kept in this browser.
+const astLocal=()=>{try{const a=JSON.parse(localStorage.getItem('as_transfers')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+const astLocalSet=a=>{try{localStorage.setItem('as_transfers',JSON.stringify(a));return true}catch(e){return false}};
 async function astLoadDb(){
-  const db=await astDb();if(!db)return;
+  const db=await astDb();
+  if(!db){AST.dbTr=astLocal().map(t=>({...t,src:'db'}));astCompute();if($('#pg-assets').style.display==='block')drawAssets();return}
   try{const s=await db.collection('transfers').get();AST.dbTr=s.docs.map(d=>({...d.data(),ref:d.id,src:'db'}));astCompute();if($('#pg-assets').style.display==='block')drawAssets()}catch(e){}
 }
 async function astSaveTransfer(){
@@ -115,13 +119,17 @@ async function astSaveTransfer(){
   if(!(qty>=1)||qty>have){msg.textContent=tr('الكمية غير صحيحة أو أكبر من المتاح');return}
   const ref='T'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t={ref,date:new Date().toISOString().slice(0,10),no,from,to,qty,note:SLN($('#as-tnote').value),src:'db'};
   AST.dbTr.push(t);astCompute();let saved=false;
-  const db=await astDb();if(db){try{const{ref:r,src,...data}=t;await db.collection('transfers').doc(ref).set(data);saved=true}catch(e){}}
-  msg.textContent=saved?tr('تم تسجيل النقل وحفظه في الصفحة'):tr('تم تسجيل النقل مؤقتًا فقط (لم يتوفر الحفظ في الصفحة)، نزّل السجل لحفظه');
+  const db=await astDb(),{src,...rec}=t;
+  if(db){try{const{ref:r,...data}=rec;await db.collection('transfers').doc(ref).set(data);saved=true}catch(e){}}
+  else saved=astLocalSet([...astLocal(),rec]);
+  msg.textContent=saved?tr('تم تسجيل النقل وحفظه'):tr('تم تسجيل النقل مؤقتًا فقط (تعذر الحفظ)، نزّل السجل لحفظه');
   $('#as-qty').value=1;$('#as-tnote').value='';drawAssets();
 }
 async function astSave(rows,file,sheet,m){
   const dls=await(async()=>{try{return typeof claude!=='undefined'?await claude.use('downloads'):null}catch(e){return null}})();
-  if(!dls){m.textContent=tr('التنزيل غير متاح في هذا العرض');return}
+  if(!dls){ // normal browser download
+    try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),sheet);XLSX.writeFile(wb,file+'.xlsx');m.textContent=tr('تم التنزيل')}catch(e){m.textContent=tr('لم يتم التنزيل')}
+    return}
   try{const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),sheet);
     await dls.save({filename:file+'.xlsx',data:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/octet-stream'})});m.textContent=tr('تم التنزيل')}
   catch(e){if(e&&(e.code==='rejected_extension'||e.code==='extension_not_enabled')){try{await dls.save({filename:file+'.csv',data:new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'})});m.textContent=tr('تم التنزيل')}catch(e2){m.textContent=tr('لم يتم التنزيل')}}else m.textContent=tr('لم يتم التنزيل')}
@@ -153,5 +161,5 @@ document.addEventListener('click',async e=>{
   const pl=e.target.closest('[data-as-pl]'),it=e.target.closest('[data-as-it]'),del=e.target.closest('[data-as-del]');
   if(pl){astPlace=pl.dataset.asPl;astCombos.place.set(astPlace)}
   else if(it){astItem=it.dataset.asIt;astCombos.item.set(astItem)}
-  else if(del){const r=del.dataset.asDel;AST.dbTr=AST.dbTr.filter(t=>t.ref!==r);astCompute();drawAssets();const db=await astDb();if(db){try{await db.collection('transfers').doc(r).delete()}catch(x){}}}
+  else if(del){const r=del.dataset.asDel;AST.dbTr=AST.dbTr.filter(t=>t.ref!==r);astCompute();drawAssets();const db=await astDb();if(db){try{await db.collection('transfers').doc(r).delete()}catch(x){}}else astLocalSet(astLocal().filter(t=>t.ref!==r))}
 });

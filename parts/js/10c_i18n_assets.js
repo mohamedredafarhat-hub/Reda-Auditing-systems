@@ -64,16 +64,18 @@ Object.assign(EN,{
   "اختر صنفًا أو مكانًا": "Select an item or a place",
   "اكتب في أي حقل أو اختر من القائمة لمعرفة المكان الحالي للصنف أو محتويات المكان ولنقل صنف.": "Type in either field or pick from the list to see an item's current place, a place's contents, or to transfer an item.",
   "في الملف": "In the file",
-  "محفوظ في الصفحة": "Saved in the page",
+  "محفوظ": "Saved",
   "غير مطبق (الكمية غير كافية)": "Not applied (insufficient quantity)",
   "حذف": "Delete",
   "التاريخ": "Date",
   "اختر المكان المحول إليه": "Select the destination place",
   "الكمية غير صحيحة أو أكبر من المتاح": "Quantity is invalid or more than available",
-  "تم تسجيل النقل وحفظه في الصفحة": "Transfer recorded and saved in the page",
-  "تم تسجيل النقل مؤقتًا فقط (لم يتوفر الحفظ في الصفحة)، نزّل السجل لحفظه": "Transfer recorded temporarily only (saving in the page was not available); download the log to keep it",
-  "التنزيل غير متاح في هذا العرض": "Download is not available in this view",
+  "تم تسجيل النقل وحفظه": "Transfer recorded and saved",
+  "تم تسجيل النقل مؤقتًا فقط (تعذر الحفظ)، نزّل السجل لحفظه": "Transfer recorded temporarily only (it could not be saved); download the log to keep it",
+  
   "تم التنزيل": "Downloaded",
   "لم يتم التنزيل": "Not downloaded",
   "تم تحميل فقط": "Only loaded",
 });
+
+Object.assign(EN,{"عمليات النقل محفوظة في هذا المتصفح على هذا الجهاز فقط، ومسح بيانات المتصفح يحذفها.":"Transfers are saved in this browser on this device only; clearing browser data deletes them."});

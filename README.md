@@ -59,8 +59,8 @@ The dashboard is published as ONE self-contained HTML file. This folder holds th
 
 ## Working with Claude on this
 1. Attach this folder (zip) or at least `README.md` + the part(s) you want changed.
-2. Say which page/part and what should change; Claude edits only that part, runs `build.py` and the smoke test, then publishes to the artifact link.
-3. The published link is https://claude.ai/artifact/NHVFusmQRmdkEtwKv9aSVx (publishing happens from the chat, not from this folder).
+2. Say which page/part and what should change; Claude edits only that part, runs `build.py` and the smoke test, then pushes to `main`.
+3. The published site is https://mohamedredafarhat-hub.github.io/Reda-Auditing-systems/ (deployed automatically on push).
 
 
 ## Adding a page (only `manifest.json` connects it)
