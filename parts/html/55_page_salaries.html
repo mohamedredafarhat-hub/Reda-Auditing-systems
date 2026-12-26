@@ -56,15 +56,25 @@
     <button type="button" class="fb-slicer" data-sl-emp="down" aria-pressed="false">الأكثر انخفاضًا</button>
     <button type="button" class="fb-slicer" data-sl-emp="all" aria-pressed="false">كل الموظفين بالاسم</button>
   </div>
+  <div class="fb-slicer-bar" role="group">
+    <span class="fb-slicer-label">معيار الزيادة</span>
+    <button type="button" class="fb-slicer on" data-sl-rank="pct">بالنسبة %</button>
+    <button type="button" class="fb-slicer" data-sl-rank="egp">بالمبلغ (ج.م)</button>
+  </div>
   <div class="sm" id="sl-emp-note"></div>
-  <div class="sc sl-gwrap" style="margin-top:8px"><table id="sl-gdepts"></table></div>
+  <div class="sc sl-gwrap" style="margin-top:8px"><table id="sl-gdepts" class="sl-exp"></table></div>
   <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
 </div>
-<div class="card" id="sl-edet" style="display:none">
-  <h2 id="sl-edet-h"></h2>
-  <div class="sm" id="sl-edet-n"></div>
-  <div class="cv"><canvas id="s4"></canvas></div>
-  <div class="sc" style="margin-top:12px"><table id="sl-edet-t"></table></div>
+<div class="card" id="sl-rank" data-sltab="growth">
+  <h2>ترتيب الموظفين حسب زيادة المرتب</h2>
+  <div class="sm">مقارنة أول وآخر مرتب إجمالي لكل موظف في الفترة المختارة. اضغط على موظف لعرض تاريخ مرتبه.</div>
+  <div class="fb-slicer-bar" role="group">
+    <span class="fb-slicer-label">معيار الزيادة</span>
+    <button type="button" class="fb-slicer on" data-sl-rank="pct">بالنسبة %</button>
+    <button type="button" class="fb-slicer" data-sl-rank="egp">بالمبلغ (ج.م)</button>
+  </div>
+  <div class="sc sl-gwrap" style="margin-top:8px"><table id="sl-rank-t" class="sl-exp"></table></div>
+  <button type="button" class="icon-btn no-print" id="sl-rank-more"></button>
 </div>
 <div class="card" id="sl-sec-events" data-sltab="moves">
   <h2>التعيينات والمغادرات</h2>

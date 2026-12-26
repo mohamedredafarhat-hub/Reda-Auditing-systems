@@ -2,6 +2,7 @@
 let SAL={basic:{},rows:[],emp:{},months:[],J:[],L:[],T:[],aliased:0,dups:0,bad:0,noTitle:0,fname:''};
 let slCharts={},slGroup='pl',slMetric='gross',slEmpMode='up',slSelEmp=null,slFType='';
 const slOpenDeps=new Set();
+let slRankBy='pct',slRankAll=false;
 const SLN=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
 const SL_ALIAS={'food & beverage':'F&B','administration & general':'A&G','human resources':'HR'};
 const slDepName=d=>{const t=SLN(d);return SL_ALIAS[t.toLowerCase()]||t};
