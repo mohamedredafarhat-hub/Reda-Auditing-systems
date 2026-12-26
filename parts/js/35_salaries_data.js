@@ -126,5 +126,7 @@ function initSalaries(){
   slSelEmp=null;slFType='';$('#sl-en').innerHTML='';$('#sl-ec').innerHTML='';
   $('#sl-pl').innerHTML='';$('#sl-dep').innerHTML='';$('#sl-sec').innerHTML='';
   slFillFilters(true);
+  // default: all months of the latest year in the file
+  $('#sl-from').value=String(Math.floor(SAL.months[SAL.months.length-1]/12));
   if($('#pg-salaries').style.display==='block')drawSalaries();
 }

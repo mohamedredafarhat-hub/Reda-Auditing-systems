@@ -66,7 +66,7 @@ async function load(files){
   $('#st').innerHTML=`تم تحميل ${n.toLocaleString('en-US')} صف | من ${lab(IDX[0])} إلى ${lab(LAST)}`+(fb?` | <span class="warn">${fb} صف اتربط بالاسم لأن رقم الحساب فاضي في الملف</span>`:'')+(unm?` | <span class="warn">${unm} صف أرقام حساباتها غير موجودة في دليل الحسابات (مستبعدة من الحسابات)</span>`:'')+(bad?` | <span class="warn">${bad} صف بدون تاريخ مستبعد</span>`:'')+(FBR.length?` | ${tr('بيانات إيرادات F&B')}: ${FBR.length.toLocaleString('en-US')} ${tr('صف')} `+(FBUNM?`(<span class="warn">${FBUNM} ${tr('صف غير مصنف')}</span>)`:'' ):` | <span class="warn">${fbError||tr('لم يتم اختيار ملف إيرادات F&B')}</span>`);
   const ys=[...new Set(IDX.map(i=>Math.floor(i/12)))];
   $('#y').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('#y').value=ys[ys.length-1];
-  fillM();$('#m').value=(LAST%12)+1;
+  fillM();$('#m').value=0;
   if(REC)$('#st').innerHTML+=` | <span class="warn">${REC} مبلغ اتحسب من معادلة لأن قيمتها المحفوظة مش موجودة في الملف</span>`;
   if(EMP)$('#st').innerHTML+=` | <span class="neg">${EMP} صف مبلغه فاضي ومستبعد — الأرقام ناقصة</span>`;
   $('#st').innerHTML+=HASB?` | الميزانية: ${nb.toLocaleString('en-US')} صف`+(BREC?` (${BREC} مبلغ اتحسب من معادلة)`:'')+(bun?` | <span class="warn">${bun} صف ميزانية غير مطابق للدليل</span>`:''):' | <span class="warn">لم يتم اختيار ملف الميزانية: بدون مقارنات بالميزانية</span>';

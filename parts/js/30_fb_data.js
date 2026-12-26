@@ -85,8 +85,7 @@ function initFBFilters(){
   if(!ys.length){$('#fb-y').innerHTML='';$('#fb-m').innerHTML='';return}
   $('#fb-y').innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join('');
   const y=FBSUM&&ys.includes(FBSUM.y)?FBSUM.y:ys[ys.length-1];$('#fb-y').value=String(y);
-  const ms=FBR.filter(r=>r.y===y).map(r=>r.m+1),latest=Math.max(...ms),reportMonth=FBSUM&&FBSUM.y===y?FBSUM.m+1:latest;
-  fillFBMonths(ms.includes(reportMonth)?reportMonth:latest);
+  fillFBMonths(0); // default: all months of the year
 }
 function fbMoney(v){return`${f2(v)} ${LANG==='en'?'M EGP':'مليون ج.م.'}`}
 
