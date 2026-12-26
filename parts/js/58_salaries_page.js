@@ -94,20 +94,20 @@ function slDrawEmployees(rows,S){
     else if(slEmpMode==='down')list=list.filter(x=>x.diff<0).sort((x,y)=>slRankCmp(y,x));
     else list.sort((x,y)=>x.name.localeCompare(y.name));
     total+=list.length;
-    const emps=slTbl(['الموظف','الوظيفة','كود الموظف','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الزيادة (ج.م)','نمو الإجمالي'].map(t=>tr(t)),
-      list.map(x=>`<tr class="clk" data-slcode="${htmlEsc(x.code)}" aria-expanded="false" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(x.name)+'</bdi>','tl')}${slTd(htmlEsc(x.title||'—'),'tl')}${slTd(htmlEsc(x.code))}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(slDiff(x))}${slTd(slChip(x.pct))}</tr>`));
-    return `<tr class="clk" data-sl-dep="${htmlEsc(dep)}" aria-expanded="${open}" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(dep)+'</bdi>','tl')}${slTd(a.length)}${slTd(b.length)}${slTd((dh>0?'+':'')+dh)}${slTd(k0(ga))}${slTd(k0(gb))}${slTd(multi?slChip(dl(gb,ga)):'—')}${slTd(multi?slChip(dl(SLM.avg(b),SLM.avg(a))):'—')}${slTd(multi?slChip(lfl(a,b)):'—')}</tr>`+
-      `<tr class="sl-sub"${open?'':' hidden'}><td colspan="9"><div class="sl-panel"><div class="sm mut">${slLab(fi)} – ${slLab(li)}</div>${list.length?`<div class="sc sl-gwrap"><table class="sl-exp">${emps}</table></div>`:`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div></td></tr>`;
+    const emps=slTbl(['الموظف','نمو الإجمالي','الزيادة (ج.م)','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الوظيفة','كود الموظف'].map(t=>tr(t)),
+      list.map(x=>`<tr class="clk" data-slcode="${htmlEsc(x.code)}" aria-expanded="false" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(x.name)+'</bdi>','tl')}${slTd(slChip(x.pct))}${slTd(slDiff(x))}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(htmlEsc(x.title||'—'),'tl')}${slTd(htmlEsc(x.code))}</tr>`));
+    return `<tr class="clk" data-sl-dep="${htmlEsc(dep)}" aria-expanded="${open}" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(dep)+'</bdi>','tl')}${slTd(multi?slChip(dl(gb,ga)):'—')}${slTd(multi?`<bdi dir="ltr">${gb>ga?'+':''}${k0(gb-ga)}</bdi>`:'—')}${slTd(k0(ga))}${slTd(k0(gb))}${slTd(a.length)}${slTd(b.length)}${slTd((dh>0?'+':'')+dh)}${slTd(multi?slChip(dl(SLM.avg(b),SLM.avg(a))):'—')}${slTd(multi?slChip(lfl(a,b)):'—')}</tr>`+
+      `<tr class="sl-sub"${open?'':' hidden'}><td colspan="10"><div class="sl-panel"><div class="sm mut">${slLab(fi)} – ${slLab(li)}</div>${list.length?`<div class="sc sl-gwrap"><table class="sl-exp">${emps}</table></div>`:`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div></td></tr>`;
   });
-  $('#sl-gdepts').innerHTML=slTbl(['الإدارة','عدد الموظفين (أول)','عدد الموظفين (آخر)','التغير في العدد','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','نمو الإجمالي','نمو المتوسط','نمو نفس الموظفين'].map(t=>tr(t)),body);
+  $('#sl-gdepts').innerHTML=slTbl(['الإدارة','نمو الإجمالي','الزيادة (ج.م)','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','عدد الموظفين (أول)','عدد الموظفين (آخر)','التغير في العدد','نمو المتوسط','نمو نفس الموظفين'].map(t=>tr(t)),body);
   $('#sl-emp-note').textContent=`${tr('عدد الموظفين في النتيجة')}: ${total.toLocaleString('en-US')} | ${tr('اضغط على أي موظف لعرض تاريخ مرتبه كاملًا.')}`;
   if(S.emp)slSelEmp=S.emp;
 }
 function slHistory(code){
   const e=SAL.emp[code],last=e.byMonth[e.months[e.months.length-1]];
-  const heads=['الشهر','القسم الفرعي','إجمالي المرتب','الخصومات','السلف والقروض','الضرائب','التأمينات','صافي المرتب','تغير الإجمالي'].map(t=>tr(t));
+  const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','القسم الفرعي','الخصومات','السلف والقروض','الضرائب','التأمينات'].map(t=>tr(t));
   let prev=null;
-  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null;prev=r;return`<tr>${slTd(slLab(i),'tl')}${slTd(htmlEsc(r.sec),'tl')}${slTd(k0(r.earn))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}${slTd(k0(r.net))}${slTd(slChip(ch))}</tr>`});
+  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(htmlEsc(r.sec),'tl')}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}</tr>`});
   return `<div class="sm mut">${tr('القسم الحالي')}: ${htmlEsc(last.sec)} | ${tr('أول راتب في البيانات')}: ${slLab(e.months[0])} | ${tr('آخر راتب في البيانات')}: ${slLab(e.months[e.months.length-1])}</div><div class="sc"><table>${slTbl(heads,body)}</table></div>`;
 }
 // all employees ranked by increase: top 10 unless expanded; a row opens the salary history
@@ -116,9 +116,9 @@ function slDrawRank(rows){
   const list=slEmpList(rows).sort(slRankCmp),at=list.findIndex(x=>x.code===slSelEmp);
   const shown=slRankAll?list:list.slice(0,10);
   if(!slRankAll&&at>=10)shown.push(list[at]); // keep the opened employee visible
-  $('#sl-rank-t').innerHTML=slTbl(['#','الموظف','الإدارة','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الزيادة (ج.م)','نمو الإجمالي'].map(t=>tr(t)),shown.map(x=>{
+  $('#sl-rank-t').innerHTML=slTbl(['#','الموظف','نمو الإجمالي','الزيادة (ج.م)','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الإدارة'].map(t=>tr(t)),shown.map(x=>{
     const open=x.code===slSelEmp;
-    return `<tr class="clk" data-sl-row="${htmlEsc(x.code)}" aria-expanded="${open}" tabindex="0">${slTd(list.indexOf(x)+1)}${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(x.name)}</bdi></b><div class="sm mut">${htmlEsc(x.title||'—')} · ${htmlEsc(x.code)}</div>`,'tl')}${slTd(htmlEsc(dep[x.code].dep),'tl')}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(slDiff(x))}${slTd(slChip(x.pct))}</tr>`+
+    return `<tr class="clk" data-sl-row="${htmlEsc(x.code)}" aria-expanded="${open}" tabindex="0">${slTd(list.indexOf(x)+1)}${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(x.name)}</bdi></b><div class="sm mut">${htmlEsc(x.title||'—')} · ${htmlEsc(x.code)}</div>`,'tl')}${slTd(slChip(x.pct))}${slTd(slDiff(x))}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(htmlEsc(dep[x.code].dep),'tl')}</tr>`+
       (open?slSubRow(x.code,7):'');
   }));
   const m=$('#sl-rank-more');m.style.display=list.length>10?'':'none';
