@@ -1,25 +1,25 @@
 <div id="pg-fb" style="display:none">
 <div class="card">
-  <h2>تحليل إيرادات الأغذية والمشروبات</h2>
+  <h2>تحليلات إيرادات الأغذية والمشروبات</h2>
   <div class="sm" id="fb-note">اختر سنة وشهر إيرادات F&amp;B من القائمتين.</div>
 </div>
 <div class="grid" id="fb-kpi"></div>
 <div class="card">
-  <h2>نقاط تستحق المراجعة من بيانات الفندق</h2>
+  <h2>أبرز ملاحظات الإيرادات</h2>
   <div class="fb-insights" id="fb-insights"></div>
   <div class="sm">هذه مؤشرات مبنية على الأرقام التاريخية والميزانية المتاحة؛ هي نقاط للفحص وليست أسبابًا مؤكدة.</div>
   <div class="sm">التنبيهات: تغير الإيراد 20% أو أكثر عن نفس الفترة، تغير مزيج الطعام أو تركيز أكبر 3 منافذ 5 نقاط مئوية أو أكثر، فرق مطابقة التقرير يتجاوز جنيهًا واحدًا. المقارنات من بيانات الفندق نفسه.</div>
 </div>
 <div class="two">
-  <div class="card"><h2>اتجاه الإيراد الشهري حسب السنة (بالمليون جنيه)</h2><div class="cv"><canvas id="fb1"></canvas></div><div class="sm">يظهر كل عام بالأشهر التي تتوفر لها سجلات فقط؛ قد يكون العام الأخير جزئيًا.</div></div>
-  <div class="card"><h2>توزيع الإيراد حسب فئة التشغيل (بالمليون جنيه)</h2><div class="cv"><canvas id="fb2"></canvas></div></div>
+  <div class="card"><h2>الاتجاه السنوي للإيرادات الشهرية (بالمليون جنيه)</h2><div class="cv"><canvas id="fb1"></canvas></div><div class="sm">يظهر كل عام بالأشهر التي تتوفر لها سجلات فقط؛ قد يكون العام الأخير جزئيًا.</div></div>
+  <div class="card"><h2>مزيج الإيرادات حسب فئة التشغيل (بالمليون جنيه)</h2><div class="cv"><canvas id="fb2"></canvas></div></div>
 </div>
 <div class="two">
-  <div class="card"><h2>أعلى المنافذ إيرادًا في الفترة المختارة (بالمليون جنيه)</h2><div class="cv"><canvas id="fb3"></canvas></div></div>
-  <div class="card"><h2>متوسط الإيراد اليومي حسب يوم الأسبوع (بالألف جنيه)</h2><div class="cv"><canvas id="fb4"></canvas></div><div class="sm">المتوسط محسوب على الأيام التي لها حركة مسجلة في جدول الإيراد اليومي.</div></div>
+  <div class="card"><h2>المنافذ الأعلى أداءً (بالمليون جنيه)</h2><div class="cv"><canvas id="fb3"></canvas></div></div>
+  <div class="card"><h2>نمط الإيراد اليومي حسب أيام الأسبوع (بالألف جنيه)</h2><div class="cv"><canvas id="fb4"></canvas></div><div class="sm">المتوسط محسوب على الأيام التي لها حركة مسجلة في جدول الإيراد اليومي.</div></div>
 </div>
 <div class="card">
-  <h2>تفصيل المنافذ ومقارنة نفس الفترة من العام السابق</h2>
+  <h2>أداء المنافذ مقارنة بالعام السابق</h2>
   <div class="fb-slicer-bar" role="group" aria-label="مقارنة حسب نوع الإيراد">
     <span class="fb-slicer-label">المقارنة حسب</span>
     <button type="button" class="fb-slicer on" data-fb-metric="revenue" aria-pressed="true">إجمالي الإيراد</button>

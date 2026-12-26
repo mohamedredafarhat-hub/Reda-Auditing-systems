@@ -1,6 +1,6 @@
 <div id="pg-review" style="display:none">
 <div class="card" id="cr-card">
-  <h2>قاعدة مراجعة مخصصة</h2>
+  <h2>منشئ قواعد التدقيق المخصصة</h2>
   <div class="sm">اكتب المعيار أو المقياس الذي تريده بكلماتك أو بالصوت. يحوّله المساعد إلى قاعدة تُطبَّق فورًا على جدول الملاحظات، أو يجهّز لك طلبًا جاهزًا لتعديل الكود بشكل دائم.</div>
   <div class="ask-row" style="margin-top:8px"><textarea id="cr-q" rows="2" autocomplete="off"></textarea><button type="button" class="icon-btn" id="cr-mic" style="display:none">🎤</button></div>
   <div class="ask-row" style="margin-top:8px"><button type="button" class="icon-btn" id="cr-apply">⚙ <span class="cr-l">طبّق الآن</span><span class="cr-s" style="display:none">إيقاف</span></button><button type="button" class="icon-btn" id="cr-prompt">📝 <span>جهّز طلب تعديل الكود</span></button></div>
@@ -9,7 +9,7 @@
   <div id="cr-prompt-out" style="display:none"><div class="sm" id="cr-prompt-note"></div><textarea id="cr-prompt-ta" rows="10" readonly></textarea><div class="ask-row" style="margin-top:8px"><button type="button" class="icon-btn" id="cr-copy"></button></div></div>
 </div>
 <div class="card">
-  <h2>التناقضات والملاحظات للفترة الفعلية</h2>
+  <h2>نتائج التدقيق والاستثناءات</h2>
   <div class="bar" style="margin-bottom:10px"><label>نوع الملاحظة <select id="an-type"><option value="">كل الأنواع</option><option value="ob">مصروف أعلى من الميزانية</option><option value="rb">إيراد أقل من الميزانية</option><option value="up">ارتفاع مصروف غير معتاد</option><option value="dn">انخفاض مفاجئ في المصروف</option><option value="ng">قيد سالب كبير</option><option value="st">توقف الترحيل: آخر ترحيل</option><option value="sw">تغير كبير في إيراد الفندق</option><option value="al">تحويلات غير متوازنة</option><option value="cr">قاعدة مخصصة</option></select></label><label><input type="checkbox" id="an-all"> عرض كل البنود بدل أعلى 12 لكل نوع</label></div>
   <div id="an-sum"></div>
   <div class="sc"><table id="an"></table></div>
@@ -18,13 +18,13 @@
 </div>
 
 <div class="card">
-  <h2>تشخيص التصنيف للفترة الفعلية (بالجنيه)</h2>
+  <h2>فحص تصنيف الحسابات (بالجنيه)</h2>
   <div class="sc"><table id="t5"></table></div>
   <div class="sm" id="fi"></div>
 </div>
 
 <div class="card">
-  <h2>جدول المطابقة: أرقام السنة الفعلية شهرًا بشهر (بالجنيه، بالكسور)</h2>
+  <h2>المطابقة الشهرية التفصيلية (بالجنيه)</h2>
   <div class="sc"><table id="t4"></table></div>
 </div>
 

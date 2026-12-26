@@ -1,9 +1,9 @@
 const SECTIONS=[
   {t:'الأداء المالي',ic:'📊',p:['overview','history','budget']},
-  {t:'إيرادات F&B',ic:'🍽️',p:['fb']},
-  {t:'الرواتب',ic:'👥',p:['salaries']},
-  {t:'الأصول',ic:'📦',p:['assets']},
-  {t:'تقرير المراجعة',ic:'🔎',p:['review']}];
+  {t:'تحليلات الأغذية والمشروبات',ic:'🍽️',p:['fb']},
+  {t:'تحليلات الرواتب',ic:'👥',p:['salaries']},
+  {t:'إدارة الأصول',ic:'📦',p:['assets']},
+  {t:'التدقيق والاستثناءات',ic:'🔎',p:['review']}];
 function homeStat(id){
   const pl=typeof IDX!=='undefined'&&IDX&&IDX.length>0;
   if(id==='overview')return pl?['إيرادات آخر شهر',k0((M[LAST]||{}).Revenue||0)]:null;

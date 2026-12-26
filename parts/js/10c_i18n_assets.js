@@ -79,3 +79,5 @@ Object.assign(EN,{
 });
 
 Object.assign(EN,{"عمليات النقل محفوظة في هذا المتصفح على هذا الجهاز فقط، ومسح بيانات المتصفح يحذفها.":"Transfers are saved in this browser on this device only; clearing browser data deletes them."});
+
+Object.assign(EN,{"الأداء المالي":"Financial Performance"});

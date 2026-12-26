@@ -1,6 +1,6 @@
 <div id="pg-assets" style="display:none">
 <div class="card">
-  <h2>مراقبة حالة الأصول</h2>
+  <h2>إدارة ورقابة الأصول</h2>
   <div class="sm" id="as-note"></div>
   <div class="sl-filters">
     <label class="as-w" id="as-item-w">الصنف (اكتب الكود أو جزءًا من الاسم)<input type="search" id="as-item" autocomplete="off"><div class="as-l" id="as-item-l"></div></label>
@@ -13,7 +13,7 @@
   <div class="sm" id="as-sel-n"></div>
   <div class="sc" style="max-height:360px;overflow-y:auto;margin-top:10px"><table id="as-sel-t"></table></div>
   <div id="as-form" style="display:none;margin-top:14px">
-    <h3>نقل صنف من مكان إلى مكان آخر</h3>
+    <h3>تحويل الأصول بين المواقع</h3>
     <div class="as-f">
       <label>من مكان <select id="as-from"></select></label>
       <label>إلى مكان آخر <select id="as-to"></select></label>
@@ -26,20 +26,20 @@
 </div>
 <div class="grid" id="as-kpi"></div>
 <div class="two">
-  <div class="card"><h2>حسب الدور</h2><div class="sc"><table id="as-floor"></table></div></div>
-  <div class="card"><h2>أعلى 10 أماكن بالعدد</h2><div class="sc"><table id="as-topp"></table></div></div>
+  <div class="card"><h2>توزيع الأصول حسب الدور</h2><div class="sc"><table id="as-floor"></table></div></div>
+  <div class="card"><h2>المواقع العشرة الأعلى من حيث الكمية</h2><div class="sc"><table id="as-topp"></table></div></div>
 </div>
-<div class="card"><h2>أعلى 10 أصناف بالعدد</h2><div class="sc"><table id="as-topi"></table></div></div>
+<div class="card"><h2>الأصناف العشرة الأعلى من حيث الكمية</h2><div class="sc"><table id="as-topi"></table></div></div>
 <div class="card" id="as-rep-c">
-  <h2>تقرير الأصناف المطابقة</h2>
+  <h2>تقرير جرد الأصناف</h2>
   <div class="sm" id="as-rep-n"></div>
   <div style="margin:10px 0"><button type="button" class="icon-btn no-print" id="as-rep-dl">تنزيل التقرير (Excel)</button> <span class="sm no-print" id="as-rep-msg"></span></div>
   <div class="sc" style="max-height:480px;overflow-y:auto"><table id="as-rep"></table></div>
   <div class="sm no-print">عند الطباعة أو الحفظ كـ PDF من هذه الصفحة يُطبع هذا التقرير فقط.</div>
 </div>
-<div class="card"><h2>أرصدة سالبة تحتاج مراجعة</h2><div class="sm">المباع أو المنقول من مكان أكثر من الكمية المسجلة فيه.</div><div class="sc" style="max-height:300px;overflow-y:auto"><table id="as-neg"></table></div></div>
+<div class="card"><h2>استثناءات الأرصدة السالبة</h2><div class="sm">المباع أو المنقول من مكان أكثر من الكمية المسجلة فيه.</div><div class="sc" style="max-height:300px;overflow-y:auto"><table id="as-neg"></table></div></div>
 <div class="card">
-  <h2>سجل النقل</h2>
+  <h2>سجل تحويلات الأصول</h2>
   <div class="sm">الملف الأصلي لا يتغير من الصفحة. تُحفظ عمليات النقل هنا، ثم نزّلها والصقها في ملف الأصول داخل شيت جديد اسمه Transfers (بنفس العناوين)، وحمّل الملف مجددًا لتصبح جزءًا من البيانات الأصلية.</div>
   <div class="sm mut">عمليات النقل محفوظة في هذا المتصفح على هذا الجهاز فقط، ومسح بيانات المتصفح يحذفها.</div>
   <div style="margin:10px 0"><button type="button" class="icon-btn no-print" id="as-dl">تنزيل سجل النقل (Excel)</button> <span class="sm" id="as-dl-msg"></span></div>
