@@ -55,7 +55,6 @@ function slDrawGroups(rows,bm,mon,tc){
   const val=(g,i)=>gm[g][i]?SLM[slMetric](gm[g][i]):null;
   const lastV=g=>{const ms=Object.keys(gm[g]).map(Number);return SLM.gross(gm[g][Math.max(...ms)])};
   const gs=Object.keys(gm).sort((a,b)=>lastV(b)-lastV(a));
-  const fmt=v=>v==null?'—':k0(v);
   // chart: top 8 groups
   slCharts.s3=new Chart($('#s3'),{type:'line',data:{labels:mon.map(slLab),datasets:gs.slice(0,8).map((g,j)=>({label:g,data:mon.map(i=>val(g,i)),borderColor:SL_PAL[j%SL_PAL.length],backgroundColor:SL_PAL[j%SL_PAL.length],tension:.2,pointRadius:3,spanGaps:false}))},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:tc.bd}}}}});
   $('#sl-s3-h').textContent=`${tr(SL_ML[slMetric])} — ${tr('مجمعة حسب')} ${tr(slGroup==='pl'?'قطاع P&L':slGroup==='dep'?'الإدارة':'القسم الفرعي')}`;

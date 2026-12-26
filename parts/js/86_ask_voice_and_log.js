@@ -24,7 +24,7 @@ function finishAI(c,text,trunc){const n=document.createElement('div');n.classNam
 function localHtml(q){let r;try{r=answer(q)}catch(e){return '<div class="sm neg">'+A2('تعذر تحليل السؤال: ','Could not analyse the question: ')+htmlEsc(e.message)+'</div>'}
   return r.miss?'<div class="ask-und">'+A2('لم أفهم السؤال بالبحث المحلي. جرّب إحدى الصيغ بالأعلى، أو اختر ذكاءً اصطناعيًا للأسئلة الحرة.','The local search did not understand this question. Try one of the examples above, or pick an AI for free-form questions.')+'</div>':r.html}
 function fixSay(root){root.querySelectorAll('.say').forEach(b=>{if(!window.speechSynthesis)b.style.display='none'})}
-function runLocal(){const q=$('#ask-q').value.trim();if(!q)return;speakStop();LASTQ=q;const c=addCard('local',q);c.body.innerHTML=localHtml(q);fixSay(c.body)}
+function runLocal(){const q=$('#ask-q').value.trim();if(!q)return;speakStop();const c=addCard('local',q);c.body.innerHTML=localHtml(q);fixSay(c.body)}
 $('#ask-out').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.say');if(b)SPK?speakStop():speak(b.dataset.say)});
 const EXS={en:['Banqet Expenses Oct 2026 vs budget','top 10 expense increases vs last year','Electricity monthly 2026','revenue by outlet Jan to Sep 2026','which outlets stopped posting','gross profit and net profit 2026 vs budget','F&B payroll vs last year'],
  ar:['Banqet Expenses أكتوبر 2026 مقابل الميزانية','أعلى 10 زيادات في المصروفات مقابل العام الماضي','Electricity شهريا 2026','أعلى 10 إيرادات منافذ يناير إلى سبتمبر 2026','المنافذ التي توقف ترحيلها','الربح الإجمالي والربح الصافي 2026 مقابل الميزانية','F&B Payroll مقابل العام الماضي']};

@@ -5,7 +5,7 @@ const MON={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,ju
 const bgm=s=>{const o=[];for(let i=0;i<s.length-1;i++)o.push(s.slice(i,i+2));return o};
 const dice=(a,b)=>{if(a===b)return 1;if(a.length<3||b.length<3)return 0;const x=bgm(a),y=bgm(b),m={};let n=0;y.forEach(t=>m[t]=(m[t]||0)+1);x.forEach(t=>{if(m[t]>0){n++;m[t]--}});return 2*n/(x.length+y.length)};
 const STOPW=new Set(['and','the','for','all','dept']);
-let ENT=null,ENTS=null,PL=[],LASTQ='',SAMPLE=null,DICT=null,CTL=null;
+let ENT=null,ENTS=null,PL=[],SAMPLE=null,DICT=null,CTL=null;
 function ents(){
   if(ENT&&ENTS===ACC)return ENT;const m={};
   for(const S of [ACC,BACC])for(const no in S){const a=S[no],k=a.dept+'|'+a.name;
