@@ -312,3 +312,42 @@ a.icon-btn{text-decoration:none;display:inline-block}
 .sl-more>summary{cursor:pointer;font-weight:700;color:var(--acc);padding:8px 0}
 .an-chip.low:not(.on){border-style:dashed;color:var(--mut)}
 .an-low{margin:10px 0;color:var(--mut);font-size:12px}.an-low summary{cursor:pointer;margin-bottom:6px}
+
+/* ===== Premium navy and gold theme (redesign) ===== */
+:root{--bg:#F5F6F8;--fg:#111C2E;--card:#fff;--card-alt:#F8F9FB;--mut:#5B6779;--bd:#DFE3EA;--acc:#8A6A2A;--acc-soft:rgba(185,145,72,.13);--pos:#0F7A59;--neg:#B93838;--warn:#A86C12;--sticky-bg:#F5F6F8;--on-acc:#fff;--side:#fff;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0B1220;--fg:#F1F5F9;--card:#172438;--card-alt:#111C2E;--mut:#94A3B8;--bd:#29374B;--acc:#D6AD60;--acc-soft:rgba(214,173,96,.13);--pos:#20B486;--pos-soft:rgba(32,180,134,.16);--neg:#E05252;--neg-soft:rgba(224,82,82,.16);--warn:#E8A23A;--warn-soft:rgba(232,162,58,.16);--shadow:0 1px 2px rgba(0,0,0,.35);--sticky-bg:#0B1220;--on-acc:#0B1220;--side:#111C2E;color-scheme:dark}
+body{font-family:"Segoe UI",system-ui,-apple-system,Tahoma,Arial,sans-serif;letter-spacing:0}
+h2{font-size:16px}
+.card{border-radius:10px}
+.grid .card{border-top-width:2px}
+.grid .card.k-bad{border-top-color:var(--neg)}
+.big{font-size:23px}
+button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as-go{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.sc{max-height:70vh;overflow:auto}
+.sc th{background:var(--card-alt);border-bottom:2px solid var(--acc);z-index:2}
+.sc tbody tr:nth-child(even) td{background:rgba(148,163,184,.06)}
+.sc tbody tr:hover td{background:var(--acc-soft)}
+#home-kpi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#home-kpi:empty{display:none}
+@media (min-width:901px){
+  body:has(#app[style*="block"]){padding-inline-start:232px}
+  .sticky-bar{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .sticky-bar .nav{position:fixed;inset-block:0;inset-inline-start:0;width:232px;flex-direction:column;flex-wrap:nowrap;overflow-y:auto;gap:2px;padding:20px 12px;background:var(--side);border-inline-end:1px solid var(--bd)}
+  .nav button,.nav .ask-btn{margin:0;width:100%;text-align:start;background:transparent;border:0;border-inline-start:3px solid transparent;border-radius:6px;padding:10px 12px;flex-shrink:0}
+  .nav button:hover{background:var(--acc-soft)}
+  .nav button.on{background:var(--acc-soft);color:var(--acc);border-inline-start-color:var(--acc)}
+  .nav .ask-btn{margin-top:14px}
+}
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#F5F6F8;--fg:#111C2E;--card:#fff;--card-alt:#F8F9FB;--mut:#5B6779;--bd:#DFE3EA;--acc:#8A6A2A;--acc-soft:rgba(185,145,72,.13);--pos:#0F7A59;--neg:#B93838;--warn:#A86C12;--sticky-bg:#F5F6F8;--on-acc:#fff;--side:#fff;color-scheme:light;--bg:#fff}
+  body:has(#app){padding:0}
+  .sc{max-height:none;overflow:visible}
+}
+/* salary growth table: a department row opens into employee cards */
+.sl-exp .sl-dept-caret{display:inline-block}
+.sl-exp tr[aria-expanded="true"] .sl-dept-caret{transform:rotate(180deg)}
+.sl-exp>tbody>tr.sl-sub>td,.sl-exp>tbody>tr.sl-sub:hover>td{padding:0;text-align:start;white-space:normal;background:var(--card-alt)}
+.sl-panel{position:sticky;inset-inline-start:0;width:100cqw;box-sizing:border-box;padding:10px 12px}
+.sl-gwrap{container-type:inline-size}
+@media (min-width:901px){.sticky-bar .nav button[data-go="home"]:not(.on){background:transparent;border-color:transparent;color:var(--fg)}}
+.sl-panel .sc{margin-top:8px;max-height:420px}

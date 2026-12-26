@@ -341,3 +341,5 @@ const EN={
   "نسبة من إيراد الفندق": "Share of hotel revenue"
 };
 Object.assign(EN,{"حسابات توقف ترحيلها (للمعلومية)":"Accounts that stopped posting (for information)","آخر ترحيل":"Last posting"});
+
+Object.assign(EN,{"إدارة البيانات":"Data management","إجمالي المصروفات":"Total expenses","فرق صافي الربح عن الميزانية":"Net profit vs budget","ملاحظات المراجعة":"Audit findings"});

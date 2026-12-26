@@ -14,7 +14,7 @@ function drawHist(){
   ch.h2=new Chart($('#h2'),{type:'line',data:{labels:MN.map((_,i)=>mshort(i)),datasets:ys.map((y,j)=>({label:String(y),data:Array.from({length:12},(_,m)=>M[y*12+m]?kp([y*12+m]).pr/1e6:null),borderColor:pal[j%pal.length],backgroundColor:pal[j%pal.length],tension:.25,pointRadius:3}))},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd}}}}});
   ch.h3=new Chart($('#h3'),{type:'bar',data:{labels:ys.slice(1).map(String),datasets:[
     {label:tr('نمو الإيراد')+' %',data:ys.slice(1).map((y,j)=>dl(L[j+1].rev,L[j].rev)),backgroundColor:acc,borderRadius:4},
-    {label:tr('نمو الربح الإجمالي')+' %',data:ys.slice(1).map((y,j)=>dl(L[j+1].pr,L[j].pr)),backgroundColor:'#105129',borderRadius:4}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd}}}}});
+    {label:tr('نمو الربح الإجمالي')+' %',data:ys.slice(1).map((y,j)=>dl(L[j+1].pr,L[j].pr)),backgroundColor:'#20B486',borderRadius:4}]},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:bd}}}}});
 
   // h4: Cumulative YTD Gross Profit Pace for selected year vs prior year & budget
   const selY=+$('#y').value;
