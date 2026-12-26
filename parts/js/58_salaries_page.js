@@ -105,9 +105,9 @@ function slDrawEmployees(rows,S){
 }
 function slHistory(code){
   const e=SAL.emp[code];
-  const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','القسم الفرعي','الخصومات','السلف والقروض','الضرائب','التأمينات'].map(t=>tr(t));
+  const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','الخصومات','السلف والقروض','الضرائب','التأمينات'].map(t=>tr(t));
   let prev=null;
-  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(htmlEsc(r.sec),'tl')}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}</tr>`});
+  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}</tr>`});
   return `<div class="sc"><table>${slTbl(heads,body)}</table></div>`;
 }
 // all employees ranked by increase: top 10 unless expanded; a row opens the salary history
@@ -164,7 +164,7 @@ function slDrawJL(S){
     </details>`;
   }).join('');
      const T=SAL.T.filter(ok).sort((a,b)=>b.i-a.i);
-  $('#sl-trf-h').textContent=`${tr('النقل بين الأقسام')} (${T.length})`;
+  $('#sl-trf-h').textContent=`${tr('التنقلات الداخلية')} (${T.length})`;
   $('#sl-trf').innerHTML=slTbl([tr('الاسم'),tr('كود الموظف'),tr('من قسم'),tr('إلى قسم'),tr('في شهر'),tr('الإجمالي')],T.map(x=>`<tr>${slTd(htmlEsc(x.e.name),'tl')}${slTd(htmlEsc(x.e.code),'tl')}${slTd(htmlEsc(x.from),'tl')}${slTd(htmlEsc(x.row.sec),'tl')}${slTd(slLab(x.i))}${slTd(k0(x.row.earn))}</tr>`));
 }
 

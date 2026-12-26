@@ -1,6 +1,6 @@
 <div id="pg-salaries" data-tab="summary" style="display:none">
 <div class="card">
-  <h2>تحليل الرواتب</h2>
+  <h2>تحليلات الرواتب والأجور</h2>
   <div class="sm" id="sl-note"></div>
   <div class="sl-filters">
     <label>قطاع P&amp;L <select id="sl-pl"></select></label>
@@ -12,15 +12,15 @@
   </div>
 </div>
 <div class="fb-slicer-bar sl-tabs no-print" role="group">
-  <button type="button" class="fb-slicer on" data-sltab-go="summary">الملخص</button>
-  <button type="button" class="fb-slicer" data-sltab-go="growth">النمو</button>
-  <button type="button" class="fb-slicer" data-sltab-go="moves">التعيينات والمغادرات</button>
-  <button type="button" class="fb-slicer" data-sltab-go="checks">الفحوص</button>
-  <button type="button" class="fb-slicer" data-sltab-go="pay">مطابقة P&amp;L والأجور</button>
+  <button type="button" class="fb-slicer on" data-sltab-go="summary">الملخص التنفيذي</button>
+  <button type="button" class="fb-slicer" data-sltab-go="growth">تحليل النمو</button>
+  <button type="button" class="fb-slicer" data-sltab-go="moves">حركة القوى العاملة</button>
+  <button type="button" class="fb-slicer" data-sltab-go="checks">التدقيق والفحوص</button>
+  <button type="button" class="fb-slicer" data-sltab-go="pay">المطابقة والأجور</button>
 </div>
 <div data-sltab="summary"><div class="grid" id="sl-kpi"></div><button type="button" class="icon-btn no-print" id="sl-more">عرض باقي الأرقام</button></div>
 <div class="card" data-sltab="summary">
-  <h2>توزيع المرتبات حسب الإدارة</h2>
+  <h2>توزيع تكلفة الأجور حسب الإدارة</h2>
   <div class="sm">إجمالي المرتبات قبل الخصم للفترة المختارة.</div>
   <div class="two" style="margin-top:10px;align-items:start">
     <div class="cv"><canvas id="sl-donut"></canvas></div>
@@ -28,12 +28,12 @@
   </div>
 </div>
 <div class="card" id="sl-sec-summary" data-sltab="summary">
-  <h2>نقاط تستحق المراجعة في الرواتب</h2>
+  <h2>أبرز ملاحظات الرواتب</h2>
   <div class="fb-insights" id="sl-insights"></div>
   <div class="sm">مؤشرات مبنية على بيانات الرواتب المحملة؛ هي نقاط للفحص وليست أسبابًا مؤكدة.</div>
 </div>
 <div class="card" id="sl-sec-growth" data-sltab="growth">
-  <h2>نمو المرتبات حسب القطاع والإدارة والقسم الفرعي</h2>
+  <h2>اتجاهات تكلفة الأجور</h2>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">التجميع حسب</span>
     <button type="button" class="fb-slicer on" data-sl-group="pl" aria-pressed="true">قطاع P&amp;L</button>
@@ -49,7 +49,7 @@
   </div>
   <h3 id="sl-s3-h" style="margin:10px 0 4px"></h3>
   <div class="cv"><canvas id="s3"></canvas></div>
-  <h3 style="margin:16px 0 6px">نمو المرتبات والموظفين حسب الإدارة</h3>
+  <h3 style="margin:16px 0 6px">نمو الأجور والقوى العاملة حسب الإدارة</h3>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">الترتيب</span>
     <button type="button" class="fb-slicer on" data-sl-emp="up" aria-pressed="true">الأعلى زيادة</button>
@@ -66,7 +66,7 @@
   <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
 </div>
 <div class="card" id="sl-rank" data-sltab="growth">
-  <h2>ترتيب الموظفين حسب زيادة المرتب</h2>
+  <h2>تصنيف زيادات مرتبات الموظفين</h2>
   <div class="sm">مقارنة أول وآخر مرتب إجمالي لكل موظف في الفترة المختارة. اضغط على موظف لعرض تاريخ مرتبه.</div>
   <div class="fb-slicer-bar" role="group">
     <span class="fb-slicer-label">معيار الزيادة</span>
@@ -77,7 +77,7 @@
   <button type="button" class="icon-btn no-print" id="sl-rank-more"></button>
 </div>
 <div class="card" id="sl-sec-events" data-sltab="moves">
-  <h2>التعيينات والمغادرات</h2>
+  <h2>حركة القوى العاملة</h2>
   <div class="sm" id="sl-jl-note"></div>
   <div class="grid" id="sl-jl-kpi" style="margin-top:12px"></div>
   <div class="sl-dept-list" id="sl-jl-depts"></div>
@@ -85,7 +85,7 @@
   <div class="sc" style="max-height:320px;overflow-y:auto"><table id="sl-trf"></table></div>
 </div>
 <div class="card" id="sl-sec-findings" data-sltab="checks">
-  <h2>ملاحظات المراجعة على سطور المرتبات</h2>
+  <h2>استثناءات تدقيق الرواتب</h2>
   <div class="fb-slicer-bar" id="sl-fsum" role="group"></div>
   <div class="sm" id="sl-find-note"></div>
   <details class="sl-more"><summary>عرض الجدول</summary>
@@ -94,24 +94,24 @@
   <div class="sm">القواعد: صافي سالب أو صفر، صافي أقل من 20% من الإجمالي، وتغير الإجمالي 25% أو أكثر (وبفارق 1000 على الأقل) عن الشهر السابق لنفس الموظف.</div>
 </div>
 <div class="card" id="sl-sec-reconcile" data-sltab="pay">
-  <h2>مطابقة الرواتب مع P&amp;L ونسبتها من الإيراد والميزانية</h2>
+  <h2>مطابقة الرواتب ومؤشرات التكلفة</h2>
   <div class="sm" id="sl-rec-note"></div>
   <div class="sc" style="margin-top:10px"><table id="sl-rec"></table></div>
-  <h3 style="margin:16px 0 6px">المطابقة حسب قطاع P&amp;L (مجموع الأشهر المقارنة)</h3>
+  <h3 style="margin:16px 0 6px">التسوية حسب قطاع P&L (إجمالي أشهر المقارنة)</h3>
   <div class="sc"><table id="sl-rec-d"></table></div>
   <div class="sm">فرق الرواتب عن P&amp;L قد يكون طبيعيًا (حصة صاحب العمل في التأمينات، مستحقات، توزيعات). الأرقام نقاط للفحص، والفرق الذي يتجاوز 5% يظهر باللون الأحمر.</div>
 </div>
 <div class="card" id="sl-sec-basic" data-sltab="pay">
-  <h2>المرتب الأساسي مقابل الإضافات</h2>
+  <h2>تحليل المرتب الأساسي والبدلات</h2>
   <div class="sm" id="sl-bas-note"></div>
   <details class="sl-more"><summary>عرض الجدول</summary>
   <div class="sc" style="margin-top:10px"><table id="sl-bas"></table></div>
-  <h3 style="margin:16px 0 6px">أعلى 10 موظفين في نسبة الإضافات</h3>
+  <h3 style="margin:16px 0 6px">أعلى 10 موظفين حسب نسبة البدلات</h3>
   <div class="sc"><table id="sl-bas-e"></table></div>
   </details>
 </div>
 <div class="card" id="sl-sec-title" data-sltab="pay">
-  <h2>الأجور حسب الوظيفة</h2>
+  <h2>هيكل الأجور حسب المسمى الوظيفي</h2>
   <div class="sm" id="sl-ttl-note"></div>
   <details class="sl-more"><summary>عرض الجدول</summary>
   <div class="sc" style="max-height:420px;overflow-y:auto;margin-top:10px"><table id="sl-ttl"></table></div>
@@ -119,7 +119,7 @@
   <div class="sm">يظهر باللون الأحمر أي وظيفة فيها 3 موظفين أو أكثر والأعلى فيها يساوي 1.5 مثل الأدنى أو أكثر.</div>
 </div>
 <div class="card" id="sl-sec-checks" data-sltab="checks">
-  <h2>فحوص الموظفين (موظف وهمي أو بيانات مكررة)</h2>
+  <h2>فحوص سلامة بيانات الموظفين (الوهمية والمكررة)</h2>
   <div class="sm" id="sl-chk-note"></div>
   <details class="sl-more"><summary>عرض الجدول</summary>
   <div class="sc" style="max-height:420px;overflow-y:auto;margin-top:10px"><table id="sl-chk"></table></div>
