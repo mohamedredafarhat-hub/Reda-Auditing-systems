@@ -95,9 +95,9 @@ function slDrawEmployees(rows,S){
     else list.sort((x,y)=>x.name.localeCompare(y.name));
     total+=list.length;
     const emps=slTbl(['الموظف','الوظيفة','كود الموظف','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الزيادة (ج.م)','نمو الإجمالي'].map(t=>tr(t)),
-      list.map(x=>`<tr class="clk" data-slcode="${htmlEsc(x.code)}" tabindex="0">${slTd('<bdi>'+htmlEsc(x.name)+'</bdi>','tl')}${slTd(htmlEsc(x.title||'—'),'tl')}${slTd(htmlEsc(x.code))}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(slDiff(x))}${slTd(slChip(x.pct))}</tr>`));
+      list.map(x=>`<tr class="clk" data-slcode="${htmlEsc(x.code)}" aria-expanded="false" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(x.name)+'</bdi>','tl')}${slTd(htmlEsc(x.title||'—'),'tl')}${slTd(htmlEsc(x.code))}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(slDiff(x))}${slTd(slChip(x.pct))}</tr>`));
     return `<tr class="clk" data-sl-dep="${htmlEsc(dep)}" aria-expanded="${open}" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(dep)+'</bdi>','tl')}${slTd(a.length)}${slTd(b.length)}${slTd((dh>0?'+':'')+dh)}${slTd(k0(ga))}${slTd(k0(gb))}${slTd(multi?slChip(dl(gb,ga)):'—')}${slTd(multi?slChip(dl(SLM.avg(b),SLM.avg(a))):'—')}${slTd(multi?slChip(lfl(a,b)):'—')}</tr>`+
-      `<tr class="sl-sub"${open?'':' hidden'}><td colspan="9"><div class="sl-panel"><div class="sm mut">${slLab(fi)} – ${slLab(li)}</div>${list.length?`<div class="sc"><table>${emps}</table></div>`:`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div></td></tr>`;
+      `<tr class="sl-sub"${open?'':' hidden'}><td colspan="9"><div class="sl-panel"><div class="sm mut">${slLab(fi)} – ${slLab(li)}</div>${list.length?`<div class="sc sl-gwrap"><table class="sl-exp">${emps}</table></div>`:`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div></td></tr>`;
   });
   $('#sl-gdepts').innerHTML=slTbl(['الإدارة','عدد الموظفين (أول)','عدد الموظفين (آخر)','التغير في العدد','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','نمو الإجمالي','نمو المتوسط','نمو نفس الموظفين'].map(t=>tr(t)),body);
   $('#sl-emp-note').textContent=`${tr('عدد الموظفين في النتيجة')}: ${total.toLocaleString('en-US')} | ${tr('اضغط على أي موظف لعرض تاريخ مرتبه كاملًا.')}`;
@@ -119,7 +119,7 @@ function slDrawRank(rows){
   $('#sl-rank-t').innerHTML=slTbl(['#','الموظف','الإدارة','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','الزيادة (ج.م)','نمو الإجمالي'].map(t=>tr(t)),shown.map(x=>{
     const open=x.code===slSelEmp;
     return `<tr class="clk" data-sl-row="${htmlEsc(x.code)}" aria-expanded="${open}" tabindex="0">${slTd(list.indexOf(x)+1)}${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(x.name)}</bdi></b><div class="sm mut">${htmlEsc(x.title||'—')} · ${htmlEsc(x.code)}</div>`,'tl')}${slTd(htmlEsc(dep[x.code].dep),'tl')}${slTd(k0(x.a.earn))}${slTd(k0(x.b.earn))}${slTd(slDiff(x))}${slTd(slChip(x.pct))}</tr>`+
-      (open?`<tr class="sl-sub"><td colspan="7"><div class="sl-panel">${slHistory(x.code)}</div></td></tr>`:'');
+      (open?slSubRow(x.code,7):'');
   }));
   const m=$('#sl-rank-more');m.style.display=list.length>10?'':'none';
   m.textContent=slRankAll?tr('عرض أول 10 فقط'):`${tr('عرض كل الموظفين')} (${list.length})`;
@@ -231,16 +231,37 @@ function slTab(t){
   $('#pg-salaries').dataset.tab=t;
   document.querySelectorAll('[data-sltab-go]').forEach(x=>x.classList.toggle('on',x.dataset.sltabGo===t));
 }
-// open (or close) one employee in the ranking table
-function slOpenEmp(code,toggle){
-  slSelEmp=toggle&&slSelEmp===code?null:code;slTab('growth');drawSalaries();
+// open / close the salary history right under the pressed row, without redrawing the page
+const slSubRow=(code,cols)=>`<tr class="sl-sub"><td colspan="${cols}"><div class="sl-panel">${slHistory(code)}</div></td></tr>`;
+function slToggleRow(row){
+  const code=row.dataset.slRow||row.dataset.slcode,open=row.getAttribute('aria-expanded')!=='true';
+  const top=row.getBoundingClientRect().top;
+  if(row.dataset.slRow!==undefined){ // ranking: one employee open at a time
+    row.parentNode.querySelectorAll(':scope>tr.sl-sub').forEach(x=>{x.previousElementSibling.setAttribute('aria-expanded','false');x.remove()});
+    slSelEmp=open?code:null;
+  }else if(!open)row.nextElementSibling.remove();
+  row.setAttribute('aria-expanded',open);
+  if(open)row.insertAdjacentHTML('afterend',slSubRow(code,row.cells.length));
+  window.scrollBy(0,row.getBoundingClientRect().top-top); // the pressed row stays where it was
+  if(open)slReveal(row);
+}
+// only when the row is too low to show anything under it, move it up
+function slReveal(row){
+  const box=row.closest('.sc'),low=()=>row.getBoundingClientRect().bottom>Math.min(box.getBoundingClientRect().bottom,innerHeight)-220;
+  if(!low())return;
+  box.scrollTop+=row.getBoundingClientRect().top-box.getBoundingClientRect().top-44;
+  if(low())window.scrollBy(0,row.getBoundingClientRect().top-innerHeight*.35);
+}
+// from the checks list: go to the employee in the ranking table
+function slOpenEmp(code){
+  slSelEmp=code;slTab('growth');drawSalaries();
   const row=[...document.querySelectorAll('[data-sl-row]')].find(r=>r.dataset.slRow===code);
-  if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});
-  if(row)row.focus({preventScroll:true});
+  if(!row)return;
+  row.scrollIntoView({block:'center'});slReveal(row);row.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-sl-group],[data-sl-metric],[data-sl-emp],[data-sl-rank],[data-sl-ftype],[data-slcode],[data-sl-row]');if(!b)return;
-  if(b.dataset.slRow!==undefined){slOpenEmp(b.dataset.slRow,true);return}
+  if(b.matches('tr[data-sl-row]')||b.matches('#sl-gdepts tr[data-slcode]')){slToggleRow(b);return}
   if(b.dataset.slcode){slOpenEmp(b.dataset.slcode);return}
   if(b.dataset.slGroup)slGroup=b.dataset.slGroup;
   else if(b.dataset.slMetric)slMetric=b.dataset.slMetric;
@@ -251,7 +272,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest&&e.target.closest('tr[data-sl-row],tr[data-slcode]');if(!r)return;
-  e.preventDefault();r.dataset.slRow!==undefined?slOpenEmp(r.dataset.slRow,true):slOpenEmp(r.dataset.slcode);
+  e.preventDefault();r.matches('[data-sl-row],#sl-gdepts [data-slcode]')?slToggleRow(r):slOpenEmp(r.dataset.slcode);
 });
 $('#sl-rank-more').addEventListener('click',()=>{slRankAll=!slRankAll;drawSalaries()});
 
