@@ -34,9 +34,14 @@ function parseFBSource(raw,calc,summary){
     if(rp)FBRPT=rp;
   }
 }
+let FB_IDX=new Map(),FB_IDX_OF=null;
+function fbByMonth(){
+  if(FB_IDX_OF!==FBR){FB_IDX=new Map();FB_IDX_OF=FBR;for(const r of FBR){const l=FB_IDX.get(r.i);if(l)l.push(r);else FB_IDX.set(r.i,[r])}}
+  return FB_IDX;
+}
 function fbStats(ix){
-  const want=new Set(ix),o={revenue:0,food:0,beverage:0,other:0,pax:0,core:0,corePax:0,days:{},outlets:{},categories:{},rows:0};
-  for(const r of FBR){if(!want.has(r.i))continue;o.rows++;o.revenue+=r.revenue;o.food+=r.food;o.beverage+=r.beverage;o.other+=r.other;o.pax+=r.pax;o.core+=r.core;if(r.pax&&fbNorm(r.type)!=='f&b other income')o.corePax+=r.pax;
+  const byM=fbByMonth(),o={revenue:0,food:0,beverage:0,other:0,pax:0,core:0,corePax:0,days:{},outlets:{},categories:{},rows:0};
+  for(const i of [...new Set(ix)].sort((a,b)=>a-b))for(const r of byM.get(i)||[]){o.rows++;o.revenue+=r.revenue;o.food+=r.food;o.beverage+=r.beverage;o.other+=r.other;o.pax+=r.pax;o.core+=r.core;if(r.pax&&fbNorm(r.type)!=='f&b other income')o.corePax+=r.pax;
     (o.days[r.key]=o.days[r.key]||{revenue:0,core:0,pax:0,weekday:r.weekday}).revenue+=r.revenue;
     const c=fbNorm(r.type),ca=o.categories[c]=o.categories[c]||{type:r.type,revenue:0,food:0,beverage:0,other:0,pax:0};ca.revenue+=r.revenue;ca.food+=r.food;ca.beverage+=r.beverage;ca.other+=r.other;ca.pax+=r.pax;
     const outletKey=fbNorm(r.name),a=o.outlets[outletKey]=o.outlets[outletKey]||{name:r.name,type:r.type,revenue:0,food:0,beverage:0,other:0,pax:0,corePax:0};a.revenue+=r.revenue;a.food+=r.food;a.beverage+=r.beverage;a.other+=r.other;a.pax+=r.pax;if(r.pax&&fbNorm(r.type)!=='f&b other income')a.corePax+=r.pax;

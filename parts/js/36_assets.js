@@ -1,5 +1,5 @@
 // Assets page: current stock = Entry - Out (sold) +/- Transfers. Transfers = file sheet "Transfers" + page log (db).
-let AST={ok:false,entry:[],out:[],places:{},names:{},fileTr:[],dbTr:[],stock:{},fname:'',dups:0,tr:[]},astItem='',astPlace='',astIQ='',astPQ='',astCombos={};
+let AST={ok:false,entry:[],out:[],places:{},names:{},fileTr:[],dbTr:[],stock:{},fname:'',dups:0,tr:[]},astItem='',astPlace='',astIQ='',astPQ='',astCombos={},astTimer=0;
 const astNorm=s=>String(s==null?'':s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
 const astId=v=>v==null?'':String(v).trim();
 const astPN=p=>(AST.places[p]||{}).name||p;
@@ -44,7 +44,7 @@ function drawAssets(){
   ['#as-kpi','#as-floor','#as-topp','#as-topi','#as-neg','#as-sel-t','#as-log','#as-rep'].forEach(s=>$(s).innerHTML='');$('#as-form').style.display='none';
   if(!AST.ok){$('#as-note').textContent=tr('لم يتم تحميل ملف الأصول بعد. اختر ملف الأصول (شيتات Entry و Places) مع باقي الملفات.');$('#as-sel-h').textContent='';$('#as-sel-n').textContent='';return}
   const st=AST.stock,items=Object.keys(st),n0=v=>k0(v);
-  const ptot={},ftot={},itot={};let units=0,multi=0;
+  const ptot={},itot={};let units=0,multi=0;
   items.forEach(i=>{let c=0;for(const p in st[i]){const q=st[i][p];if(q>0){ptot[p]=(ptot[p]||0)+q;itot[i]=(itot[i]||0)+q;units+=q;c++}}if(c>1)multi++});
   const fl={};Object.keys(ptot).forEach(p=>{const f=(AST.places[p]||{}).floor||'—',x=fl[f]=fl[f]||{p:0,u:0,i:new Set()};x.p++;x.u+=ptot[p]});
   items.forEach(i=>{for(const p in st[i])if(st[i][p]>0){const f=(AST.places[p]||{}).floor||'—';fl[f].i.add(i)}});
@@ -60,6 +60,11 @@ function drawAssets(){
   $('#as-topi').innerHTML=slTbl([tr('كود الصنف'),tr('الصنف'),tr('الكمية الحالية')],top(itot,(c,q)=>`<tr class="clk" data-as-it="${htmlEsc(c)}">${slTd(htmlEsc(c),'tl')}${slTd(htmlEsc(AST.names[c]),'tl')}${slTd(n0(q))}</tr>`));
   $('#as-neg').innerHTML=slTbl([tr('كود الصنف'),tr('الصنف'),tr('المكان'),tr('الكمية الحالية')],neg.map(([i,p,q])=>`<tr class="clk" data-as-it="${htmlEsc(i)}">${slTd(htmlEsc(i),'tl')}${slTd(htmlEsc(AST.names[i]||''),'tl')}${slTd(htmlEsc(astPN(p)),'tl')}${slTd(k0(q))}</tr>`));
   astDrawSel();astDrawReport();astDrawLog();
+}
+function astSearch(){
+  if(!AST.ok)return;
+  $('#as-sel-t').innerHTML='';$('#as-form').style.display='none';
+  clearTimeout(astTimer);astTimer=setTimeout(()=>{astDrawSel();astDrawReport()},150);
 }
 function astDrawSel(){
   const st=AST.stock,h=$('#as-sel-h'),nt=$('#as-sel-n'),t=$('#as-sel-t');
@@ -140,8 +145,8 @@ function astDrawReport(){
 }
 $('#as-rep-dl').addEventListener('click',()=>astSave([['Item Code','Item','Total Qty','Places','Places and Quantities'],...astReportRows().map(r=>[r.i,r.name,r.tot,r.pl.length,r.pl.map(([p,q])=>`${astPN(p)} (${q})`).join(' | ')])],'Assets_report','Report',$('#as-rep-msg')));
 function initAssets(){astItem='';astPlace='';astIQ='';astPQ='';astCombos.item&&astCombos.item.clear();astCombos.place&&astCombos.place.clear();if($('#pg-assets').style.display==='block'||!AST.ok)drawAssets();astLoadDb()}
-astCombos.item=astCombo('as-item',()=>AST.itemOpts||[],(c,q)=>{astItem=c;astIQ=c?'':astNorm(q);drawAssets()});
-astCombos.place=astCombo('as-place',()=>AST.placeOpts||[],(c,q)=>{astPlace=c;astPQ=c?'':astNorm(q);drawAssets()});
+astCombos.item=astCombo('as-item',()=>AST.itemOpts||[],(c,q)=>{astItem=c;astIQ=c?'':astNorm(q);astSearch()});
+astCombos.place=astCombo('as-place',()=>AST.placeOpts||[],(c,q)=>{astPlace=c;astPQ=c?'':astNorm(q);astSearch()});
 $('#as-clear').addEventListener('click',()=>{astItem='';astPlace='';astIQ='';astPQ='';astCombos.item.clear();astCombos.place.clear();drawAssets()});
 $('#as-from').addEventListener('change',astFillTo);$('#as-go').addEventListener('click',astSaveTransfer);$('#as-dl').addEventListener('click',astDownload);
 document.addEventListener('click',async e=>{

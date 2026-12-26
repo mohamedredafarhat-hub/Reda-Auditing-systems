@@ -1,4 +1,5 @@
 function drawCharts(){
+  if($('#pg-overview').style.display!=='block'||!IDX||!IDX.length)return; // hidden charts are drawn when the page opens
   ['a','b','c3','c4','c5'].forEach(k=>ch[k]&&ch[k].destroy());
   const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),bd=cs.getPropertyValue('--bd').trim();
   Chart.defaults.color=cs.getPropertyValue('--mut').trim();Chart.defaults.borderColor=bd;

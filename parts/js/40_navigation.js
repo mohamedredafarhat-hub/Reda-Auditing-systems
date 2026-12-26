@@ -16,15 +16,12 @@ function drawHome(){
   $('#home-grid').innerHTML=SECTIONS.map(s=>{const st=homeStat(s.p[0]);return `<button type="button" class="card home-card" data-home="${s.p[0]}"${st?'':' disabled'}><span class="home-ic">${s.ic}</span><span class="home-t">${tr(s.t)}</span>${st?`<span class="big">${st[1]}</span><span class="sm mut">${tr(st[0])}</span>`:`<span class="sm mut">${tr('حمّل ملف البيانات لفتح هذا القسم')}</span>`}</button>`}).join('');
 }
 $('#home-grid').addEventListener('click',e=>{const b=e.target.closest('[data-home]');if(b)go(b.dataset.home)});
-function show(v){const pages={{PAGE_IDS}},pg=pages.includes(v)?v:'home';for(const k of pages)$('#pg-'+k).style.display=k===pg?'block':'none';document.querySelectorAll('.nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===pg));$('#pl-period-filter').style.display=(pg==='home'||pg==='fb'||pg==='salaries'||pg==='assets')?'none':'';$('#fb-period-filter').style.display=pg==='fb'?'':'none';$('#sl-period-filter').style.display=pg==='salaries'?'':'none';if(pg==='salaries')drawSalaries();if(pg==='assets')drawAssets();if(pg==='history'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawHist();if(pg==='budget'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawBudget(periods());if(pg==='fb'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawFB();const sec=SECTIONS.find(s=>s.p.includes(pg));document.querySelectorAll('.nav [data-go]').forEach(b=>{const id=b.dataset.go;b.style.display=(id==='home'?pg!=='home':!!sec&&sec.p.length>1&&sec.p.includes(id))?'':'none'});$('#dz').style.display=pg==='home'?'':'none';if(pg==='home')drawHome();if(pg==='overview'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawCharts()}
+let PAGE='';
+function show(v){const pages={{PAGE_IDS}},pg=pages.includes(v)?v:'home';PAGE=pg;for(const k of pages)$('#pg-'+k).style.display=k===pg?'block':'none';document.querySelectorAll('.nav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===pg));$('#pl-period-filter').style.display=(pg==='home'||pg==='fb'||pg==='salaries'||pg==='assets')?'none':'';$('#fb-period-filter').style.display=pg==='fb'?'':'none';$('#sl-period-filter').style.display=pg==='salaries'?'':'none';if(pg==='salaries')drawSalaries();if(pg==='assets')drawAssets();if(pg==='history'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawHist();if(pg==='budget'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawBudget(periods());if(pg==='fb'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawFB();const sec=SECTIONS.find(s=>s.p.includes(pg));document.querySelectorAll('.nav [data-go]').forEach(b=>{const id=b.dataset.go;b.style.display=(id==='home'?pg!=='home':!!sec&&sec.p.length>1&&sec.p.includes(id))?'':'none'});$('#dz').style.display=pg==='home'?'':'none';if(pg==='home')drawHome();if(pg==='overview'&&typeof IDX!=='undefined'&&IDX&&IDX.length)drawCharts()}
 function go(v){try{location.hash=v}catch(e){}show(v);window.scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-addEventListener('hashchange',()=>{if($('#app').style.display==='block')show(location.hash.slice(1))});
+addEventListener('hashchange',()=>{if($('#app').style.display!=='block')return;const h=location.hash.slice(1);if(h!==PAGE)show(h)});
 $('#fd').addEventListener('change',async e=>{
   const fs=[...e.target.files].filter(f=>/\.xls[xm]?$/i.test(f.name)&&!f.name.startsWith('~$'));
   try{await load(fs)}catch(x){$('#st').innerHTML='<span class="neg">تعذر قراءة الفولدر: '+x.message+'</span>'}
 });
-document.querySelectorAll('[data-sl-jump]').forEach(b=>b.addEventListener('click',()=>{
-  const section=document.getElementById(b.dataset.slJump);
-  if(section) section.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-}));
