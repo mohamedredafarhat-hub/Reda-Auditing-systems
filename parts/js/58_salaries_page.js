@@ -15,7 +15,7 @@ function slThemeColors(){const cs=getComputedStyle(document.documentElement);Cha
 
 function drawSalaries(){
   Object.values(slCharts).forEach(c=>c&&c.destroy());slCharts={};
-  ['#sl-kpi','#sl-insights','#sl-gdepts','#sl-jl-kpi','#sl-jl-depts','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
+  ['#sl-kpi','#sl-dist','#sl-insights','#sl-gdepts','#sl-jl-kpi','#sl-jl-depts','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
   $('#sl-edet').style.display='none';
   slSyncSlicers();
   if(!SAL.rows.length){$('#sl-note').textContent=tr('لم يتم تحميل ملف الرواتب بعد. اختر ملف الرواتب (شيت Data) مع باقي الملفات.');return}
@@ -23,7 +23,7 @@ function drawSalaries(){
   $('#sl-note').textContent=`${tr('بيانات الرواتب')}: ${SAL.rows.length.toLocaleString('en-US')} ${tr('سجل')} | ${Object.keys(SAL.emp).length.toLocaleString('en-US')} ${tr('موظف')} | ${slLab(SAL.months[0])} – ${slLab(SAL.months[nm-1])} (${nm} ${tr('شهر')})`;
   if(!rows.length){$('#sl-kpi').innerHTML=`<div class="card warn">${tr('لا توجد بيانات مطابقة للفلاتر المختارة')}</div>`;return}
   const bm=slByMonth(rows),mon=Object.keys(bm).map(Number).sort((a,b)=>a-b),tc=slThemeColors();
-  slDrawKpi(rows,bm,mon);slDrawGroups(rows,bm,mon,tc);slDrawEmployees(rows,S,tc);slDrawJL(S);const fnd=slDrawFindings(rows,S);slDrawInsights(rows,bm,mon,S,fnd);drawSalChecks(rows,bm,mon,S);
+  slDrawKpi(rows,bm,mon);slDrawDist(rows,bm,mon,tc);slDrawGroups(rows,bm,mon,tc);slDrawEmployees(rows,S,tc);slDrawJL(S);const fnd=slDrawFindings(rows,S);slDrawInsights(rows,bm,mon,S,fnd);drawSalChecks(rows,bm,mon,S);
 }
 function slSyncSlicers(){
   document.querySelectorAll('[data-sl-group]').forEach(b=>{const on=b.dataset.slGroup===slGroup;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -48,6 +48,19 @@ function slDrawKpi(rows,bm,mon){
   $('#sl-kpi').innerHTML=[0,1,6,3,2,4,5].map(i=>cards[i]).map(([t,v,s,k])=>`<div class="card ${k}"><div class="mut">${t}</div><div class="big">${v}</div><div class="sm">${s}</div></div>`).join('');
 }
 
+// Department payroll: donut (top 7 + others) and the full list beside it
+function slDrawDist(rows,bm,mon,tc){
+  const g={},last={};let tot=0;
+  for(const r of rows){const k=r.dep||'—';g[k]=(g[k]||0)+r.earn;tot+=r.earn}
+  for(const r of bm[mon[mon.length-1]])last[r.dep||'—']=(last[r.dep||'—']||0)+1;
+  const list=Object.entries(g).sort((a,b)=>b[1]-a[1]),top=list.slice(0,7),rest=list.slice(7).reduce((a,x)=>a+x[1],0);
+  if(rest>0)top.push([tr('إدارات أخرى'),rest]);
+  const pct=v=>tot?(v/tot*100).toFixed(1)+'%':'—',col=top.map((_,i)=>SL_PAL[i%SL_PAL.length]);
+  slCharts.donut=new Chart($('#sl-donut'),{type:'doughnut',data:{labels:top.map(x=>x[0]),datasets:[{data:top.map(x=>x[1]),backgroundColor:col,borderWidth:0}]},
+    options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>`${c.label}: ${k0(c.raw)} (${pct(c.raw)})`}}}}});
+  $('#sl-dist').innerHTML=slTbl([tr('الإدارة'),tr('عدد الموظفين (آخر شهر)'),tr('إجمالي المرتبات'),'%'],list.map(([d,v])=>`<tr>${slTd(htmlEsc(d),'tl')}${slTd(last[d]||0)}${slTd(k0(v))}${slTd(pct(v))}</tr>`));
+}
+
 const SL_ML={gross:'إجمالي المرتبات',net:'صافي المرتبات',avg:'متوسط الإجمالي للموظف',head:'عدد الموظفين'};
 function slDrawGroups(rows,bm,mon,tc){
   const gk=GK[slGroup],gm={};
@@ -66,28 +79,22 @@ function slEmpList(rows){
 }
 function slDrawEmployees(rows,S,tc){
   if(S.emp)slSelEmp=S.emp;
-  const open=new Set([...document.querySelectorAll('#sl-gdepts details[open]')].map(e=>e.dataset.dep));
   const lfl=(a,b)=>{const m={};a.forEach(r=>m[r.code]=r.earn);let x=0,y=0;b.forEach(r=>{if(r.code in m){x+=m[r.code];y+=r.earn}});return x?dl(y,x):null};
   const dm={};for(const r of rows)(dm[r.dep||'—']=dm[r.dep||'—']||[]).push(r);
   let total=0;
-  $('#sl-gdepts').innerHTML=Object.keys(dm).sort((a,b)=>a.localeCompare(b)).map(dep=>{
+  const body=Object.keys(dm).sort((a,b)=>a.localeCompare(b)).map(dep=>{
     const rs=dm[dep],ms=[...new Set(rs.map(r=>r.i))].sort((a,b)=>a-b),fi=ms[0],li=ms[ms.length-1],multi=fi!==li;
-    const a=rs.filter(r=>r.i===fi),b=rs.filter(r=>r.i===li),aa=SLM.avg(a),ab=SLM.avg(b);
+    const a=rs.filter(r=>r.i===fi),b=rs.filter(r=>r.i===li),ga=SLM.gross(a),gb=SLM.gross(b),dh=b.length-a.length,open=slOpenDeps.has(dep);
     let list=slEmpList(rs);
     if(slEmpMode==='up')list=list.filter(x=>x.pct>0).sort((x,y)=>y.pct-x.pct);
     else if(slEmpMode==='down')list=list.filter(x=>x.pct!=null&&x.pct<0).sort((x,y)=>x.pct-y.pct);
     else list.sort((x,y)=>x.name.localeCompare(y.name));
     total+=list.length;
-    const body=list.map(x=>`<div class="sl-mv-row clk" data-slcode="${htmlEsc(x.code)}">${slChip(x.pct)}<div class="sl-mv-who"><b>${htmlEsc(x.name)}</b><div class="sm mut">${htmlEsc(x.title||'—')} · ${htmlEsc(x.code)}</div></div><div class="sl-mv-pay">${k0(x.b.earn)}<div class="sm mut">${k0(x.a.earn)}</div></div></div>`).join('');
-    const stat=(t,v)=>`<span class="sl-dept-stat">${tr(t)}: ${v}</span>`;
-    return `<details class="sl-dept-card" data-dep="${htmlEsc(dep)}"${open.has(dep)?' open':''}>
-      <summary class="sl-dept-head">
-        <span class="sl-dept-title"><span class="sl-dept-caret">▾</span><span class="sl-dept-name">${htmlEsc(dep)}</span></span>
-        <div class="sl-dept-stats">${stat('عدد الموظفين (أول / آخر)',`${a.length} → ${b.length}`)}${stat('متوسط الفرد (أول / آخر)',`${k0(aa)} → ${k0(ab)}`)}${stat('نمو المتوسط',multi?slChip(dl(ab,aa)):'—')}${stat('نمو نفس الموظفين',multi?slChip(lfl(a,b)):'—')}</div>
-      </summary>
-      <div class="sl-mv"><div class="sl-mv-note sm mut">${slLab(fi)} → ${slLab(li)}</div>${body||`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div>
-    </details>`;
-  }).join('');
+    const cards=list.map(x=>`<div class="sl-ec clk" data-slcode="${htmlEsc(x.code)}"><div class="sl-ec-h"><b>${htmlEsc(x.name)}</b>${slChip(x.pct)}</div><div class="sm mut">${htmlEsc(x.title||'—')} · ${htmlEsc(x.code)}</div><div class="sl-ec-pay" dir="ltr">${k0(x.a.earn)} → <b>${k0(x.b.earn)}</b></div></div>`).join('');
+    return `<tr class="clk" data-sl-dep="${htmlEsc(dep)}" aria-expanded="${open}" tabindex="0">${slTd('<span class="sl-dept-caret">▾</span> <bdi>'+htmlEsc(dep)+'</bdi>','tl')}${slTd(a.length)}${slTd(b.length)}${slTd((dh>0?'+':'')+dh)}${slTd(k0(ga))}${slTd(k0(gb))}${slTd(multi?slChip(dl(gb,ga)):'—')}${slTd(multi?slChip(dl(SLM.avg(b),SLM.avg(a))):'—')}${slTd(multi?slChip(lfl(a,b)):'—')}</tr>`+
+      `<tr class="sl-sub"${open?'':' hidden'}><td colspan="9"><div class="sl-panel"><div class="sm mut">${slLab(fi)} – ${slLab(li)}</div><div class="sl-cards">${cards||`<div class="sl-dept-empty">${tr('لا يوجد موظفين في هذا الترتيب.')}</div>`}</div></div></td></tr>`;
+  });
+  $('#sl-gdepts').innerHTML=slTbl(['الإدارة','عدد الموظفين (أول)','عدد الموظفين (آخر)','التغير في العدد','إجمالي المرتبات (أول)','إجمالي المرتبات (آخر)','نمو الإجمالي','نمو المتوسط','نمو نفس الموظفين'].map(t=>tr(t)),body);
   $('#sl-emp-note').textContent=`${tr('عدد الموظفين في النتيجة')}: ${total.toLocaleString('en-US')} | ${tr('اضغط على أي موظف لعرض تاريخ مرتبه كاملًا.')}`;
   slDrawEmpDetail(tc);
 }
@@ -225,3 +232,12 @@ document.querySelectorAll('[data-sltab-go]').forEach(b=>b.addEventListener('clic
   slSelEmp=null;$('#sl-edet').style.display='none';window.scrollTo(0,0);
 }));
 $('#sl-more').addEventListener('click',()=>{const all=$('#sl-kpi').classList.toggle('all');$('#sl-more').textContent=tr(all?'إخفاء باقي الأرقام':'عرض باقي الأرقام')});
+
+// expand / collapse a department's employee cards
+function slToggleDep(row){
+  const d=row.dataset.slDep,open=!slOpenDeps.has(d);open?slOpenDeps.add(d):slOpenDeps.delete(d);
+  row.setAttribute('aria-expanded',open);row.nextElementSibling.hidden=!open;
+}
+$('#sl-gdepts').addEventListener('click',e=>{const r=e.target.closest('[data-sl-dep]');if(r)slToggleDep(r)});
+$('#sl-gdepts').addEventListener('keydown',e=>{const r=e.target.closest('[data-sl-dep]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();slToggleDep(r)}});
+

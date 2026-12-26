@@ -343,3 +343,16 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
   body:has(#app){padding:0}
   .sc{max-height:none;overflow:visible}
 }
+/* salary growth table: a department row opens into employee cards */
+#sl-gdepts .sl-dept-caret{display:inline-block}
+#sl-gdepts tr[aria-expanded="true"] .sl-dept-caret{transform:rotate(180deg)}
+#sl-gdepts .sl-sub td,#sl-gdepts .sl-sub:hover td{padding:0;text-align:start;white-space:normal;background:var(--card-alt)}
+.sl-panel{position:sticky;inset-inline-start:0;width:100cqw;box-sizing:border-box;padding:10px 12px}
+.sl-gwrap{container-type:inline-size}
+.sl-ec-pay[dir="ltr"]{text-align:end}
+.sl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.sl-ec{border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:10px 12px;cursor:pointer}
+.sl-ec:hover{border-color:var(--acc)}
+.sl-ec-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sl-ec-pay{margin-top:6px;font-variant-numeric:tabular-nums}
+@media (min-width:901px){.sticky-bar .nav button[data-go="home"]:not(.on){background:transparent;border-color:transparent;color:var(--fg)}}

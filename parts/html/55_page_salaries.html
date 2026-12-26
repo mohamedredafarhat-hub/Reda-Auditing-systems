@@ -19,6 +19,14 @@
   <button type="button" class="fb-slicer" data-sltab-go="pay">مطابقة P&amp;L والأجور</button>
 </div>
 <div data-sltab="summary"><div class="grid" id="sl-kpi"></div><button type="button" class="icon-btn no-print" id="sl-more">عرض باقي الأرقام</button></div>
+<div class="card" data-sltab="summary">
+  <h2>توزيع المرتبات حسب الإدارة</h2>
+  <div class="sm">إجمالي المرتبات قبل الخصم للفترة المختارة.</div>
+  <div class="two" style="margin-top:10px;align-items:start">
+    <div class="cv"><canvas id="sl-donut"></canvas></div>
+    <div class="sc"><table id="sl-dist" style="min-width:0"></table></div>
+  </div>
+</div>
 <div class="card" id="sl-sec-summary" data-sltab="summary">
   <h2>نقاط تستحق المراجعة في الرواتب</h2>
   <div class="fb-insights" id="sl-insights"></div>
@@ -49,7 +57,7 @@
     <button type="button" class="fb-slicer" data-sl-emp="all" aria-pressed="false">كل الموظفين بالاسم</button>
   </div>
   <div class="sm" id="sl-emp-note"></div>
-  <div class="sl-dept-list" id="sl-gdepts"></div>
+  <div class="sc sl-gwrap" style="margin-top:8px"><table id="sl-gdepts"></table></div>
   <div class="sm">نمو نفس الموظفين يقارن الموظفين الموجودين في الشهرين فقط، فيستبعد أثر التعيينات والمغادرات ويقيس الزيادات الفعلية في المرتبات.</div>
 </div>
 <div class="card" id="sl-edet" style="display:none">

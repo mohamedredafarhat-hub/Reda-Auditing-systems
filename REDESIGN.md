@@ -2,7 +2,7 @@
 
 Original version: tag `original-before-redesign`; `main` (the live site) is unchanged.
 
-**Changed:** `parts/styles.css`, `manifest.json` (menu order), `parts/html/10_shell.html`, `parts/html/15_page_home.html`, `parts/js/10_i18n_dict.js`, `parts/js/20_ui_shell.js`, `parts/js/40_navigation.js` (sidebar lists all sections, home summary), chart colours in `parts/js/`.
+**Changed:** `parts/styles.css`, `manifest.json` (menu order), `parts/html/10_shell.html`, `parts/html/15_page_home.html`, `parts/js/10_i18n_dict.js`, `parts/js/20_ui_shell.js`, `parts/js/40_navigation.js` (sidebar lists all sections, home summary), chart colours in `parts/js/`. Salaries: department doughnut and growth table with employee cards (`55_page_salaries.html`, `35_salaries_data.js`, `58_salaries_page.js`, `10b_i18n_salaries.js`).
 
 **Preview:** `git checkout premium-ui-redesign && python3 build.py preview.html`, then open `preview.html`.
 
