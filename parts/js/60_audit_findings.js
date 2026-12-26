@@ -16,8 +16,10 @@ function anomalies(P){
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
   AN_TOTAL=Object.values(counts).reduce((x,n)=>x+n,0);
-  $('#an-sum').innerHTML=Object.keys(T).filter(t=>counts[t]).map(t=>`<span class="an-chip">${T[t]}: ${counts[t]}</span>`).join('');
   const sel=$('#an-type').value,all=$('#an-all').checked;let out=[];
+  // one filter button per rule; same selection as the drop-down
+  const btn=(t,label,n)=>`<button type="button" class="an-chip${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
+  $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).map(t=>btn(t,T[t],counts[t]||0)).join('');
   for(const t of Object.keys(T)){if(sel&&sel!==t)continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
   const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='cr'?'warn':'neg'));

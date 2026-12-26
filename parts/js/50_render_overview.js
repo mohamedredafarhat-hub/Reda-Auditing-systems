@@ -5,6 +5,7 @@ function fillM(){
 $('#y').addEventListener('change',()=>{fillM();$('#m').value=0;render()});
 $('#m').addEventListener('change',render);
 $('#an-type').addEventListener('change',()=>anomalies(periods()));$('#an-all').addEventListener('change',()=>anomalies(periods()));
+$('#an-sum').addEventListener('click',e=>{const b=e.target.closest('[data-an-type]');if(!b)return;const s=$('#an-type');s.value=s.value===b.dataset.anType?'':b.dataset.anType;anomalies(periods())});
 $('#fb-y').addEventListener('change',()=>{fillFBMonths(0);drawFB()});
 $('#fb-m').addEventListener('change',drawFB);
 $('#wf-mode').addEventListener('change',drawCharts);
