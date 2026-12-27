@@ -1,0 +1,52 @@
+/* ===== Balance sheet page. Rules live in 05_audit_rules.js ===== */
+const BS={ok:false};let bsTab='summary';
+function parseBS(tx,ac){
+  BS.ok=false;if(!tx||!ac)return;
+  const col=(h,n)=>h.findIndex(x=>String(x||'').trim().toLowerCase()===n),H=ac[0].map(x=>x),T=tx[0];
+  const c={no:col(H,'account number'),name:col(H,'account name'),open:col(H,'opening balance'),type:col(H,'type'),group:col(H,'group')};
+  const t={no:col(T,'account number'),dr:col(T,'debit'),cr:col(T,'credit'),date:col(T,'date')};
+  if(Object.values(c).concat(Object.values(t)).some(x=>x<0))return;
+  const ym=v=>{const p=typeof v==='number'?XLSX.SSF.parse_date_code(v):null;return p?{key:p.y+'-'+String(p.m).padStart(2,'0'),end:p.d===new Date(p.y,p.m,0).getDate(),day:p.d}:null};
+  const rows=tx.slice(1).filter(r=>r&&r[t.no]!=null&&ym(r[t.date]));
+  const months=[...new Set(rows.map(r=>ym(r[t.date]).key))].sort(),n=months.length;if(!n)return;
+  const issues=[],by={},zero=()=>Array(n).fill(0),net=zero(),seen=new Set();
+  const issue=(acct,i,value,ar,en)=>issues.push({acct,i,month:months[i],value,ar,en});
+  for(const r of ac.slice(1)){if(!r||r[c.no]==null)continue;const no=String(r[c.no]),name=String(r[c.name]||'').trim(),type=String(r[c.type]||'').trim();
+    if(by[no]){issue(no+' '+name,0,null,'حساب مكرر في الدليل','Account listed twice');continue}
+    const a=by[no]={no,name,label:no+' '+name,group:String(r[c.group]||'—').trim(),asset:/^a/i.test(type),open:+r[c.open]||0,dr:zero(),cr:zero()};
+    if(r[c.open]==null||r[c.open]==='')issue(a.label,0,null,'رصيد افتتاحي فارغ (اعتُبر صفرًا)','Blank opening balance (treated as zero)');
+    if(!/^(a|li)/i.test(type))issue(a.label,0,null,'نوع حساب غير معروف','Unknown account type')}
+  for(const r of rows){const d=ym(r[t.date]),i=months.indexOf(d.key),no=String(r[t.no]),dr=+r[t.dr]||0,cr=+r[t.cr]||0,k=no+'|'+d.key+'|'+d.day,a=by[no];
+    net[i]+=dr-cr;
+    if(seen.has(k))issue(a?a.label:no,i,dr-cr,'قيد مكرر لنفس اليوم','Duplicate entry for the same day');seen.add(k);
+    if(!d.end)issue(a?a.label:no,i,dr-cr,'تاريخ ليس آخر الشهر (يوم '+d.day+')','Not dated month end (day '+d.day+')');
+    if(!a){issue(no,i,dr-cr,'حساب غير موجود في الدليل','Account not in the list');continue}
+    a.dr[i]+=dr;a.cr[i]+=cr}
+  const accounts=Object.values(by),assets=zero(),liab=zero();
+  for(const a of accounts){let b=a.open;a.bal=a.dr.map((dr,i)=>b+=(a.asset?1:-1)*(dr-a.cr[i]));a.bal.forEach((v,i)=>(a.asset?assets:liab)[i]+=v)}
+  Object.assign(BS,{ok:true,months,accounts,assets,liab,net,issues,m:n-1});
+}
+function runBSRules(){
+  return AUDIT_RULES.bs.filter(r=>r.on!==false).map(r=>{try{return{r,rows:r.check(BS,r.limits)}}catch(e){return{r,rows:[],error:e.message}}});
+}
+function drawBS(){
+  const el=$('#bs-body');if(!BS.ok){el.innerHTML='';return}
+  const m=BS.m,f=v=>v==null?'—':Math.round(v*100)/100===0?'0':v.toLocaleString('en-US',{maximumFractionDigits:2}),ml=k=>lab(+k.slice(0,4)*12+ +k.slice(5)-1);
+  const tbl=(h,rows)=>`<div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+  const td=(v,cl)=>`<td class="${cl||''}">${v}</td>`,card=(t,v)=>`<div class="card"><div class="mut">${t}</div><div class="big">${v}</div></div>`;
+  const res=runBSRules(),total=res.reduce((s,x)=>s+x.rows.length,0);
+  $('#bs-month').innerHTML=BS.months.map((k,i)=>`<option value="${i}">${ml(k)}</option>`).join('');$('#bs-month').value=m;
+  $('#bs-month-l').textContent=A2('الأرصدة حتى شهر','Balances as of');
+  [['summary','الملخص','Summary'],['accounts','الحسابات','Accounts'],['audit','المراجعة','Audit']].forEach(([k,ar,en])=>{const b=document.querySelector(`[data-bs-tab="${k}"]`);b.textContent=A2(ar,en);b.classList.toggle('on',k===bsTab)});
+  if(bsTab==='summary'){const g={};BS.accounts.forEach(a=>{const k=(a.asset?'0':'1')+a.group,x=g[k]=g[k]||{a,v:0,p:0};x.v+=a.bal[m];x.p+=m?a.bal[m-1]:a.open});
+    el.innerHTML=`<div class="grid">${card(A2('إجمالي الأصول','Total assets'),f(BS.assets[m]))}${card(A2('إجمالي الالتزامات','Total liabilities'),f(BS.liab[m]))}${card(A2('الفرق','Difference'),f(BS.assets[m]-BS.liab[m]))}${card(A2('ملاحظات المراجعة','Audit findings'),k0(total))}</div><div class="card">`+
+    tbl([A2('النوع','Type'),A2('المجموعة','Group'),A2('الرصيد','Balance'),A2('التغير عن الشهر السابق','Change vs previous')],Object.keys(g).sort().map(k=>{const x=g[k];return`<tr>${td(x.a.asset?A2('أصول','Assets'):A2('التزامات','Liabilities'))}${td(htmlEsc(x.a.group))}${td(f(x.v))}${td(f(x.v-x.p))}</tr>`}))+'</div>';}
+  else if(bsTab==='accounts'){
+    el.innerHTML=`<div class="card"><input type="search" id="bs-q" placeholder="${A2('ابحث بالاسم أو الرقم أو المجموعة','Search name, number or group')}">`+
+    tbl([A2('الحساب','Account'),A2('المجموعة','Group'),A2('أول المدة','Opening'),A2('مدين','Debit'),A2('دائن','Credit'),A2('الرصيد','Closing')],BS.accounts.map(a=>`<tr data-q="${htmlEsc((a.label+' '+a.group).toLowerCase())}">${td('<bdi>'+htmlEsc(a.label)+'</bdi>','tl')}${td(htmlEsc(a.group))}${td(f(m?a.bal[m-1]:a.open))}${td(f(a.dr[m]))}${td(f(a.cr[m]))}${td(f(a.bal[m]),a.bal[m]<-1?'neg':'')}</tr>`))+'</div>';
+    $('#bs-q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();el.querySelectorAll('tr[data-q]').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')});}
+  else el.innerHTML=res.map(({r,rows,error})=>`<div class="card"><h3>${htmlEsc(A2(r.ar,r.en))} (${rows.length})</h3>`+(error?`<div class="neg">${A2('القاعدة بها خطأ ولم تُطبَّق','This rule has an error and was skipped')}: ${htmlEsc(error)}</div>`:rows.length?tbl([A2('الحساب','Account'),A2('الشهر','Month'),A2('القيمة','Value'),A2('ملاحظة','Note')],rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(ml(x.month))}${td(f(x.value))}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+'</div>').join('');
+}
+$('#bs-month').addEventListener('change',e=>{BS.m=+e.target.value;drawBS()});
+document.querySelectorAll('[data-bs-tab]').forEach(b=>b.addEventListener('click',()=>{bsTab=b.dataset.bsTab;drawBS()}));
+new MutationObserver(()=>{if(PAGE==='bs')drawBS()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});

@@ -10,6 +10,7 @@
     "parts/html/50_page_budget.html",
     "parts/html/55_page_salaries.html",
     "parts/html/57_page_assets.html",
+    "parts/html/58_page_bs.html",
     "parts/html/60_page_review.html"
   ],
   "scripts_open": "parts/html/90_scripts_open.html",
@@ -35,6 +36,7 @@
     "parts/js/65_overview_charts.js",
     "parts/js/70_yoy_page.js",
     "parts/js/75_budget_page.js",
+    "parts/js/76_bs_page.js",
     "parts/js/80_history_page.js",
     "parts/js/85_ask_engine.js",
     "parts/js/86_ask_voice_and_log.js",
@@ -78,6 +80,10 @@
     {
       "id": "assets",
       "label": "إدارة الأصول"
+    },
+    {
+      "id": "bs",
+      "label": "الميزانية العمومية"
     }
   ]
 }

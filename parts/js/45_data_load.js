@@ -1,10 +1,11 @@
 async function load(files){
-  let fact=null,lk=null,fws=null,bud=null,bws=null,fbRaw=null,fbCalc=null,fbSummary=null,fbError='';let astRaw=null,astName='',salBasic=null,salData=null,salEmp=null,salName='',salError='';FILES=files.map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join(' ، ');
+  let fact=null,lk=null,fws=null,bud=null,bws=null,fbRaw=null,fbCalc=null,fbSummary=null,fbError='';let bsTx=null,bsAc=null,astRaw=null,astName='',salBasic=null,salData=null,salEmp=null,salName='',salError='';FILES=files.map(f=>f.name+' ('+Math.round(f.size/1024)+' KB)').join(' ، ');
   for(const f of files){
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array',sheetStubs:true});
     if(wb.Sheets['P&L']){const w=wb.Sheets['P&L'],rw=XLSX.utils.sheet_to_json(w,{header:1,raw:true}),h=rw[0]||[];if(String(h[5]).trim()==='Amount'){fws=w;fact=rw}else if(String(h[4]).trim()==='Budget'){bws=w;bud=rw}}
     if(wb.Sheets['Entry']&&isAssetsWb(wb)){const J=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}):null;astRaw={entry:J('Entry'),out:J('Out'),places:J('Places'),transfers:J('Transfers')};astName=f.name}
     if(wb.Sheets['Data']){const hd=sheetHeaderRow(wb.Sheets['Data']);if(isSalariesHeader(hd)){salData=XLSX.utils.sheet_to_json(wb.Sheets['Data'],{header:1,raw:true,defval:null});salName=f.name;salBasic=wb.Sheets['Basic Salary']?XLSX.utils.sheet_to_json(wb.Sheets['Basic Salary'],{header:1,raw:true,defval:null}):null;salEmp=wb.Sheets['Employes']?XLSX.utils.sheet_to_json(wb.Sheets['Employes'],{header:1,raw:true,defval:null}):null}}
+    if(wb.Sheets['Transactions']&&wb.Sheets['Accounts']){const J=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});bsTx=J('Transactions');bsAc=J('Accounts')}
     if(wb.Sheets['PL'])lk=XLSX.utils.sheet_to_json(wb.Sheets['PL'],{header:1,raw:true});
     if(wb.Sheets['Date entry']&&wb.Sheets['Calculations']){fbRaw=XLSX.utils.sheet_to_json(wb.Sheets['Date entry'],{header:1,raw:true,defval:null});fbCalc=XLSX.utils.sheet_to_json(wb.Sheets['Calculations'],{header:1,raw:true,defval:null});if(wb.Sheets['Summary'])fbSummary=XLSX.utils.sheet_to_json(wb.Sheets['Summary'],{header:1,raw:true,defval:null})}
   }
@@ -13,13 +14,14 @@ async function load(files){
   initSalaries();
   try{parseAssets(astRaw,astName)}catch(e){AST.ok=false}
   $('#b-ast').classList.toggle('ok',AST.ok);initAssets();
+  try{parseBS(bsTx,bsAc)}catch(e){BS.ok=false}
   try{parseFBSource(fbRaw,fbCalc,fbSummary);initFBFilters()}catch(e){fbError=e.message||String(e);FBR=[];initFBFilters()}
   $('#b-act').classList.toggle('ok',!!fact);
   $('#b-acc').classList.toggle('ok',!!lk);
   $('#b-bud').classList.toggle('ok',!!bud);
   $('#b-fb').classList.toggle('ok',FBR.length>0);
-  if((!fact||!lk)&&(SAL.rows.length||AST.ok)){
-    IDX=[];$('#st').innerHTML=`${tr('تم تحميل فقط')}: ${[SAL.rows.length?tr('بيانات الرواتب'):'',AST.ok?tr('بيانات الأصول'):''].filter(Boolean).join(' + ')} | <span class="warn">${tr('باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.')}</span>`;
+  if((!fact||!lk)&&(SAL.rows.length||AST.ok||BS.ok)){
+    IDX=[];$('#st').innerHTML=`${tr('تم تحميل فقط')}: ${[SAL.rows.length?tr('بيانات الرواتب'):'',AST.ok?tr('بيانات الأصول'):'',BS.ok?tr('الميزانية العمومية'):''].filter(Boolean).join(' + ')} | <span class="warn">${tr('باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.')}</span>`;
     dzToggle.style.display='inline-flex';dzToggle.textContent=tr('إخفاء');$('#app').style.display='block';AN_TOTAL=0;go('home');return;
   }
   if(!fact||!lk){$('#st').innerHTML='<span class="neg">لازم تختار الملفين: شيت "P&amp;L" في ملف البيانات وشيت "PL" في ملف الحسابات.</span>';return}
