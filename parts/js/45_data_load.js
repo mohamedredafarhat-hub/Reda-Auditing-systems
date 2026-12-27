@@ -37,7 +37,7 @@ async function load(files){
     n++;(M[i]=M[i]||{})[g]=((M[i]||{})[g]||0)+amt;
     const a=ACC[no]=ACC[no]||{name,dept,g,s:{}};a.s[i]=(a.s[i]||0)+amt;
     if(g==='Revenue'){(DR[i]=DR[i]||{})[dept]=((DR[i]||{})[dept]||0)+amt}
-    if(amt<-1e5&&g!=='Alloc')NEG.push({i,dept,name,amt});
+    if(amt<AUDIT_RULES.pl.negativeEntry.below&&g!=='Alloc')NEG.push({i,dept,name,amt});
   }
   NROWS=n;NFB=fb;NUNM=unm;
   BM={};BACC={};BDR={};let nb=0,bun=0,BREC=0;
@@ -60,9 +60,9 @@ async function load(files){
   SP=[];
   for(const no in ACC){const a=ACC[no];if(['Revenue','Alloc','NonOp','Unmapped'].includes(a.g))continue;
     for(let k=0;k<IDX.length;k++){const i=IDX[k],v=a.s[i]||0,pr=[];
-      for(let j=Math.max(0,k-6);j<k;j++)pr.push(a.s[IDX[j]]||0);
-      if(pr.length<4)continue;const md=med(pr);
-      if(md>0&&v>3*md&&v-md>5e4)SP.push({i,a,v,md,up:1});else if(md>1e5&&v<.1*md)SP.push({i,a,v,md,up:0});}}
+      for(let j=Math.max(0,k-AUDIT_RULES.pl.spike.months);j<k;j++)pr.push(a.s[IDX[j]]||0);
+      const sr=AUDIT_RULES.pl.spike;if(pr.length<sr.minMonths)continue;const md=med(pr);
+      if(md>0&&v>sr.upTimes*md&&v-md>sr.upMinDiff)SP.push({i,a,v,md,up:1});else if(md>sr.downMinMedian&&v<sr.downRatio*md)SP.push({i,a,v,md,up:0});}}
   $('#st').innerHTML=`تم تحميل ${n.toLocaleString('en-US')} صف | من ${lab(IDX[0])} إلى ${lab(LAST)}`+(fb?` | <span class="warn">${fb} صف اتربط بالاسم لأن رقم الحساب فاضي في الملف</span>`:'')+(unm?` | <span class="warn">${unm} صف أرقام حساباتها غير موجودة في دليل الحسابات (مستبعدة من الحسابات)</span>`:'')+(bad?` | <span class="warn">${bad} صف بدون تاريخ مستبعد</span>`:'')+(FBR.length?` | ${tr('بيانات إيرادات F&B')}: ${FBR.length.toLocaleString('en-US')} ${tr('صف')} `+(FBUNM?`(<span class="warn">${FBUNM} ${tr('صف غير مصنف')}</span>)`:'' ):` | <span class="warn">${fbError||tr('لم يتم اختيار ملف إيرادات F&B')}</span>`);
   const ys=[...new Set(IDX.map(i=>Math.floor(i/12)))];
   $('#y').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('#y').value=ys[ys.length-1];

@@ -15,6 +15,7 @@
   "scripts_open": "parts/html/90_scripts_open.html",
   "js": [
     "parts/js/00_core_helpers.js",
+    "parts/js/05_audit_rules.js",
     "parts/js/10_i18n_dict.js",
     "parts/js/10b_i18n_salaries.js",
     "parts/js/10c_i18n_assets.js",

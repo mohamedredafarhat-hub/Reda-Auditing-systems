@@ -17,6 +17,7 @@ The dashboard is published as ONE self-contained HTML file. This folder holds th
 | `parts/html/50_page_budget.html` | Budget comparison page markup |
 | `parts/html/55_page_salaries.html` | Salaries page markup (filters, KPI grid, charts s1-s4, growth tables, joiners/leavers, findings) |
 | `parts/html/60_page_review.html` | Audit Report page markup (custom-rule card, findings table `#an`, classification `#t5`, matching table `#t4`) |
+| `parts/js/05_audit_rules.js` | every built-in audit limit (P&L and salaries); change limits here |
 | `parts/js/00_core_helpers.js` | month names, group names (`MN`, `OPX`, `GL`), `$` |
 | `parts/js/10_i18n_dict.js` | the English dictionary `EN` (every Arabic UI phrase needs a key here) |
 | `parts/js/11_i18n_engine.js` | language switch engine (`tr`, `trEn`, `applyLang`) |

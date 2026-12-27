@@ -3,16 +3,16 @@ function anomalies(P){
   const T={ob:'مصروف أعلى من الميزانية',rb:'إيراد أقل من الميزانية',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',cr:'قاعدة مخصصة'};
   const add=(t,dept,acct,m,act,ref,basis,ui)=>{const ok=act!=null&&ref!=null;rows.push({t,dept,acct,m,act,ref,basis,ui,diff:ok?act-ref:null,pct:ok?dl(act,ref):null})};
   SP.filter(x=>inP(x.i)).forEach(x=>add(x.up?'up':'dn',x.a.dept,x.a.name,lab(x.i),x.v,x.md,'متوسط ستة شهور سابقة'));
-  P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>20)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
-  Object.values(ACC).filter(a=>a.g==='Revenue').forEach(a=>{const nz=IDX.filter(i=>(a.s[i]||0)!==0);if(nz.length>=6&&nz[nz.length-1]<=LAST-2)add('st',a.dept,a.name,lab(nz[nz.length-1]),null,null,'')});
-  P.cur.filter(i=>Math.abs(sm([i],'Alloc'))>100).forEach(i=>add('al',HOTEL,'صافي تحويلات الأقسام',lab(i),sm([i],'Alloc'),0,'صفر',1));
+  P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>AUDIT_RULES.pl.revenueSwing.percent)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
+  Object.values(ACC).filter(a=>a.g==='Revenue').forEach(a=>{const nz=IDX.filter(i=>(a.s[i]||0)!==0);if(nz.length>=AUDIT_RULES.pl.stoppedPosting.minPostedMonths&&nz[nz.length-1]<=LAST-AUDIT_RULES.pl.stoppedPosting.silentMonths)add('st',a.dept,a.name,lab(nz[nz.length-1]),null,null,'')});
+  P.cur.filter(i=>Math.abs(sm([i],'Alloc'))>AUDIT_RULES.pl.unbalancedTransfers.tolerance).forEach(i=>add('al',HOTEL,'صافي تحويلات الأقسام',lab(i),sm([i],'Alloc'),0,'صفر',1));
   NEG.filter(o=>inP(o.i)).forEach(o=>add('ng',o.dept,o.name,lab(o.i),o.amt,null,''));
   if(HASB){const bm=P.cur.filter(i=>BM[i]);
     if(bm.length){const per=bm.length>1?lab(bm[0])+' – '+lab(bm[bm.length-1]):lab(bm[0]);
       for(const no in BACC){const b=BACC[no];if(b.g==='Alloc'||b.g==='NonOp')continue;
         const bv=bm.reduce((s,i)=>s+(b.s[i]||0),0),av=bm.reduce((s,i)=>s+((((ACC[no]||{}).s)||{})[i]||0),0),df=av-bv;
-        if(b.g==='Revenue'){if(bv>1e5&&av<.8*bv)add('rb',b.dept,b.name,per,av,bv,'الميزانية')}
-        else if((bv>0&&av>1.25*bv&&df>5e4)||(bv<=0&&df>5e4))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
+        if(b.g==='Revenue'){if(bv>AUDIT_RULES.pl.revenueUnderBudget.minBudget&&av<AUDIT_RULES.pl.revenueUnderBudget.ratio*bv)add('rb',b.dept,b.name,per,av,bv,'الميزانية')}
+        else if((bv>0&&av>AUDIT_RULES.pl.expenseOverBudget.ratio*bv&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff)||(bv<=0&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
   AN_TOTAL=rows.filter(r=>r.t!=='st').length; // stopped posting is information only
@@ -20,7 +20,7 @@ function anomalies(P){
   // one filter button per rule; same selection as the drop-down
   const btn=(t,label,n)=>`<button type="button" class="an-chip${t==='st'?' low':''}${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
   $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).sort((a,b)=>(a==='st')-(b==='st')).map(t=>btn(t,T[t],counts[t]||0)).join('');
-  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,12)))}
+  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,AUDIT_RULES.pl.display.topPerType)))}
   // shown apart and collapsed, unless chosen in the filter
   const st=sel?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
   $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;

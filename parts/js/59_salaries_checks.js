@@ -1,7 +1,7 @@
 // Salaries page: extra checks (P&L reconciliation, basic vs extras, pay by title, employee checks).
 const slKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g,'');
 const slMed=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
-const slFlag=p=>p==null?'<span class="mut">—</span>':`<span class="chip ${Math.abs(p)>5?'neg':'pos'}">${p>=0?'+':''}${p.toFixed(1)}%</span>`;
+const slFlag=p=>p==null?'<span class="mut">—</span>':`<span class="chip ${Math.abs(p)>AUDIT_RULES.salaries.payrollVsPL.percent?'neg':'pos'}">${p>=0?'+':''}${p.toFixed(1)}%</span>`;
 const slPc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
 function drawSalChecks(rows,bm,mon,S){
   const hasPL=typeof IDX!=='undefined'&&IDX&&IDX.length,all=slByMonth(SAL.rows.filter(r=>slInRange(r.i,S)));
@@ -40,8 +40,8 @@ function drawSalChecks(rows,bm,mon,S){
   const out=[],add=(t,e,d)=>out.push(`<tr class="clk" data-slcode="${htmlEsc(e.code)}">${slTd(tr(t),'tl')}${slTd(htmlEsc(e.name),'tl')}${slTd(htmlEsc(e.code),'tl')}${slTd(d,'tl')}</tr>`);
   const names={};Object.values(SAL.emp).forEach(e=>(names[e.name.toLowerCase()]=names[e.name.toLowerCase()]||[]).push(e.code));
   for(const c in byC){const rs=byC[c].sort((a,b)=>a.i-b.i),e=SAL.emp[c],z=rs.filter(r=>r.net<=0),ni=rs.filter(r=>r.ins===0&&r.net>0);
-    if(z.length>=2)add('صافي صفر أو سالب في شهرين أو أكثر',e,z.map(r=>slLab(r.i)).join(' | '));
-    if(ni.length>=3)add('يُصرف له مرتب بدون تأمينات لثلاثة أشهر أو أكثر',e,`${ni.length} ${tr('شهر')}`);
+    if(z.length>=AUDIT_RULES.salaries.zeroNet.minMonths)add('صافي صفر أو سالب في شهرين أو أكثر',e,z.map(r=>slLab(r.i)).join(' | '));
+    if(ni.length>=AUDIT_RULES.salaries.noInsurance.minMonths)add('يُصرف له مرتب بدون تأمينات لثلاثة أشهر أو أكثر',e,`${ni.length} ${tr('شهر')}`);
     const bad=/^7amra$/i.test(e.name);if(bad)add('اسم غير معروف (خطأ بحث في عمود الاسم)',e,`${rs.length} ${tr('شهر')}`);
     else if(names[e.name.toLowerCase()].length>1)add('نفس الاسم بكودين مختلفين',e,names[e.name.toLowerCase()].join(' / '));
     if(!e.title&&!bad)add('غير موجود في شيت Employes',e,'—');}
