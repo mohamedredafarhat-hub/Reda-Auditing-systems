@@ -29,5 +29,6 @@ const AUDIT_RULES={
     payrollVsPL:{percent:5},              // salary file against P&L payroll, highlighted above this
     zeroNet:{minMonths:2},                // net pay zero or negative in this many months
     noInsurance:{minMonths:3}             // paid without insurance in this many months
+    ,titlePaySpread:{ratio:1.5,minEmployees:3} // highest pay / lowest pay within one job title
   }
 };
