@@ -358,3 +358,14 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 .sl-combo-opt,.sl-combo-none{padding:8px 12px;cursor:pointer}
 .sl-combo-opt:hover,.sl-combo-opt.on{background:var(--card-alt)}
 @media (max-width:600px){.sl-combo{display:block;width:100%}}
+.px-bar{display:flex;justify-content:flex-end;margin:6px 0 2px}
+.px-bar button{font-size:12px;padding:4px 10px;cursor:pointer}
+#px-area{display:none}
+@media print{
+  body.px-on>*:not(#px-area){display:none!important}
+  body.px-on #px-area{display:block;width:100%}
+  #px-area .sc{max-height:none!important;overflow:visible!important}
+  #px-area table{width:100%;min-width:0;font-size:9pt}
+  #px-area th,#px-area td{position:static;white-space:normal;padding:3pt}
+  #px-area .px-img{display:block;max-width:100%;max-height:180mm;margin:8pt auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

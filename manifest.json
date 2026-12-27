@@ -39,6 +39,7 @@
     "parts/js/86_ask_voice_and_log.js",
     "parts/js/87_ask_ai_providers.js",
     "parts/js/90_audit_custom_rules.js",
+    "parts/js/95_print.js",
     "parts/js/99_init.js"
   ],
   "close": "parts/html/99_close.html",
