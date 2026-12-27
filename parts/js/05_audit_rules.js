@@ -54,3 +54,24 @@ AUDIT_RULES.bs=[
  {on:true,ar:'جودة البيانات',en:'Data quality',limits:{},
   check:d=>d.issues.filter(x=>x.i<=d.m)}
 ];
+const bsSum=(arr,m,n)=>arr.slice(m-n+1,m+1).reduce((x,y)=>x+y,0);
+const bsHit=(d,a,value,note)=>({acct:a.label,month:d.months[d.m],value,note});
+AUDIT_RULES.bs.push(
+ {on:true,ar:'مديونيات وسلف بدون تحصيل',en:'Receivables and advances not collected',limits:{months:3,minBalance:10000,maxCollectedRatio:0.1,groupHas:'receivable',nameHas:'advance'},
+  check:(d,L)=>d.m+1<L.months?[]:bsRows(d,a=>a.asset&&(a.group.toLowerCase().includes(L.groupHas)||a.name.toLowerCase().includes(L.nameHas))&&a.bal[d.m]>L.minBalance&&bsSum(a.dr,d.m,L.months)>0&&bsSum(a.cr,d.m,L.months)<=L.maxCollectedRatio*a.bal[d.m]&&bsHit(d,a,a.bal[d.m]))},
+ {on:true,ar:'مصروف مقدم لا يُستهلك',en:'Prepaid not being expensed',limits:{months:3,minBalance:10000,groupHas:'prepaid',skipName:'advance'},
+  check:(d,L)=>d.m+1<L.months?[]:bsRows(d,a=>a.asset&&a.group.toLowerCase().includes(L.groupHas)&&!a.name.toLowerCase().includes(L.skipName)&&a.bal[d.m]>L.minBalance&&bsSum(a.cr,d.m,L.months)===0&&bsHit(d,a,a.bal[d.m]))},
+ {on:true,ar:'مستحقات لم تُسدد',en:'Accruals not cleared',limits:{months:3,minBalance:10000,groupHas:'accrual'},
+  check:(d,L)=>d.m+1<L.months?[]:bsRows(d,a=>!a.asset&&a.group.toLowerCase().includes(L.groupHas)&&a.bal[d.m]>L.minBalance&&bsSum(a.cr,d.m,L.months)>0&&bsSum(a.dr,d.m,L.months)===0&&bsHit(d,a,a.bal[d.m]))},
+ {on:true,ar:'أرصدة الشركات الشقيقة',en:'Sister entity balances',limits:{groupHas:'sister',largeBalance:500000,ratio:0.3,minDiff:100000},
+  check:(d,L)=>bsRows(d,a=>{if(!a.group.toLowerCase().includes(L.groupHas))return null;const v=a.bal[d.m],p=d.m?a.bal[d.m-1]:a.open,df=v-p;
+   return(Math.abs(v)>L.largeBalance||(Math.abs(df)>L.minDiff&&Math.abs(df)>L.ratio*Math.abs(p)))&&bsHit(d,a,v,(df>0?'+':'')+Math.round(df).toLocaleString('en-US'))})},
+ {on:true,ar:'حركة منفردة كبيرة',en:'Large single movement',limits:{months:6,times:3,minAmount:100000},
+  check:(d,L)=>d.m<L.months?[]:bsRows(d,a=>{const size=i=>Math.max(Math.abs(a.dr[i]),Math.abs(a.cr[i]));let t=0;for(let i=d.m-L.months;i<d.m;i++)t+=size(i);
+   return size(d.m)>L.minAmount&&size(d.m)>L.times*(t/L.months)&&bsHit(d,a,size(d.m))})},
+ {on:true,ar:'قيد معكوس في الشهر التالي',en:'Reversal of previous month',limits:{minAmount:100000,tolerance:0.02},
+  check:(d,L)=>!d.m?[]:bsRows(d,a=>{const n=a.dr[d.m]-a.cr[d.m],p=a.dr[d.m-1]-a.cr[d.m-1];
+   return Math.abs(p)>L.minAmount&&n*p<0&&Math.abs(n+p)<=L.tolerance*Math.abs(p)&&bsHit(d,a,n)})},
+ {on:true,ar:'مبالغ صحيحة مستديرة',en:'Large round amounts',limits:{minAmount:100000,multiple:1000},
+  check:(d,L)=>bsRows(d,a=>{const v=[a.dr[d.m],a.cr[d.m]].find(x=>x>=L.minAmount&&x%L.multiple===0);return!!v&&bsHit(d,a,v)})}
+);
