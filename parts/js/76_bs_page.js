@@ -1,7 +1,18 @@
 /* ===== Balance sheet page. Rules live in 05_audit_rules.js ===== */
-const BS={ok:false};let bsTab='summary';
+const BS={ok:false};let bsTab='summary',bsY='all',bsM='all';
+// Months inside the selected year / month
+const bsRange=()=>BS.months.map((k,i)=>i).filter(i=>(bsY==='all'||BS.months[i].slice(0,4)===bsY)&&(bsM==='all'||BS.months[i].slice(5)===bsM));
+// Run the rules on every month in the range, then keep one row per account with first and latest month
+function bsFindings(idx){
+  const inR=new Set(idx.map(i=>BS.months[i])),keep=BS.m,map=AUDIT_RULES.bs.filter(r=>r.on!==false).map(r=>({r,rows:new Map()}));
+  for(const i of idx){BS.m=i;for(const x of runBSRules()){const g=map.find(y=>y.r===x.r);if(x.error){g.error=x.error;continue}
+    for(const row of x.rows){const fixed=row.value===null;if(!fixed&&!inR.has(row.month))continue;
+      const k=row.acct+'|'+(row.en||''),o=g.rows.get(k);
+      if(!o)g.rows.set(k,{...row,fixed,seen:new Set([row.month])});else{o.seen.add(row.month);if(row.month>=o.month)Object.assign(o,row)}}}}
+  BS.m=keep;return map.map(g=>({r:g.r,error:g.error,rows:[...g.rows.values()]}));
+}
 function parseBS(tx,ac){
-  BS.ok=false;if(!tx||!ac)return;
+  BS.ok=false;bsY=bsM='all';if(!tx||!ac)return;
   const col=(h,n)=>h.findIndex(x=>String(x||'').trim().toLowerCase()===n),H=ac[0].map(x=>x),T=tx[0];
   const c={no:col(H,'account number'),name:col(H,'account name'),open:col(H,'opening balance'),type:col(H,'type'),group:col(H,'group')};
   const t={no:col(T,'account number'),dr:col(T,'debit'),cr:col(T,'credit'),date:col(T,'date')};
@@ -31,22 +42,26 @@ function runBSRules(){
 }
 function drawBS(){
   const el=$('#bs-body');if(!BS.ok){el.innerHTML='';return}
-  const m=BS.m,f=v=>v==null?'—':Math.round(v*100)/100===0?'0':v.toLocaleString('en-US',{maximumFractionDigits:2}),ml=k=>lab(+k.slice(0,4)*12+ +k.slice(5)-1);
+  const idx=bsRange(),s0=idx[0],m=idx[idx.length-1],before=a=>s0?a.bal[s0-1]:a.open,sum=v=>idx.reduce((t,i)=>t+v[i],0),f=v=>v==null?'—':Math.round(v*100)/100===0?'0':v.toLocaleString('en-US',{maximumFractionDigits:2}),ml=k=>lab(+k.slice(0,4)*12+ +k.slice(5)-1);
   const tbl=(h,rows)=>`<div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
   const td=(v,cl)=>`<td class="${cl||''}">${v}</td>`,card=(t,v)=>`<div class="card"><div class="mut">${t}</div><div class="big">${v}</div></div>`;
-  const res=runBSRules(),total=res.reduce((s,x)=>s+x.rows.length,0);
-  $('#bs-month').innerHTML=BS.months.map((k,i)=>`<option value="${i}">${ml(k)}</option>`).join('');$('#bs-month').value=m;
-  $('#bs-month-l').textContent=A2('الأرصدة حتى شهر','Balances as of');
+  const res=bsFindings(idx),total=res.reduce((s,x)=>s+x.rows.length,0);
+  const opt=(v,t)=>`<option value="${v}">${t}</option>`;
+  $('#bs-year').innerHTML=opt('all',A2('كل السنوات','All years'))+[...new Set(BS.months.map(k=>k.slice(0,4)))].map(y=>opt(y,y)).join('');$('#bs-year').value=bsY;
+  $('#bs-month').innerHTML=opt('all',A2('كل الشهور','All months'))+(bsY==='all'?[]:BS.months.filter(k=>k.startsWith(bsY))).map(k=>opt(k.slice(5),ml(k))).join('');$('#bs-month').value=bsM;$('#bs-month').disabled=bsY==='all';
+  $('#bs-year-l').textContent=A2('السنة','Year');$('#bs-month-l').textContent=A2('الشهر','Month');
+  $('#bs-note').textContent=A2('الأرصدة في نهاية ','Balances at the end of ')+ml(BS.months[m]);
   [['summary','الملخص','Summary'],['accounts','الحسابات','Accounts'],['audit','المراجعة','Audit']].forEach(([k,ar,en])=>{const b=document.querySelector(`[data-bs-tab="${k}"]`);b.textContent=A2(ar,en);b.classList.toggle('on',k===bsTab)});
-  if(bsTab==='summary'){const g={};BS.accounts.forEach(a=>{const k=(a.asset?'0':'1')+a.group,x=g[k]=g[k]||{a,v:0,p:0};x.v+=a.bal[m];x.p+=m?a.bal[m-1]:a.open});
+  if(bsTab==='summary'){const g={};BS.accounts.forEach(a=>{const k=(a.asset?'0':'1')+a.group,x=g[k]=g[k]||{a,v:0,p:0};x.v+=a.bal[m];x.p+=before(a)});
     el.innerHTML=`<div class="grid">${card(A2('إجمالي الأصول','Total assets'),f(BS.assets[m]))}${card(A2('إجمالي الالتزامات','Total liabilities'),f(BS.liab[m]))}${card(A2('الفرق','Difference'),f(BS.assets[m]-BS.liab[m]))}${card(A2('ملاحظات المراجعة','Audit findings'),k0(total))}</div><div class="card">`+
-    tbl([A2('النوع','Type'),A2('المجموعة','Group'),A2('الرصيد','Balance'),A2('التغير عن الشهر السابق','Change vs previous')],Object.keys(g).sort().map(k=>{const x=g[k];return`<tr>${td(x.a.asset?A2('أصول','Assets'):A2('التزامات','Liabilities'))}${td(htmlEsc(x.a.group))}${td(f(x.v))}${td(f(x.v-x.p))}</tr>`}))+'</div>';}
+    tbl([A2('النوع','Type'),A2('المجموعة','Group'),A2('الرصيد','Balance'),A2('التغير خلال الفترة','Change in period')],Object.keys(g).sort().map(k=>{const x=g[k];return`<tr>${td(x.a.asset?A2('أصول','Assets'):A2('التزامات','Liabilities'))}${td(htmlEsc(x.a.group))}${td(f(x.v))}${td(f(x.v-x.p))}</tr>`}))+'</div>';}
   else if(bsTab==='accounts'){
     el.innerHTML=`<div class="card"><input type="search" id="bs-q" placeholder="${A2('ابحث بالاسم أو الرقم أو المجموعة','Search name, number or group')}">`+
-    tbl([A2('الحساب','Account'),A2('المجموعة','Group'),A2('أول المدة','Opening'),A2('مدين','Debit'),A2('دائن','Credit'),A2('الرصيد','Closing')],BS.accounts.map(a=>`<tr data-q="${htmlEsc((a.label+' '+a.group).toLowerCase())}">${td('<bdi>'+htmlEsc(a.label)+'</bdi>','tl')}${td(htmlEsc(a.group))}${td(f(m?a.bal[m-1]:a.open))}${td(f(a.dr[m]))}${td(f(a.cr[m]))}${td(f(a.bal[m]),a.bal[m]<-1?'neg':'')}</tr>`))+'</div>';
+    tbl([A2('الحساب','Account'),A2('المجموعة','Group'),A2('أول المدة','Opening'),A2('مدين','Debit'),A2('دائن','Credit'),A2('الرصيد','Closing')],BS.accounts.map(a=>`<tr data-q="${htmlEsc((a.label+' '+a.group).toLowerCase())}">${td('<bdi>'+htmlEsc(a.label)+'</bdi>','tl')}${td(htmlEsc(a.group))}${td(f(before(a)))}${td(f(sum(a.dr)))}${td(f(sum(a.cr)))}${td(f(a.bal[m]),a.bal[m]<-1?'neg':'')}</tr>`))+'</div>';
     $('#bs-q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();el.querySelectorAll('tr[data-q]').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')});}
-  else el.innerHTML=res.map(({r,rows,error})=>`<div class="card"><h3>${htmlEsc(A2(r.ar,r.en))} (${rows.length})</h3>`+(error?`<div class="neg">${A2('القاعدة بها خطأ ولم تُطبَّق','This rule has an error and was skipped')}: ${htmlEsc(error)}</div>`:rows.length?tbl([A2('الحساب','Account'),A2('الشهر','Month'),A2('القيمة','Value'),A2('ملاحظة','Note')],rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(ml(x.month))}${td(f(x.value))}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+'</div>').join('');
+  else el.innerHTML=res.map(({r,rows,error})=>`<div class="card"><h3>${htmlEsc(A2(r.ar,r.en))} (${rows.length})</h3>`+(error?`<div class="neg">${A2('القاعدة بها خطأ ولم تُطبَّق','This rule has an error and was skipped')}: ${htmlEsc(error)}</div>`:rows.length?tbl([A2('الحساب','Account'),A2('الشهر','Month'),A2('آخر قيمة','Latest value'),A2('عدد الشهور','Months'),A2('ملاحظة','Note')],rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.seen.size>1?ml([...x.seen].sort()[0])+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(x.fixed?'—':x.seen.size)}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+'</div>').join('');
 }
-$('#bs-month').addEventListener('change',e=>{BS.m=+e.target.value;drawBS()});
+$('#bs-year').addEventListener('change',e=>{bsY=e.target.value;bsM='all';drawBS()});
+$('#bs-month').addEventListener('change',e=>{bsM=e.target.value;drawBS()});
 document.querySelectorAll('[data-bs-tab]').forEach(b=>b.addEventListener('click',()=>{bsTab=b.dataset.bsTab;drawBS()}));
 new MutationObserver(()=>{if(PAGE==='bs')drawBS()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
