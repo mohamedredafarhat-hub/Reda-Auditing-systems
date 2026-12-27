@@ -369,3 +369,4 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
   #px-area th,#px-area td{position:static;white-space:normal;padding:3pt}
   #px-area .px-img{display:block;max-width:100%;max-height:180mm;margin:8pt auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.px-wrap{min-width:0}

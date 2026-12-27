@@ -8,7 +8,12 @@ function pxAdd(){
     if(prev&&prev.classList.contains('px-bar')){const b=prev.firstChild;if(b.textContent!==pxLabel())b.textContent=pxLabel();return}
     const bar=document.createElement('div');bar.className='px-bar no-print';
     const b=document.createElement('button');b.type='button';b.textContent=pxLabel();
-    b.addEventListener('click',()=>pxPrint(host));bar.append(b);host.before(bar);
+    b.addEventListener('click',()=>pxPrint(host));bar.append(b);
+    // Inside a side-by-side layout, keep the button and its item in one cell
+    const par=host.parentElement;
+    if(par.matches('.two,.grid')||/grid|flex/.test(getComputedStyle(par).display)){
+      const w=document.createElement('div');w.className='px-wrap';host.before(w);w.append(bar,host);
+    }else host.before(bar);
   });
 }
 function pxTitle(host){
