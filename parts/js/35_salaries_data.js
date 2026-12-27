@@ -121,7 +121,7 @@ function slFillEmp(){
   const keep=es.some(e=>e.code===cur)?cur:'';
   $('#sl-en').innerHTML=`<option value="">${tr('كل الموظفين')}</option>`+es.map(e=>`<option value="${htmlEsc(e.code)}">${htmlEsc(e.name)}${cnt[e.name]>1?' ('+htmlEsc(e.code)+')':''}</option>`).join('');
   $('#sl-ec').innerHTML=`<option value="">${tr('كل الأكواد')}</option>`+es.slice().sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true})).map(e=>`<option value="${htmlEsc(e.code)}">${htmlEsc(e.code)}</option>`).join('');
-  $('#sl-en').value=keep;$('#sl-ec').value=keep;
+  $('#sl-en').value=keep;$('#sl-ec').value=keep;slComboSync();
 }
 function initSalaries(){
   if(!SAL.rows.length){drawSalaries();return}
@@ -132,3 +132,27 @@ function initSalaries(){
   $('#sl-from').value=String(Math.floor(SAL.months[SAL.months.length-1]/12));
   if($('#pg-salaries').style.display==='block')drawSalaries();
 }
+
+// Search boxes over the employee name / code dropdowns. The hidden <select> stays the source of truth.
+const slCombos=[];
+function slComboSync(){slCombos.forEach(c=>c())}
+['#sl-en','#sl-ec'].forEach(id=>{
+  const sel=$(id),box=document.createElement('span'),inp=document.createElement('input'),list=document.createElement('div');
+  box.className='sl-combo';inp.type='search';inp.autocomplete='off';inp.setAttribute('role','combobox');list.className='sl-combo-list';list.setAttribute('role','listbox');list.style.display='none';
+  sel.style.display='none';sel.before(box);box.append(inp,list,sel);
+  const label=()=>{const o=sel.options[sel.selectedIndex];return o?o.textContent:''};
+  const sync=()=>{inp.value=sel.value?label():'';inp.placeholder=sel.options[0]?sel.options[0].textContent:''};
+  const close=()=>{list.style.display='none';sync()};
+  const draw=q=>{q=q.trim().toLowerCase();
+    const hit=[...sel.options].filter(o=>!q||(o.value&&(o.textContent+' '+o.value).toLowerCase().includes(q)));
+    list.innerHTML=hit.map(o=>`<div role="option" class="sl-combo-opt${o.value===sel.value?' on':''}" data-v="${htmlEsc(o.value)}">${htmlEsc(o.textContent)}</div>`).join('')||`<div class="sl-combo-none">${tr('لا توجد نتائج')}</div>`;
+    list.style.display='block'};
+  const pick=v=>{sel.value=v;list.style.display='none';inp.blur();sel.dispatchEvent(new Event('change',{bubbles:true}));slComboSync()};
+  inp.addEventListener('focus',()=>{inp.value='';draw('')});
+  inp.addEventListener('input',()=>draw(inp.value));
+  inp.addEventListener('blur',close);
+  inp.addEventListener('keydown',e=>{if(e.key==='Escape')inp.blur();if(e.key==='Enter'){e.preventDefault();const f=list.querySelector('[data-v]');if(f)pick(f.dataset.v)}});
+  list.addEventListener('mousedown',e=>e.preventDefault());
+  list.addEventListener('click',e=>{e.preventDefault();const o=e.target.closest('[data-v]');if(o)pick(o.dataset.v)});
+  slCombos.push(sync);
+});

@@ -351,3 +351,10 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 .sl-gwrap{container-type:inline-size}
 @media (min-width:901px){.sticky-bar .nav button[data-go="home"]:not(.on){background:transparent;border-color:transparent;color:var(--fg)}}
 .sl-panel .sc{margin-top:8px;max-height:420px}
+
+.sl-combo{position:relative;display:inline-block;min-width:170px}
+.sl-combo input{width:100%}
+.sl-combo-list{position:absolute;inset-inline-start:0;top:100%;z-index:30;min-width:100%;max-width:80vw;max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);text-align:start}
+.sl-combo-opt,.sl-combo-none{padding:8px 12px;cursor:pointer}
+.sl-combo-opt:hover,.sl-combo-opt.on{background:var(--card-alt)}
+@media (max-width:600px){.sl-combo{display:block;width:100%}}
