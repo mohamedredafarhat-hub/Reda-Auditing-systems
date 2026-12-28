@@ -8,8 +8,18 @@ function bsFindings(idx){
   for(const i of idx){BS.m=i;for(const x of runBSRules()){const g=map.find(y=>y.r===x.r);if(x.error){g.error=x.error;continue}
     for(const row of x.rows){const fixed=row.value===null;if(!fixed&&!inR.has(row.month))continue;
       const k=row.acct+'|'+(row.en||''),o=g.rows.get(k);
-      if(!o)g.rows.set(k,{...row,fixed,seen:new Set([row.month])});else{o.seen.add(row.month);if(row.month>=o.month)Object.assign(o,row)}}}}
-  BS.m=keep;return map.map(g=>({r:g.r,error:g.error,rows:[...g.rows.values()]}));
+      if(!o)g.rows.set(k,{...row,fixed,seen:new Map([[row.month,row]])});else o.seen.set(row.month,row)}}}
+  BS.m=keep;
+  return map.map(g=>{
+    const out=[];
+    for(const o of g.rows.values()){
+      if(o.fixed){out.push(o);continue}
+      const at=[...o.seen.keys()].map(k=>BS.months.indexOf(k)).sort((x,y)=>x-y);
+      let start=at[0];
+      at.forEach((i,n)=>{if(g.r.perMonth||at[n+1]!==i+1){out.push({...o.seen.get(BS.months[i]),from:BS.months[g.r.perMonth?i:start]});start=at[n+1]}});
+    }
+    return{r:g.r,error:g.error,rows:out};
+  });
 }
 function parseBS(tx,ac){
   BS.ok=false;bsY=bsM='all';if(!tx||!ac)return;
@@ -60,12 +70,13 @@ function drawBS(){
     tbl([A2('الحساب','Account'),A2('المجموعة','Group'),A2('أول المدة','Opening'),A2('مدين','Debit'),A2('دائن','Credit'),A2('الرصيد','Closing')],BS.accounts.map(a=>`<tr data-q="${htmlEsc((a.label+' '+a.group).toLowerCase())}">${td('<bdi>'+htmlEsc(a.label)+'</bdi>','tl')}${td(htmlEsc(a.group))}${td(f(before(a)))}${td(f(sum(a.dr)))}${td(f(sum(a.cr)))}${td(f(a.bal[m]),a.bal[m]<-1?'neg':'')}</tr>`))+'</div>';
     $('#bs-q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();el.querySelectorAll('tr[data-q]').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')});}
   else{
-    const head=[A2('الحساب','Account'),A2('الشهر','Month'),A2('آخر قيمة','Latest value'),A2('عدد الشهور','Months'),A2('ملاحظة','Note')];
-    const title=t=>`<tr><th colspan="5" class="bs-title">${t}</th></tr>`;
+    const head=[A2('الحساب','Account'),A2('الشهر','Month'),A2('الرصيد / القيمة','Balance / value'),A2('متوسط 3 شهور','3-month average'),A2('الفرق','Difference'),A2('التغير','Change'),A2('ملاحظة','Note')];
+    const sg=v=>v==null?'—':(v>0?'+':'')+Math.round(v).toLocaleString('en-US');
+    const title=t=>`<tr><th colspan="7" class="bs-title">${t}</th></tr>`;
     const rows=res.flatMap(({r,rows,error})=>{
       if(!rows.length&&!error)return[];
       return[title(`${htmlEsc(A2(r.ar,r.en))} (${rows.length})`+(error?' — '+A2('القاعدة بها خطأ','Rule error')+': '+htmlEsc(error):'')),
-        ...rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.seen.size>1?ml([...x.seen].sort()[0])+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(x.fixed?'—':x.seen.size)}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)];
+        ...rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)];
     });
     const clean=res.filter(x=>!x.rows.length&&!x.error).map(x=>A2(x.r.ar,x.r.en));
     el.innerHTML='<div class="card">'+(rows.length?tbl(head,rows):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+(clean.length?`<div class="sm mut">${A2('قواعد بدون ملاحظات','Rules with no findings')}: ${htmlEsc(clean.join('، '))}</div>`:'')+'</div>';

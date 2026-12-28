@@ -34,6 +34,7 @@ const AUDIT_RULES={
 };
 
 /* ---- Balance sheet: complete rules (limits + logic). Add, edit or set on:false here.
+   perMonth:true lists one row per month; otherwise consecutive months merge into one row.
    check(data, limits) returns [{acct, month, value, note}]. data.m = index of the selected month. ---- */
 const bsRows=(d,f)=>d.accounts.map(f).filter(Boolean);
 AUDIT_RULES.bs=[
@@ -43,15 +44,15 @@ AUDIT_RULES.bs=[
    for(let i=0;i<=d.m;i++)if(Math.abs(d.net[i])>L.tolerance)out.push({acct:'Debit − Credit',month:d.months[i],value:d.net[i]});return out}},
  {on:true,ar:'رصيد في الاتجاه العكسي',en:'Wrong-side balance',limits:{tolerance:1},
   check:(d,L)=>bsRows(d,a=>a.bal[d.m]<-L.tolerance&&{acct:a.label,month:d.months[d.m],value:a.bal[d.m]})},
- {on:true,ar:'حركة غير معتادة',en:'Unusual movement',limits:{months:3,ratio:0.3,minDiff:100000},
+ {on:true,ar:'حركة غير معتادة',en:'Unusual movement',perMonth:true,limits:{months:3,ratio:0.3,minDiff:100000},
   check:(d,L)=>d.m<L.months?[]:bsRows(d,a=>{const avg=a.bal.slice(d.m-L.months,d.m).reduce((x,y)=>x+y,0)/L.months,df=a.bal[d.m]-avg;
-   return Math.abs(df)>L.minDiff&&Math.abs(df)>L.ratio*Math.abs(avg)&&{acct:a.label,month:d.months[d.m],value:a.bal[d.m],note:(df>0?'+':'')+Math.round(df).toLocaleString('en-US')}})},
+   return Math.abs(df)>L.minDiff&&Math.abs(df)>L.ratio*Math.abs(avg)&&{acct:a.label,month:d.months[d.m],value:a.bal[d.m],avg,diff:df,pct:avg?df/Math.abs(avg)*100:null}})},
  {on:true,ar:'رصيد بدون حركة',en:'No movement',limits:{months:3,tolerance:1},
   check:(d,L)=>d.m+1<L.months?[]:bsRows(d,a=>{for(let i=d.m-L.months+1;i<=d.m;i++)if(a.dr[i]||a.cr[i])return null;
    return Math.abs(a.bal[d.m])>L.tolerance&&{acct:a.label,month:d.months[d.m],value:a.bal[d.m]}})},
  {on:true,ar:'حساب معلق به رصيد',en:'Suspense balance',limits:{tolerance:1,nameHas:'suspense'},
   check:(d,L)=>bsRows(d,a=>a.name.toLowerCase().includes(L.nameHas)&&Math.abs(a.bal[d.m])>L.tolerance&&{acct:a.label,month:d.months[d.m],value:a.bal[d.m]})},
- {on:true,ar:'جودة البيانات',en:'Data quality',limits:{},
+ {on:true,ar:'جودة البيانات',en:'Data quality',perMonth:true,limits:{},
   check:d=>d.issues.filter(x=>x.i<=d.m)}
 ];
 const bsSum=(arr,m,n)=>arr.slice(m-n+1,m+1).reduce((x,y)=>x+y,0);
@@ -66,12 +67,12 @@ AUDIT_RULES.bs.push(
  {on:true,ar:'أرصدة الشركات الشقيقة',en:'Sister entity balances',limits:{groupHas:'sister',largeBalance:500000,ratio:0.3,minDiff:100000},
   check:(d,L)=>bsRows(d,a=>{if(!a.group.toLowerCase().includes(L.groupHas))return null;const v=a.bal[d.m],p=d.m?a.bal[d.m-1]:a.open,df=v-p;
    return(Math.abs(v)>L.largeBalance||(Math.abs(df)>L.minDiff&&Math.abs(df)>L.ratio*Math.abs(p)))&&bsHit(d,a,v,(df>0?'+':'')+Math.round(df).toLocaleString('en-US'))})},
- {on:true,ar:'حركة منفردة كبيرة',en:'Large single movement',limits:{months:6,times:3,minAmount:100000},
+ {on:true,ar:'حركة منفردة كبيرة',en:'Large single movement',perMonth:true,limits:{months:6,times:3,minAmount:100000},
   check:(d,L)=>d.m<L.months?[]:bsRows(d,a=>{const size=i=>Math.max(Math.abs(a.dr[i]),Math.abs(a.cr[i]));let t=0;for(let i=d.m-L.months;i<d.m;i++)t+=size(i);
    return size(d.m)>L.minAmount&&size(d.m)>L.times*(t/L.months)&&bsHit(d,a,size(d.m))})},
- {on:true,ar:'قيد معكوس في الشهر التالي',en:'Reversal of previous month',limits:{minAmount:100000,tolerance:0.02},
+ {on:true,ar:'قيد معكوس في الشهر التالي',en:'Reversal of previous month',perMonth:true,limits:{minAmount:100000,tolerance:0.02},
   check:(d,L)=>!d.m?[]:bsRows(d,a=>{const n=a.dr[d.m]-a.cr[d.m],p=a.dr[d.m-1]-a.cr[d.m-1];
    return Math.abs(p)>L.minAmount&&n*p<0&&Math.abs(n+p)<=L.tolerance*Math.abs(p)&&bsHit(d,a,n)})},
- {on:true,ar:'مبالغ صحيحة مستديرة',en:'Large round amounts',limits:{minAmount:100000,multiple:1000},
+ {on:true,ar:'مبالغ صحيحة مستديرة',en:'Large round amounts',perMonth:true,limits:{minAmount:100000,multiple:1000},
   check:(d,L)=>bsRows(d,a=>{const v=[a.dr[d.m],a.cr[d.m]].find(x=>x>=L.minAmount&&x%L.multiple===0);return!!v&&bsHit(d,a,v)})}
 );
