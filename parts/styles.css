@@ -370,3 +370,4 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
   #px-area .px-img{display:block;max-width:100%;max-height:180mm;margin:8pt auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .px-wrap{min-width:0}
+#bs-body th.bs-title,#px-area th.bs-title{position:static;text-align:start;background:var(--card-alt);color:var(--acc);font-size:14px;padding-top:14px}

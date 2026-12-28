@@ -59,7 +59,17 @@ function drawBS(){
     el.innerHTML=`<div class="card"><input type="search" id="bs-q" placeholder="${A2('ابحث بالاسم أو الرقم أو المجموعة','Search name, number or group')}">`+
     tbl([A2('الحساب','Account'),A2('المجموعة','Group'),A2('أول المدة','Opening'),A2('مدين','Debit'),A2('دائن','Credit'),A2('الرصيد','Closing')],BS.accounts.map(a=>`<tr data-q="${htmlEsc((a.label+' '+a.group).toLowerCase())}">${td('<bdi>'+htmlEsc(a.label)+'</bdi>','tl')}${td(htmlEsc(a.group))}${td(f(before(a)))}${td(f(sum(a.dr)))}${td(f(sum(a.cr)))}${td(f(a.bal[m]),a.bal[m]<-1?'neg':'')}</tr>`))+'</div>';
     $('#bs-q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();el.querySelectorAll('tr[data-q]').forEach(r=>r.style.display=r.dataset.q.includes(q)?'':'none')});}
-  else el.innerHTML=res.map(({r,rows,error})=>`<div class="card"><h3>${htmlEsc(A2(r.ar,r.en))} (${rows.length})</h3>`+(error?`<div class="neg">${A2('القاعدة بها خطأ ولم تُطبَّق','This rule has an error and was skipped')}: ${htmlEsc(error)}</div>`:rows.length?tbl([A2('الحساب','Account'),A2('الشهر','Month'),A2('آخر قيمة','Latest value'),A2('عدد الشهور','Months'),A2('ملاحظة','Note')],rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.seen.size>1?ml([...x.seen].sort()[0])+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(x.fixed?'—':x.seen.size)}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+'</div>').join('');
+  else{
+    const head=[A2('الحساب','Account'),A2('الشهر','Month'),A2('آخر قيمة','Latest value'),A2('عدد الشهور','Months'),A2('ملاحظة','Note')];
+    const title=t=>`<tr><th colspan="5" class="bs-title">${t}</th></tr>`;
+    const rows=res.flatMap(({r,rows,error})=>{
+      if(!rows.length&&!error)return[];
+      return[title(`${htmlEsc(A2(r.ar,r.en))} (${rows.length})`+(error?' — '+A2('القاعدة بها خطأ','Rule error')+': '+htmlEsc(error):'')),
+        ...rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.seen.size>1?ml([...x.seen].sort()[0])+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(x.fixed?'—':x.seen.size)}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)];
+    });
+    const clean=res.filter(x=>!x.rows.length&&!x.error).map(x=>A2(x.r.ar,x.r.en));
+    el.innerHTML='<div class="card">'+(rows.length?tbl(head,rows):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+(clean.length?`<div class="sm mut">${A2('قواعد بدون ملاحظات','Rules with no findings')}: ${htmlEsc(clean.join('، '))}</div>`:'')+'</div>';
+  }
 }
 $('#bs-year').addEventListener('change',e=>{bsY=e.target.value;bsM='all';drawBS()});
 $('#bs-month').addEventListener('change',e=>{bsM=e.target.value;drawBS()});
