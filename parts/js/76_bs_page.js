@@ -74,6 +74,7 @@ function drawBS(){
     const sg=v=>v==null?'—':(v>0?'+':'')+Math.round(v).toLocaleString('en-US');
     const title=(t,c)=>`<tr><th colspan="7" class="bs-title ${c||''}">${t}</th></tr>`;
     // Assets / Liabilities → account group → rule
+    const shown=BS.shown=[];
     const byLabel=new Map(BS.accounts.map(a=>[a.label,a])),tree={};
     for(const{r,rows}of res)for(const x of rows){
       const a=byLabel.get(x.acct),side=a?(a.asset?'0':'1'):'2',grp=a?a.group:'';
@@ -81,7 +82,7 @@ function drawBS(){
       if(!g.has(r))g.set(r,[]);g.get(r).push(x);
     }
     const names=[A2('الأصول','Assets'),A2('الالتزامات','Liabilities'),A2('عام (غير مرتبط بحساب)','General (not tied to an account)')];
-    const line=x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`;
+    const line=(x,r)=>{const n=shown.push({x,r})-1;return`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr><tr class="no-print"><td colspan="7" class="bs-more"><button type="button" data-bs-row="${n}">▸ ${A2('عرض التفاصيل','Show details')}</button></td></tr>`};
     const size=m=>[...m.values()].reduce((n,v)=>n+v.length,0);
     const rows=res.filter(x=>x.error).map(x=>title(`${htmlEsc(A2(x.r.ar,x.r.en))} — ${A2('القاعدة بها خطأ','Rule error')}: ${htmlEsc(x.error)}`));
     for(const side of Object.keys(tree).sort()){
@@ -91,7 +92,7 @@ function drawBS(){
         if(grp)rows.push(title(`${htmlEsc(grp)} (${size(groups[grp])})`,'bs-grp'));
         for(const r of AUDIT_RULES.bs){const list=groups[grp].get(r);if(!list)continue;
           list.sort((x,y)=>x.acct.localeCompare(y.acct)||x.month.localeCompare(y.month));
-          rows.push(title(`${htmlEsc(A2(r.ar,r.en))} (${list.length})`,'bs-rule'),...list.map(line));}
+          rows.push(title(`${htmlEsc(A2(r.ar,r.en))} (${list.length})`,'bs-rule'),...list.map(x=>line(x,r)));}
       }
     }
     const clean=res.filter(x=>!x.rows.length&&!x.error).map(x=>A2(x.r.ar,x.r.en));
@@ -102,3 +103,24 @@ $('#bs-year').addEventListener('change',e=>{bsY=e.target.value;bsM='all';drawBS(
 $('#bs-month').addEventListener('change',e=>{bsM=e.target.value;drawBS()});
 document.querySelectorAll('[data-bs-tab]').forEach(b=>b.addEventListener('click',()=>{bsTab=b.dataset.bsTab;drawBS()}));
 new MutationObserver(()=>{if(PAGE==='bs')drawBS()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+
+function bsDetail({x,r}){
+  const f=v=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:2}),ml=k=>lab(+k.slice(0,4)*12+ +k.slice(5)-1);
+  const why=A2(r.why[0],r.why[1]).replace(/\{(\w+)\}/g,(t,k)=>{const v=r.limits[k];return v==null?t:/ratio/i.test(k)?Math.round(v*100)+'%':v.toLocaleString('en-US')});
+  const a=BS.accounts.find(a=>a.label===x.acct),end=BS.months.indexOf(x.month),first=BS.months.indexOf(x.from||x.month);
+  let h=`<div>${htmlEsc(why)}</div>`;
+  if(a&&!x.fixed){
+    const start=Math.max(0,end-11,first-Math.max(3,r.limits.months||0));
+    h+=`<div class="sm mut">${htmlEsc(a.group)} | ${a.asset?A2('أصول','Assets'):A2('التزامات','Liabilities')} | ${A2('رصيد أول المدة','Opening balance')}: ${f(a.open)}</div>`;
+    if(x.avg!=null)h+=`<div class="sm">(${a.bal.slice(end-r.limits.months,end).map(f).join(' + ')}) ÷ ${r.limits.months} = ${f(x.avg)}</div>`;
+    h+=`<div class="sc"><table><tr><th>${A2('الشهر','Month')}</th><th>${A2('أول الشهر','Opening')}</th><th>${A2('مدين','Debit')}</th><th>${A2('دائن','Credit')}</th><th>${A2('آخر الشهر','Closing')}</th></tr>${a.bal.slice(start,end+1).map((v,k)=>{const i=start+k;return`<tr class="${i>=first?'bs-hit':''}"><td>${ml(BS.months[i])}</td><td>${f(i?a.bal[i-1]:a.open)}</td><td>${f(a.dr[i])}</td><td>${f(a.cr[i])}</td><td>${f(v)}</td></tr>`}).join('')}</table></div>`;
+  }else if(!a&&end>=0&&!x.fixed)h+=`<div class="sm">${A2('الأصول','Assets')}: ${f(BS.assets[end])} | ${A2('الالتزامات','Liabilities')}: ${f(BS.liab[end])} | ${A2('مدين − دائن الشهر','Month debit − credit')}: ${f(BS.net[end])}</div>`;
+  return h;
+}
+$('#bs-body').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bs-row]');if(!b)return;
+  const row=b.closest('tr'),next=row.nextElementSibling;
+  if(next&&next.classList.contains('bs-detail')){next.remove();row.classList.add('no-print');b.textContent='▸ '+A2('عرض التفاصيل','Show details');return}
+  const tr_=document.createElement('tr');tr_.className='bs-detail';tr_.innerHTML=`<td colspan="7">${bsDetail(BS.shown[+b.dataset.bsRow])}</td>`;
+  row.after(tr_);b.textContent='▾ '+A2('إخفاء التفاصيل','Hide details');
+});

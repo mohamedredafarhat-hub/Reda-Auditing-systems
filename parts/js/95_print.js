@@ -4,6 +4,7 @@ const pxHost=el=>el.matches('table,canvas')?el.closest('.sc,.cv')||el:el;
 function pxLabel(){return LANG==='en'?'🖨️ Print / PDF':'🖨️ طباعة / PDF'}
 function pxAdd(){
   document.querySelectorAll(PX_SEL).forEach(el=>{
+    if(el.closest('.bs-detail'))return;
     const host=pxHost(el),prev=host.previousElementSibling;
     if(prev&&prev.classList.contains('px-bar')){const b=prev.firstChild;if(b.textContent!==pxLabel())b.textContent=pxLabel();return}
     const bar=document.createElement('div');bar.className='px-bar no-print';
