@@ -381,3 +381,8 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 .bs-detail>td{background:var(--card-alt);text-align:start;white-space:normal}
 .bs-detail th{position:static}
 .bs-hit td{font-weight:700}
+.bs-pick{width:17px;height:17px;vertical-align:middle;margin-inline-end:6px;cursor:pointer}
+.bs-pickbar{display:flex;gap:8px;margin-bottom:8px}
+.bs-pickbar button{cursor:pointer}
+.bs-pickbar button:disabled{opacity:.5;cursor:default}
+#px-area .bs-pick{display:none}

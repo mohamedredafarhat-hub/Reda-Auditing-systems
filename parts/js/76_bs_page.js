@@ -1,5 +1,5 @@
 /* ===== Balance sheet page. Rules live in 05_audit_rules.js ===== */
-const BS={ok:false};let bsTab='summary',bsY='all',bsM='all';
+const BS={ok:false};let bsTab='summary',bsPicked=new Set(),bsY='all',bsM='all';
 // Months inside the selected year / month
 const bsRange=()=>BS.months.map((k,i)=>i).filter(i=>(bsY==='all'||BS.months[i].slice(0,4)===bsY)&&(bsM==='all'||BS.months[i].slice(5)===bsM));
 // Run the rules on every month in the range, then keep one row per account with first and latest month
@@ -22,7 +22,7 @@ function bsFindings(idx){
   });
 }
 function parseBS(tx,ac){
-  BS.ok=false;bsY=bsM='all';if(!tx||!ac)return;
+  BS.ok=false;bsY=bsM='all';bsPicked.clear();if(!tx||!ac)return;
   const col=(h,n)=>h.findIndex(x=>String(x||'').trim().toLowerCase()===n),H=ac[0].map(x=>x),T=tx[0];
   const c={no:col(H,'account number'),name:col(H,'account name'),open:col(H,'opening balance'),type:col(H,'type'),group:col(H,'group')};
   const t={no:col(T,'account number'),dr:col(T,'debit'),cr:col(T,'credit'),date:col(T,'date')};
@@ -82,7 +82,7 @@ function drawBS(){
       if(!g.has(r))g.set(r,[]);g.get(r).push(x);
     }
     const names=[A2('الأصول','Assets'),A2('الالتزامات','Liabilities'),A2('عام (غير مرتبط بحساب)','General (not tied to an account)')];
-    const line=(x,r)=>{const n=shown.push({x,r})-1,open=!x.fixed&&(byLabel.has(x.acct)||BS.months.includes(x.month));return`<tr${open?` class="bs-row" data-bs-row="${n}" tabindex="0" aria-expanded="false"`:''}>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`};
+    const line=(x,r)=>{const n=shown.push({x,r})-1,open=!x.fixed&&(byLabel.has(x.acct)||BS.months.includes(x.month));return`<tr${open?` class="bs-row" data-bs-row="${n}" tabindex="0" aria-expanded="false"`:''}>${td(`<input type="checkbox" class="bs-pick" data-key="${htmlEsc(bsKey(x,r))}"${bsPicked.has(bsKey(x,r))?' checked':''} aria-label="${A2('أضف للطباعة','Add to print')}"> `+'<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`};
     const size=m=>[...m.values()].reduce((n,v)=>n+v.length,0);
     const rows=res.filter(x=>x.error).map(x=>title(`${htmlEsc(A2(x.r.ar,x.r.en))} — ${A2('القاعدة بها خطأ','Rule error')}: ${htmlEsc(x.error)}`));
     for(const side of Object.keys(tree).sort()){
@@ -96,7 +96,8 @@ function drawBS(){
       }
     }
     const clean=res.filter(x=>!x.rows.length&&!x.error).map(x=>A2(x.r.ar,x.r.en));
-    el.innerHTML='<div class="card">'+(rows.length?tbl(head,rows):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+(clean.length?`<div class="sm mut">${A2('قواعد بدون ملاحظات','Rules with no findings')}: ${htmlEsc(clean.join('، '))}</div>`:'')+'</div>';
+    el.innerHTML='<div class="card">'+(rows.length?`<div class="bs-pickbar no-print"><button type="button" id="bs-print-sel"></button> <button type="button" id="bs-clear-sel">${A2('إلغاء التحديد','Clear selection')}</button></div>`:'')+(rows.length?tbl(head,rows):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+(clean.length?`<div class="sm mut">${A2('قواعد بدون ملاحظات','Rules with no findings')}: ${htmlEsc(clean.join('، '))}</div>`:'')+'</div>';
+    bsCount();
   }
 }
 $('#bs-year').addEventListener('change',e=>{bsY=e.target.value;bsM='all';drawBS()});
@@ -120,5 +121,30 @@ function bsToggle(row){
   if(open){const d=document.createElement('tr');d.className='bs-detail';d.innerHTML=`<td colspan="7">${bsDetail(BS.shown[+row.dataset.bsRow])}</td>`;row.after(d)}else next.remove();
   row.setAttribute('aria-expanded',String(open));
 }
-$('#bs-body').addEventListener('click',e=>{const r=e.target.closest('tr[data-bs-row]');if(r)bsToggle(r)});
-$('#bs-body').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-bs-row]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bsToggle(r)}});
+$('#bs-body').addEventListener('click',e=>{if(e.target.closest('#bs-print-sel'))return bsPrintSel();
+  if(e.target.closest('#bs-clear-sel')){bsPicked.clear();$('#bs-body').querySelectorAll('.bs-pick').forEach(c=>c.checked=false);return bsCount()}
+  if(e.target.closest('.bs-pick'))return;
+  const r=e.target.closest('tr[data-bs-row]');if(r)bsToggle(r)});
+$('#bs-body').addEventListener('change',e=>{const c=e.target.closest('.bs-pick');if(!c)return;c.checked?bsPicked.add(c.dataset.key):bsPicked.delete(c.dataset.key);bsCount()});
+$('#bs-body').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-bs-row]');if(r&&!e.target.closest('.bs-pick')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();bsToggle(r)}});
+const bsKey=(x,r)=>[r.en,x.acct,x.from||'',x.month,x.ar||''].join('|');
+function bsCount(){
+  const b=$('#bs-print-sel');if(!b)return;
+  const n=$('#bs-body').querySelectorAll('.bs-pick:checked').length;
+  b.textContent=`🖨️ ${A2('طباعة المحدد','Print selected')} (${n})`;b.disabled=!n;
+}
+// Header, the titles above each ticked finding, the finding and its details if open
+function bsPrintSel(){
+  const src=$('#bs-body').querySelector('.sc table'),out=document.createElement('table'),titles={};
+  out.append(src.rows[0].cloneNode(true));
+  const level=t=>t.classList.contains('bs-side')?0:t.classList.contains('bs-grp')?1:2;
+  let picked=false;
+  for(const row of src.rows){
+    const t=row.querySelector('th.bs-title');
+    if(t){const l=level(t);titles[l]=row;for(let i=l+1;i<3;i++)delete titles[i];picked=false;continue}
+    if(row.classList.contains('bs-detail')){if(picked)out.append(row.cloneNode(true));continue}
+    const c=row.querySelector('.bs-pick');picked=!!(c&&c.checked);
+    if(picked){for(const l of [0,1,2])if(titles[l]){out.append(titles[l].cloneNode(true));delete titles[l]}out.append(row.cloneNode(true))}
+  }
+  const wrap=document.createElement('div');wrap.className='sc';wrap.append(out);pxPrint(wrap);
+}
