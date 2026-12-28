@@ -72,12 +72,28 @@ function drawBS(){
   else{
     const head=[A2('الحساب','Account'),A2('الشهر','Month'),A2('الرصيد / القيمة','Balance / value'),A2('متوسط 3 شهور','3-month average'),A2('الفرق','Difference'),A2('التغير','Change'),A2('ملاحظة','Note')];
     const sg=v=>v==null?'—':(v>0?'+':'')+Math.round(v).toLocaleString('en-US');
-    const title=t=>`<tr><th colspan="7" class="bs-title">${t}</th></tr>`;
-    const rows=res.flatMap(({r,rows,error})=>{
-      if(!rows.length&&!error)return[];
-      return[title(`${htmlEsc(A2(r.ar,r.en))} (${rows.length})`+(error?' — '+A2('القاعدة بها خطأ','Rule error')+': '+htmlEsc(error):'')),
-        ...rows.map(x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`)];
-    });
+    const title=(t,c)=>`<tr><th colspan="7" class="bs-title ${c||''}">${t}</th></tr>`;
+    // Assets / Liabilities → account group → rule
+    const byLabel=new Map(BS.accounts.map(a=>[a.label,a])),tree={};
+    for(const{r,rows}of res)for(const x of rows){
+      const a=byLabel.get(x.acct),side=a?(a.asset?'0':'1'):'2',grp=a?a.group:'';
+      const g=((tree[side]=tree[side]||{})[grp]=tree[side][grp]||new Map());
+      if(!g.has(r))g.set(r,[]);g.get(r).push(x);
+    }
+    const names=[A2('الأصول','Assets'),A2('الالتزامات','Liabilities'),A2('عام (غير مرتبط بحساب)','General (not tied to an account)')];
+    const line=x=>`<tr>${td('<bdi>'+htmlEsc(x.acct)+'</bdi>','tl')}${td(x.fixed?'—':x.from!==x.month?ml(x.from)+' → '+ml(x.month):ml(x.month))}${td(f(x.value))}${td(f(x.avg))}${td(sg(x.diff))}${td(x.pct==null?'—':'<bdi dir="ltr">'+sg(x.pct)+'%</bdi>')}${td(htmlEsc(x.ar?A2(x.ar,x.en):x.note||''),'tl')}</tr>`;
+    const size=m=>[...m.values()].reduce((n,v)=>n+v.length,0);
+    const rows=res.filter(x=>x.error).map(x=>title(`${htmlEsc(A2(x.r.ar,x.r.en))} — ${A2('القاعدة بها خطأ','Rule error')}: ${htmlEsc(x.error)}`));
+    for(const side of Object.keys(tree).sort()){
+      const groups=tree[side];
+      rows.push(title(`${names[side]} (${Object.values(groups).reduce((n,m)=>n+size(m),0)})`,'bs-side'));
+      for(const grp of Object.keys(groups).sort()){
+        if(grp)rows.push(title(`${htmlEsc(grp)} (${size(groups[grp])})`,'bs-grp'));
+        for(const r of AUDIT_RULES.bs){const list=groups[grp].get(r);if(!list)continue;
+          list.sort((x,y)=>x.acct.localeCompare(y.acct)||x.month.localeCompare(y.month));
+          rows.push(title(`${htmlEsc(A2(r.ar,r.en))} (${list.length})`,'bs-rule'),...list.map(line));}
+      }
+    }
     const clean=res.filter(x=>!x.rows.length&&!x.error).map(x=>A2(x.r.ar,x.r.en));
     el.innerHTML='<div class="card">'+(rows.length?tbl(head,rows):`<div class="sm mut">${A2('لا توجد ملاحظات','No findings')}</div>`)+(clean.length?`<div class="sm mut">${A2('قواعد بدون ملاحظات','Rules with no findings')}: ${htmlEsc(clean.join('، '))}</div>`:'')+'</div>';
   }
