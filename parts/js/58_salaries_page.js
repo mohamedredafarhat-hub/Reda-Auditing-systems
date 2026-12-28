@@ -103,12 +103,21 @@ function slDrawEmployees(rows,S){
   $('#sl-emp-note').textContent=`${tr('عدد الموظفين في النتيجة')}: ${total.toLocaleString('en-US')} | ${tr('اضغط على أي موظف لعرض تاريخ مرتبه كاملًا.')}`;
   if(S.emp)slSelEmp=S.emp;
 }
+// Service charge of a month: credits of the balance sheet account / all gross salaries of that month
+function slSCRate(i){
+  if(!BS.ok)return null;
+  const a=BS.accounts.find(a=>a.no===AUDIT_RULES.salaries.serviceCharge.account),k=Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0'),n=BS.months.indexOf(k);
+  if(!a||n<0)return null;
+  const total=SAL.rows.reduce((t,r)=>t+(r.i===i?r.earn:0),0);
+  return total>0?a.cr[n]/total:null;
+}
 function slHistory(code){
   const e=SAL.emp[code];
-  const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','الخصومات','السلف والقروض','الضرائب','التأمينات'].map(t=>tr(t));
+  const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','الخصومات','السلف والقروض','الضرائب','التأمينات','معامل رسم الخدمة','رسم الخدمة','إجمالي المرتب مع رسم الخدمة'].map(t=>tr(t));
   let prev=null;
-  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}</tr>`});
-  return `<div class="sc"><table>${slTbl(heads,body)}</table></div>`;
+  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;const q=slSCRate(i),sc=q==null?null:r.earn*q;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}${slTd(q==null?'—':q.toFixed(3))}${slTd(sc==null?'—':k0(sc))}${slTd(sc==null?'—':'<b>'+k0(r.earn+sc)+'</b>')}</tr>`});
+  const note=BS.ok?'':`<div class="sm mut">${tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.')}</div>`;
+  return `${note}<div class="sc"><table>${slTbl(heads,body)}</table></div>`;
 }
 // all employees ranked by increase: top 10 unless expanded; a row opens the salary history
 function slDrawRank(rows){

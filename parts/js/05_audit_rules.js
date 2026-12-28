@@ -24,6 +24,8 @@ const AUDIT_RULES={
   },
   // ---- Salaries page ----
   salaries:{
+    // Service charge: the month's amount in this balance sheet account, shared in proportion to gross pay
+    serviceCharge:{account:'230021'},
     lowNet:{ratio:0.2},                   // net pay below this share of gross
     grossJump:{ratio:0.25,minDiff:1000},  // gross up or down against the previous month
     payrollVsPL:{percent:5},              // salary file against P&L payroll, highlighted above this
