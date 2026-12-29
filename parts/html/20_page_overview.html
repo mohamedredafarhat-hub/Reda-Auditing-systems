@@ -9,6 +9,16 @@
 <div class="card" id="pl-d" hidden></div>
 
 <div class="two">
+  <div class="card"><h2>الإيرادات بالأرباع</h2><div class="cv"><canvas id="q-rev"></canvas></div></div>
+  <div class="card"><h2>المصروفات التشغيلية بالأرباع</h2><div class="cv"><canvas id="q-exp"></canvas></div></div>
+</div>
+<div class="card">
+  <h2><span>الأقسام بالأرباع</span>
+    <select id="q-mode" class="sub-sel no-print"><option value="net">صافي الربح</option><option value="rev">الإيراد</option><option value="exp">المصروفات</option></select></h2>
+  <div class="two" id="q-dep"></div>
+</div>
+
+<div class="two">
   <div class="card">
     <h2>
       <span>تحليل جسر الربح الإجمالي (بالمليون)</span>
@@ -29,7 +39,7 @@
 </div>
 
 <div class="two">
-  <div class="card">
+  <div class="card" hidden>
     <h2>الاتجاه الشهري للإيراد والربح التشغيلي (بالمليون)</h2>
     <div class="cv"><canvas id="c1"></canvas></div>
   </div>
@@ -40,7 +50,7 @@
 </div>
 
 <div class="two">
-  <div class="card">
+  <div class="card" hidden>
     <h2>أداء إيرادات الأقسام الرئيسية (بالمليون)</h2>
     <div class="cv"><canvas id="c5"></canvas></div>
   </div>

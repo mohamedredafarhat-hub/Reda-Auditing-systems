@@ -414,3 +414,5 @@ details.fold>summary{display:flex;justify-content:space-between;align-items:cent
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:rotate(90deg)}
 [dir=ltr] details.fold:not([open])>summary .sl-dept-caret{transform:rotate(-90deg)}
+#pg-overview .card[hidden]{display:none}
+#q-dep h3{margin-block:6px;text-align:center}

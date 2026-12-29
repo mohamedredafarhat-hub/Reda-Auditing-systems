@@ -44,7 +44,7 @@ function drawPlDetails(){
   plChart=g=>{const list=g==null?groups:groups[g].rows.slice(0,10);
     dBar('pl-c1',list.map(x=>tr(x.name)),cols.map((c,n)=>[c.h,list.map(x=>x.v[n])]),true,isPct)};
   plChart(null);
-  dBar('pl-c2',months.map(mshort),[0,12,24].map((n,j)=>[String(y-j),months.map(i=>mv(i-n))]),false,isPct);
+  qDraw('pl-c2',months.map(mshort),months.map(i=>mv(i-12)),months.map(mv),months.map(i=>HASB&&BM[i]?kp([i],BM)[k]:null),y,isPct);
 }
 let plChart=null;
 function plClick(ev){

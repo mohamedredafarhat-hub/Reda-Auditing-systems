@@ -28,6 +28,7 @@ function render(){
   h+=[['هامش الربح الإجمالي','mg'],['هامش الربح الصافي','ng']].map(([t,k])=>`<div class="card clk k-${k}" data-pl-k="${k}" role="button" tabindex="0"><div class="kpi-top"><div class="mut">${t}</div>${sparkline(spData(k),spColors[k])}</div><div class="big">${A[k].toFixed(2)}%</div><div class="sm">${P.l1}: ${hB?pp(A[k]-B[k]):'—'}${P.c2?`<br>${P.l2}: ${hC?pp(A[k]-C[k]):'—'}`:''}${HASB?`<br>مقابل الميزانية: ${hBd?pp(Ab[k]-Bd[k]):'—'}`:''}</div></div>`).join('');
   $('#kp').innerHTML=Array.isArray(h)?h.join(''):h;
   drawPlDetails();
+  drawQuarterCharts();
   const line=(n,a,b,c,inv,bd,z,za)=>`<tr${bd?' class="b"':''}><td>${n}</td><td>${f2(a)}</td>${HASB?`<td>${hBd?f2(z):'—'}</td><td>${hBd?chip(dl(za,z),inv):''}</td>`:''}<td>${hB?f2(b):'—'}</td><td>${hB?chip(dl(a,b),inv):''}</td>${P.c2?`<td>${hC?f2(c):'—'}</td><td>${hC?chip(dl(a,c),inv):''}</td>`:''}</tr>`;
   $('#t1').innerHTML='<tr><th>البند</th><th>الفعلي</th>'+(HASB?'<th>الميزانية</th><th>الفرق عن الميزانية</th>':'')+'<th>'+P.l1+'</th><th>التغير</th>'+(P.c2?'<th>'+P.l2+'</th><th>التغير</th>':'')+'</tr>'
     +['Revenue',...OPX].map(g=>line(GL[g],sm(P.cur,g),sm(P.c1,g),P.c2?sm(P.c2,g):0,g!=='Revenue',0,sm(Pb,g,BM),sm(Pb,g))).join('')
