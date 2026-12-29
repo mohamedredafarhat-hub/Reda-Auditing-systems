@@ -115,7 +115,8 @@ function slHistory(code){
   const e=SAL.emp[code];
   const heads=['الشهر','تغير الإجمالي','الزيادة (ج.م)','إجمالي المرتب','صافي المرتب','الخصومات','السلف والقروض','الضرائب','التأمينات','معامل رسم الخدمة','رسم الخدمة','إجمالي المرتب مع رسم الخدمة'].map(t=>tr(t));
   let prev=null;
-  const body=e.months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;const q=slSCRate(i),sc=q==null?null:r.earn*q;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}${slTd(q==null?'—':q.toFixed(3))}${slTd(sc==null?'—':k0(sc))}${slTd(sc==null?'—':'<b>'+k0(r.earn+sc)+'</b>')}</tr>`});
+  const S=slSel(),months=e.months.filter(i=>slInRange(i,S)&&slMatchAttr(e.byMonth[i],S)); // follow the page filters
+  const body=months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;const q=slSCRate(i),sc=q==null?null:r.earn*q;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}${slTd(q==null?'—':q.toFixed(3))}${slTd(sc==null?'—':k0(sc))}${slTd(sc==null?'—':'<b>'+k0(r.earn+sc)+'</b>')}</tr>`});
   const note=BS.ok?'':`<div class="sm mut">${tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.')}</div>`;
   return `${note}<div class="sc"><table>${slTbl(heads,body)}</table></div>`;
 }
