@@ -45,6 +45,7 @@
     "parts/js/90_audit_custom_rules.js",
     "parts/js/95_print.js",
     "parts/js/96_fit_tables.js",
+    "parts/js/97_fold_tables.js",
     "parts/js/99_init.js"
   ],
   "close": "parts/html/99_close.html",
