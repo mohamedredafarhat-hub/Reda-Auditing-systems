@@ -7,6 +7,9 @@ const AUDIT_RULES={
   pl:{
     // Expense far above (or far below) the median of the previous months
     spike:{months:6,minMonths:4,upTimes:3,upMinDiff:50000,downMinMedian:100000,downRatio:0.1},
+    // Any revenue or expense account that moves this much against the previous month (from the Month divergence report).
+    // minDiff leaves out very small amounts.
+    monthChange:{percent:30,minDiff:5000},
     // A single large negative entry
     negativeEntry:{below:-100000},
     // Hotel revenue moves more than this percent against the previous month

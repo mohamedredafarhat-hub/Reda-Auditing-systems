@@ -1,11 +1,17 @@
 function anomalies(P){
   const inP=i=>P.cur.includes(i),rows=[],HOTEL='الفندق ككل';
-  const T={ob:'مصروف أعلى من الميزانية',rb:'إيراد أقل من الميزانية',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',cr:'قاعدة مخصصة'};
+  const T={ob:'مصروف أعلى من الميزانية',rb:'إيراد أقل من الميزانية',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',cr:'قاعدة مخصصة'};
   const add=(t,dept,acct,m,act,ref,basis,ui)=>{const ok=act!=null&&ref!=null;rows.push({t,dept,acct,m,act,ref,basis,ui,diff:ok?act-ref:null,pct:ok?dl(act,ref):null})};
   SP.filter(x=>inP(x.i)).forEach(x=>add(x.up?'up':'dn',x.a.dept,x.a.name,lab(x.i),x.v,x.md,'متوسط ستة شهور سابقة'));
   P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>AUDIT_RULES.pl.revenueSwing.percent)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
   Object.values(ACC).filter(a=>a.g==='Revenue').forEach(a=>{const nz=IDX.filter(i=>(a.s[i]||0)!==0);if(nz.length>=AUDIT_RULES.pl.stoppedPosting.minPostedMonths&&nz[nz.length-1]<=LAST-AUDIT_RULES.pl.stoppedPosting.silentMonths)add('st',a.dept,a.name,lab(nz[nz.length-1]),null,null,'')});
   P.cur.filter(i=>Math.abs(sm([i],'Alloc'))>AUDIT_RULES.pl.unbalancedTransfers.tolerance).forEach(i=>add('al',HOTEL,'صافي تحويلات الأقسام',lab(i),sm([i],'Alloc'),0,'صفر',1));
+  // month-over-month change per account; a month already reported as an unusual spike or drop is not repeated
+  const mc=AUDIT_RULES.pl.monthChange;
+  Object.values(ACC).filter(a=>a.g!=='Alloc'&&a.g!=='Unmapped').forEach(a=>P.cur.filter(i=>M[i-1]).forEach(i=>{
+    const v=a.s[i]||0,b=a.s[i-1]||0,p=dl(v,b);
+    if(p!=null&&Math.abs(p)>=mc.percent&&Math.abs(v-b)>=mc.minDiff&&!SP.some(x=>x.a===a&&x.i===i))add('md',a.dept,a.name,lab(i),v,b,'الشهر السابق')}));
+  drawDeptChange(P);
   NEG.filter(o=>inP(o.i)).forEach(o=>add('ng',o.dept,o.name,lab(o.i),o.amt,null,''));
   if(HASB){const bm=P.cur.filter(i=>BM[i]);
     if(bm.length){const per=bm.length>1?lab(bm[0])+' – '+lab(bm[bm.length-1]):lab(bm[0]);
@@ -26,7 +32,7 @@ function anomalies(P){
   $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;
   $('#an-st').innerHTML='<tr><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr><td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
-  const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='cr'?'warn':'neg'));
+  const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='md'||r.t==='cr'?'warn':'neg'));
   const head='<tr><th class="tl">اسم الحساب</th><th class="tl">نوع الملاحظة</th><th class="tl">الشهر</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
   if(!out.length){$('#an').innerHTML=head+'<tr><td colspan="8" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
   const by={};out.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
@@ -38,3 +44,17 @@ function anomalies(P){
       h+=`<tr><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.lbl?'<bdi>'+htmlEsc(r.lbl)+'</bdi>':T[r.t]}</td><td class="tl">${r.m}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`})}
   $('#an').innerHTML=h;
 }
+// each department's revenue, expenses and profit for the selected month against the month before
+function drawDeptChange(P){
+  const i=P.cur[P.cur.length-1],has_=i!=null&&M[i]&&M[i-1],card=$('#md-card');card.hidden=!has_;if(!has_)return;
+  const acc=Object.values(ACC).filter(a=>a.g==='Revenue'||OPX.includes(a.g));
+  const calc=(list,m)=>{let r=0,e=0;for(const a of list){const v=a.s[m]||0;if(a.g==='Revenue')r+=v;else e+=v}return[r,e,r-e]};
+  const row=(name,list,cls)=>{const c=calc(list,i),p=calc(list,i-1);
+    return `<tr${cls}><td class="tl">${name}</td>`+c.map((v,n)=>{const d=dl(v,p[n]),big=d!=null&&Math.abs(d)>=AUDIT_RULES.pl.monthChange.percent&&Math.abs(v-p[n])>=AUDIT_RULES.pl.monthChange.minDiff;
+      return `<td>${k0(v)}</td><td>${k0(p[n])}</td><td>${d==null?'—':big?`<span class="chip ${(d>0)===(n!==1)?'pos':'neg'}">${d>0?'+':''}${d.toFixed(1)}%</span>`:(d>0?'+':'')+d.toFixed(1)+'%'}</td>`}).join('')+'</tr>'};
+  const deps=[...new Set(acc.map(a=>a.dept))].map(d=>[d,acc.filter(a=>a.dept===d)]).filter(([,l])=>calc(l,i).concat(calc(l,i-1)).some(v=>v));
+  $('#md-h').textContent=`${lab(i)} / ${lab(i-1)}`;
+  $('#md-t').innerHTML='<tr><th class="tl">القسم</th>'+['الإيراد','المصروفات','الربح'].map(h=>`<th>${h}</th><th>الشهر السابق</th><th>التغير</th>`).join('')+'</tr>'
+    +deps.map(([d,l])=>row(`<bdi>${htmlEsc(d)}</bdi>`,l,'')).join('')+row('الإجمالي',acc,' class="b"');
+}
+Object.assign(EN,{"تغير الحساب عن الشهر السابق":"Account change from previous month","مقارنة الأقسام بالشهر السابق":"Departments against the previous month","المصروفات":"Expenses","الربح":"Profit","تغير أي حساب 30% أو أكثر عن الشهر السابق بفارق 5 آلاف على الأقل.":"Any account moving 30% or more from the previous month, by at least 5,000."});
