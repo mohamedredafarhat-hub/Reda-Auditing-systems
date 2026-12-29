@@ -408,3 +408,9 @@ table.sl-exp.tfit>tbody>tr.sl-sub>td{padding:0!important}
 #kp>.card.clk{cursor:pointer}
 #kp>.card.clk:hover,#kp>.card.on{box-shadow:0 0 0 2px var(--acc)}
 #sl-kpi>.card.clk:hover,#sl-kpi>.card.on{box-shadow:0 0 0 2px var(--acc)}
+/* breakdown tables fold behind their totals row */
+details.fold{border:1px solid var(--bd);border-radius:10px;margin-block:10px;padding-inline:10px}
+details.fold>summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-block:12px;cursor:pointer;font-weight:600;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:rotate(90deg)}
+[dir=ltr] details.fold:not([open])>summary .sl-dept-caret{transform:rotate(-90deg)}

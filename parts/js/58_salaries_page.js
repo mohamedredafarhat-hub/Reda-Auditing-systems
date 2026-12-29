@@ -114,7 +114,8 @@ function slDrawKpiDetail(){
       }).join('');
   });
   const hint=k==='sc'?'اضغط على الإدارة لعرض موظفيها، وعلى الموظف لعرض شهور رسم الخدمة.':'اضغط على الإدارة لعرض موظفيها.';
-  box.innerHTML=head+`<div class="sm">${tr(hint)}</div>`+dBox('sl-kc')+table(['الإدارة / الموظف',...cols],body);
+  box.innerHTML=head+`<div class="sm">${tr(hint)}</div>`+dBox('sl-kc')+dFold(tr('الإجمالي'),k==='net'?`${k0(all.net)} <span class="mut">· ${tr('الصافي شامل السلف')} ${k0(all.net+all.loan)}</span>`
+    :k==='sc'?k0(all.sc):ofGross?`${k0(all.v)} <span class="mut">(${pct(all.v,all.earn)})</span>`:k0(all.v),table(['الإدارة / الموظف',...cols],body));
   // departments, or the top 15 employees of the opened department
   slKpiChart=g=>{const list=g==null?groups:groups[g].es.slice(0,15),val=a=>k==='sc'?a.sc:a.v;
     dBar('sl-kc',list.map(a=>a.name),k==='net'?[[tr('صافي المرتبات'),list.map(a=>a.net)],[tr('الصافي شامل السلف'),list.map(a=>a.net+a.loan)]]:[[title,list.map(val)]],true)};

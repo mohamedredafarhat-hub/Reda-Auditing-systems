@@ -38,9 +38,8 @@ function drawPlDetails(){
   const monthly=months.map(i=>`<tr${m&&i===P.cur[0]?' class="grp"':''}>${slTd(mshort(i),'tl')}${cells([mv(i),mv(i-12),mv(i-24)],cost)}</tr>`);
   box.innerHTML=`<h2>${tr(title)}<button type="button" class="icon-btn no-print" data-pl-close>${tr('إغلاق')}</button></h2>`
     +`<div class="sm">${tr('المبالغ بالجنيه. اضغط على البند لعرض الحسابات.')} ${tr('الشرطة تعني أن شهور المقارنة غير متاحة.')}</div>`
-    +dBox('pl-c1')+table(head,body)
-    +`<h3>${tr('المقارنة الشهرية')}</h3>`
-    +dBox('pl-c2')+table([tr('الشهر'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly);
+    +dBox('pl-c1')+dFold(`${tr('الإجمالي')} ${cols[0].h}`,num(total[0])+' '+delta(total[0],total[total.length-2],cost),table(head,body))
+    +dBox('pl-c2')+dFold(`${tr('المقارنة الشهرية')} ${y}`,num(months.every(i=>M[i])&&months.length?kp(months)[k]:null),table([tr('الشهر'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly));
   // items chart shows the opened item's largest accounts; with all closed, the items
   plChart=g=>{const list=g==null?groups:groups[g].rows.slice(0,10);
     dBar('pl-c1',list.map(x=>tr(x.name)),cols.map((c,n)=>[c.h,list.map(x=>x.v[n])]),true,isPct)};
@@ -73,3 +72,8 @@ function dBar(id,labels,series,horizontal,isPct){
       scales:horizontal?{x:val,y:{...cat,position:rtl?'right':'left'}}:{x:{...cat,reverse:rtl,ticks:{color:mut}},y:val},
       plugins:{legend:{display:series.length>1,rtl,labels:{color:mut}},tooltip:{rtl,callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}}}});
 }
+
+// a table stays folded behind one row that states its total
+const dFold=(label,total,html)=>`<details class="fold"><summary><span><span class="sl-dept-caret">▾</span> ${label}</span><b>${total}</b></summary>${html}</details>`;
+document.addEventListener('toggle',e=>{if(e.target.matches('details.fold'))fitLater()},true);
+Object.assign(EN,{"الإجمالي":"Total"});
