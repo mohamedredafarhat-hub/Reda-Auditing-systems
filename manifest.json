@@ -29,6 +29,7 @@
     "parts/js/40_navigation.js",
     "parts/js/45_data_load.js",
     "parts/js/50_render_overview.js",
+    "parts/js/51_overview_details.js",
     "parts/js/55_fb_page.js",
     "parts/js/58_salaries_page.js",
     "parts/js/59_salaries_checks.js",

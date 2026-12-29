@@ -402,5 +402,9 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 /* growth table: the opened row takes no fit padding (it made the table overflow and shrink), */
 table.sl-exp.tfit>tbody>tr.sl-sub>td{padding:0!important}
 /* summary cards open their breakdown */
+#kp>.card.clk{cursor:pointer}
+#kp>.card.clk:hover,#kp>.card.on{box-shadow:0 0 0 2px var(--acc)}
 #sl-kpi>.card.clk{cursor:pointer}
+#kp>.card.clk{cursor:pointer}
+#kp>.card.clk:hover,#kp>.card.on{box-shadow:0 0 0 2px var(--acc)}
 #sl-kpi>.card.clk:hover,#sl-kpi>.card.on{box-shadow:0 0 0 2px var(--acc)}

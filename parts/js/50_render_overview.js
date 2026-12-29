@@ -24,9 +24,10 @@ function render(){
   const spData=k=>yi.map(i=>kp([i])[k]);
   const spColors={rev:'#3b82f6',exp:'#f59e0b',pr:'#10b981',no:'#94a3b8',net:'#059669',mg:'#8b5cf6',ng:'#6366f1'};
   let h=[['الإيراد','rev',0],['المصروفات التشغيلية','exp',1],['الربح الإجمالي','pr',0],['المصروفات غير التشغيلية','no',1],['الربح الصافي','net',0]].map(([t,k,inv])=>
-    `<div class="card k-${k}"><div class="kpi-top"><div class="mut">${t}</div>${sparkline(spData(k),spColors[k])}</div><div class="big">${fx(A[k])} ج</div><div class="sm">${P.l1}: ${hB?chip(dl(A[k],B[k]),inv):'—'}${P.c2?`<br>${P.l2}: ${hC?chip(dl(A[k],C[k]),inv):'—'}`:''}${HASB?`<br>مقابل الميزانية: ${hBd?chip(dl(Ab[k],Bd[k]),inv):'—'}`:''}</div></div>`).join('');
-  h+=[['هامش الربح الإجمالي','mg'],['هامش الربح الصافي','ng']].map(([t,k])=>`<div class="card k-${k}"><div class="kpi-top"><div class="mut">${t}</div>${sparkline(spData(k),spColors[k])}</div><div class="big">${A[k].toFixed(2)}%</div><div class="sm">${P.l1}: ${hB?pp(A[k]-B[k]):'—'}${P.c2?`<br>${P.l2}: ${hC?pp(A[k]-C[k]):'—'}`:''}${HASB?`<br>مقابل الميزانية: ${hBd?pp(Ab[k]-Bd[k]):'—'}`:''}</div></div>`).join('');
-  $('#kp').innerHTML=h;
+    `<div class="card clk k-${k}" data-pl-k="${k}" role="button" tabindex="0"><div class="kpi-top"><div class="mut">${t}</div>${sparkline(spData(k),spColors[k])}</div><div class="big">${fx(A[k])} ج</div><div class="sm">${P.l1}: ${hB?chip(dl(A[k],B[k]),inv):'—'}${P.c2?`<br>${P.l2}: ${hC?chip(dl(A[k],C[k]),inv):'—'}`:''}${HASB?`<br>مقابل الميزانية: ${hBd?chip(dl(Ab[k],Bd[k]),inv):'—'}`:''}</div></div>`).join('');
+  h+=[['هامش الربح الإجمالي','mg'],['هامش الربح الصافي','ng']].map(([t,k])=>`<div class="card clk k-${k}" data-pl-k="${k}" role="button" tabindex="0"><div class="kpi-top"><div class="mut">${t}</div>${sparkline(spData(k),spColors[k])}</div><div class="big">${A[k].toFixed(2)}%</div><div class="sm">${P.l1}: ${hB?pp(A[k]-B[k]):'—'}${P.c2?`<br>${P.l2}: ${hC?pp(A[k]-C[k]):'—'}`:''}${HASB?`<br>مقابل الميزانية: ${hBd?pp(Ab[k]-Bd[k]):'—'}`:''}</div></div>`).join('');
+  $('#kp').innerHTML=Array.isArray(h)?h.join(''):h;
+  drawPlDetails();
   const line=(n,a,b,c,inv,bd,z,za)=>`<tr${bd?' class="b"':''}><td>${n}</td><td>${f2(a)}</td>${HASB?`<td>${hBd?f2(z):'—'}</td><td>${hBd?chip(dl(za,z),inv):''}</td>`:''}<td>${hB?f2(b):'—'}</td><td>${hB?chip(dl(a,b),inv):''}</td>${P.c2?`<td>${hC?f2(c):'—'}</td><td>${hC?chip(dl(a,c),inv):''}</td>`:''}</tr>`;
   $('#t1').innerHTML='<tr><th>البند</th><th>الفعلي</th>'+(HASB?'<th>الميزانية</th><th>الفرق عن الميزانية</th>':'')+'<th>'+P.l1+'</th><th>التغير</th>'+(P.c2?'<th>'+P.l2+'</th><th>التغير</th>':'')+'</tr>'
     +['Revenue',...OPX].map(g=>line(GL[g],sm(P.cur,g),sm(P.c1,g),P.c2?sm(P.c2,g):0,g!=='Revenue',0,sm(Pb,g,BM),sm(Pb,g))).join('')
