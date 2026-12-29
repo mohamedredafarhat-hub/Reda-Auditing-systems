@@ -158,8 +158,12 @@ function slDrawGroups(rows,bm,mon,tc){
   const val=(g,i)=>gm[g][i]?SLM[slMetric](gm[g][i]):null;
   const lastV=g=>{const ms=Object.keys(gm[g]).map(Number);return SLM.gross(gm[g][Math.max(...ms)])};
   const gs=Object.keys(gm).sort((a,b)=>lastV(b)-lastV(a));
-  // chart: top 8 groups
-  slCharts.s3=new Chart($('#s3'),{type:'line',data:{labels:mon.map(slLab),datasets:gs.slice(0,8).map((g,j)=>({label:g,data:mon.map(i=>val(g,i)),borderColor:SL_PAL[j%SL_PAL.length],backgroundColor:SL_PAL[j%SL_PAL.length],tension:.2,pointRadius:3,spanGaps:false}))},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:tc.bd}}}}});
+  // chart: top 8 groups, by month or by quarter
+  // a quarter adds up pay; headcount is its last month and the average is the mean of its monthly averages
+  const per=gran==='m'?mon.map(i=>({ix:[i],label:slLab(i)}))
+    :[...new Set(mon.map(i=>Math.floor(i/3)))].map(q=>({ix:mon.filter(i=>Math.floor(i/3)===q),label:`${tr('الربع')} ${q%4+1} ${Math.floor(q/4)}`}));
+  const pval=(g,p)=>{const v=p.ix.map(i=>val(g,i)).filter(x=>x!=null);if(!v.length)return null;const t=v.reduce((a,x)=>a+x,0);return slMetric==='head'?v[v.length-1]:slMetric==='avg'?t/v.length:t};
+  slCharts.s3=new Chart($('#s3'),{type:'line',data:{labels:per.map(p=>p.label),datasets:gs.slice(0,8).map((g,j)=>({label:g,data:per.map(p=>pval(g,p)),borderColor:SL_PAL[j%SL_PAL.length],backgroundColor:SL_PAL[j%SL_PAL.length],tension:.2,pointRadius:3,spanGaps:false}))},options:{maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:tc.bd}}}}});
   $('#sl-s3-h').textContent=`${tr(SL_ML[slMetric])} — ${tr('مجمعة حسب')} ${tr(slGroup==='pl'?'قطاع P&L':slGroup==='dep'?'الإدارة':'القسم الفرعي')}`;
 }
 

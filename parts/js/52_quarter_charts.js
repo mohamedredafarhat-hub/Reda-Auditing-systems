@@ -10,6 +10,7 @@ function granShow(){document.querySelectorAll('[data-gran]').forEach(b=>{const o
 document.querySelectorAll('[data-gran]').forEach(b=>b.addEventListener('click',()=>{
   gran=b.dataset.gran;try{localStorage.setItem('gran',gran)}catch(e){}
   granShow();if(IDX&&IDX.length)render();if($('#pg-fb').style.display!=='none')drawFB();
+  if($('#pg-salaries').style.display!=='none')drawSalaries();
 }));
 granShow();
 const qShort=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(1)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0);
@@ -64,3 +65,4 @@ function drawQuarterCharts(){
 $('#q-mode').addEventListener('change',drawQuarterCharts);
 Object.assign(EN,{"الربع":"Qtr","عرض الرسوم":"Chart period","ربع سنوي":"Quarterly","شهري":"Monthly","الميزانية":"Budget","الإيرادات بالأرباع":"Revenue by quarter","المصروفات التشغيلية بالأرباع":"Operating expenses by quarter","الأقسام بالأرباع":"Departments by quarter","صافي الربح":"Net profit","الإيراد":"Revenue","المصروفات":"Expenses"});
 Object.assign(EN,{"مقارنة الإيرادات":"Revenue comparison","مقارنة المصروفات التشغيلية":"Operating expenses comparison","مقارنة الأقسام":"Department comparison","المطاعم":"Restaurants","القاعات":"Ballrooms","يوضح توزيع كل جنيه إيراد بين بنود التشغيل والربح الإجمالي لكل فترة.":"How each pound of revenue splits between operating items and gross profit, per period."});
+Object.assign(EN,{"الاتجاه السنوي للإيرادات (بالمليون جنيه)":"Annual revenue trend (EGP millions)"});
