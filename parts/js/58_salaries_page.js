@@ -100,9 +100,11 @@ function slDrawKpiDetail(){
     if(ofGross)return t(k0(a.earn))+t(k0(a.v))+t(pct(a.v,a.earn));
     return t(k0(a.v))+t(pct(a.v,of))};
   const caret='<span class="sl-dept-caret">▾</span> ';
-  const body=Object.entries(dm).sort((a,b)=>b[1].v-a[1].v).map(([dep,d])=>{
+  const groups=[];
+  const body=Object.entries(dm).sort((a,b)=>b[1].v-a[1].v).map(([dep,d],gi)=>{
     const es=Object.values(d.e).sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));
-    return `<tr class="clk" data-sl-kd aria-expanded="false" tabindex="0">${slTd(`${caret}<b><bdi>${htmlEsc(dep)}</bdi></b> <span class="mut">(${es.length} ${tr('موظف')})</span>`,'tl')}${cells(d,k==='net'?all.net:k==='sc'?all.sc:all.v,true)}</tr>`+
+    groups.push({...d,name:dep,es});
+    return `<tr class="clk" data-sl-kd="${gi}" aria-expanded="false" tabindex="0">${slTd(`${caret}<b><bdi>${htmlEsc(dep)}</bdi></b> <span class="mut">(${es.length} ${tr('موظف')})</span>`,'tl')}${cells(d,k==='net'?all.net:k==='sc'?all.sc:all.v,true)}</tr>`+
       es.map(e=>{
         const sc=k==='sc';
         const row=`<tr class="sl-kemp${sc?' clk':''}"${sc?' data-sl-ke aria-expanded="false" tabindex="0"':''} hidden>${slTd(`${sc?caret:''}<bdi>${htmlEsc(e.name)}</bdi> <span class="mut">· <bdi>${htmlEsc(e.code)}</bdi></span>`,'tl ac')}${cells(e,sc?null:k==='net'?d.net:d.v)}</tr>`;
@@ -112,14 +114,20 @@ function slDrawKpiDetail(){
       }).join('');
   });
   const hint=k==='sc'?'اضغط على الإدارة لعرض موظفيها، وعلى الموظف لعرض شهور رسم الخدمة.':'اضغط على الإدارة لعرض موظفيها.';
-  box.innerHTML=head+`<div class="sm">${tr(hint)}</div>`+table(['الإدارة / الموظف',...cols],body);
+  box.innerHTML=head+`<div class="sm">${tr(hint)}</div>`+dBox('sl-kc')+table(['الإدارة / الموظف',...cols],body);
+  // departments, or the top 15 employees of the opened department
+  slKpiChart=g=>{const list=g==null?groups:groups[g].es.slice(0,15),val=a=>k==='sc'?a.sc:a.v;
+    dBar('sl-kc',list.map(a=>a.name),k==='net'?[[tr('صافي المرتبات'),list.map(a=>a.net)],[tr('الصافي شامل السلف'),list.map(a=>a.net+a.loan)]]:[[title,list.map(val)]],true)};
+  slKpiChart(null);
 }
+let slKpiChart=null;
 function slKpiClick(ev){
   const card=ev.target.closest('[data-sl-kpi]'),dep=ev.target.closest('[data-sl-kd]'),emp=ev.target.closest('[data-sl-ke]');
   if(card){slKpiOpen=slKpiOpen===card.dataset.slKpi?null:card.dataset.slKpi;slDrawKpiDetail();if(slKpiOpen)$('#sl-kpi-d').scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(ev.target.closest('[data-sl-kclose]')){slKpiOpen=null;slDrawKpiDetail()}
   else if(dep||emp){
     const tr_=dep||emp,open=tr_.getAttribute('aria-expanded')!=='true';tr_.setAttribute('aria-expanded',open);
+    if(dep)slKpiChart(open?+dep.dataset.slKd:null);
     for(let n=tr_.nextElementSibling;n;n=n.nextElementSibling){
       if(n.matches(dep?'[data-sl-kd]':'[data-sl-kd],.sl-kemp'))break;
       if(dep){if(n.matches('.sl-kemp')){n.hidden=!open;if(n.hasAttribute('data-sl-ke'))n.setAttribute('aria-expanded','false')}else n.hidden=true}

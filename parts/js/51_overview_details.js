@@ -24,9 +24,11 @@ function drawPlDetails(){
     :k==='exp'?OPX.map(byG):k==='no'?[byG('NonOp')]
     :['Revenue',...OPX,...(k==='net'||k==='ng'?['NonOp']:[])].map(byG);
   const value=(list,ix)=>{if(!full(ix))return null;const v=sum(list,ix);if(!isPct)return v;const r=sm(ix,'Revenue');return r?v/r*100:null};
-  const body=items.map(it=>({...it,v:cols.map(c=>value(it.list,c.ix))})).filter(it=>it.v.some(v=>v)).map(it=>{
+  const groups=[];
+  const body=items.map(it=>({...it,v:cols.map(c=>value(it.list,c.ix))})).filter(it=>it.v.some(v=>v)).map((it,gi)=>{
     const rows=it.list.map(a=>({a,v:cols.map(c=>value([a],c.ix))})).filter(r=>r.v.some(v=>v)).sort((a,b)=>Math.abs(b.v[0]||0)-Math.abs(a.v[0]||0));
-    return `<tr class="clk" data-pl-g aria-expanded="false" tabindex="0">${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(it.name)}</bdi></b>`,'tl')}${cells(it.v,it.inv,true)}</tr>`+
+    groups.push({name:it.name,v:it.v,rows:rows.map(r=>({name:r.a.name,v:r.v}))});
+    return `<tr class="clk" data-pl-g="${gi}" aria-expanded="false" tabindex="0">${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(it.name)}</bdi></b>`,'tl')}${cells(it.v,it.inv,true)}</tr>`+
       rows.map(r=>`<tr class="pl-acc" hidden>${slTd(`<bdi>${htmlEsc(r.a.name)}</bdi>`,'tl ac')}${cells(r.v,it.inv)}</tr>`).join('');
   });
   const total=cols.map(c=>full(c.ix)?kp(c.ix)[k]:null);
@@ -36,15 +38,38 @@ function drawPlDetails(){
   const monthly=months.map(i=>`<tr${m&&i===P.cur[0]?' class="grp"':''}>${slTd(mshort(i),'tl')}${cells([mv(i),mv(i-12),mv(i-24)],cost)}</tr>`);
   box.innerHTML=`<h2>${tr(title)}<button type="button" class="icon-btn no-print" data-pl-close>${tr('إغلاق')}</button></h2>`
     +`<div class="sm">${tr('المبالغ بالجنيه. اضغط على البند لعرض الحسابات.')} ${tr('الشرطة تعني أن شهور المقارنة غير متاحة.')}</div>`
-    +table(head,body)
+    +dBox('pl-c1')+table(head,body)
     +`<h3>${tr('المقارنة الشهرية')}</h3>`
-    +table([tr('الشهر'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly);
+    +dBox('pl-c2')+table([tr('الشهر'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly);
+  // items chart shows the opened item's largest accounts; with all closed, the items
+  plChart=g=>{const list=g==null?groups:groups[g].rows.slice(0,10);
+    dBar('pl-c1',list.map(x=>tr(x.name)),cols.map((c,n)=>[c.h,list.map(x=>x.v[n])]),true,isPct)};
+  plChart(null);
+  dBar('pl-c2',months.map(mshort),[0,12,24].map((n,j)=>[String(y-j),months.map(i=>mv(i-n))]),false,isPct);
 }
+let plChart=null;
 function plClick(ev){
   const card=ev.target.closest('[data-pl-k]'),row=ev.target.closest('[data-pl-g]');
   if(card){plOpen=plOpen===card.dataset.plK?null:card.dataset.plK;drawPlDetails();if(plOpen)$('#pl-d').scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(ev.target.closest('[data-pl-close]')){plOpen=null;drawPlDetails()}
-  else if(row){const open=row.getAttribute('aria-expanded')!=='true';row.setAttribute('aria-expanded',open);for(let n=row.nextElementSibling;n&&n.classList.contains('pl-acc');n=n.nextElementSibling)n.hidden=!open}
+  else if(row){const open=row.getAttribute('aria-expanded')!=='true';row.setAttribute('aria-expanded',open);for(let n=row.nextElementSibling;n&&n.classList.contains('pl-acc');n=n.nextElementSibling)n.hidden=!open;plChart(open?+row.dataset.plG:null)}
 }
 ['#kp','#pl-d'].forEach(id=>{$(id).addEventListener('click',plClick);$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-pl-k],[data-pl-g]')){e.preventDefault();plClick(e)}})});
 Object.assign(EN,{"المبالغ بالجنيه. اضغط على البند لعرض الحسابات.":"Amounts in EGP. Press an item to see its accounts.","الشرطة تعني أن شهور المقارنة غير متاحة.":"A dash means the comparison months are not available.","المقارنة الشهرية":"Monthly comparison","إغلاق":"Close"});
+
+// one bar chart per breakdown table; series = [[label, values]]
+const dCharts={};
+const dBox=id=>`<div class="cv" id="${id}-w"><canvas id="${id}"></canvas></div>`;
+function dBar(id,labels,series,horizontal,isPct){
+  if(dCharts[id]){dCharts[id].destroy();delete dCharts[id]}
+  const cv=document.getElementById(id);if(!cv||typeof Chart==='undefined')return;
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),mut=css('--mut'),bd=css('--bd'),rtl=document.documentElement.dir==='rtl';
+  if(horizontal)cv.parentNode.style.height=Math.max(220,labels.length*(12+series.length*14)+60)+'px';
+  const fmt=v=>v==null?'—':isPct?v.toFixed(1)+'%':Math.abs(v)>=1e6?(v/1e6).toFixed(2)+'M':k0(v);
+  const val={beginAtZero:true,grid:{color:bd},ticks:{color:mut,callback:fmt}},cat={grid:{display:false},ticks:{color:mut,autoSkip:false}};
+  dCharts[id]=new Chart(cv,{type:'bar',
+    data:{labels,datasets:series.map(([label,data],n)=>({label,data,backgroundColor:['#3b82f6','#f59e0b','#10b981','#8b5cf6'][n%4],borderRadius:3}))},
+    options:{indexAxis:horizontal?'y':'x',responsive:true,maintainAspectRatio:false,
+      scales:horizontal?{x:val,y:{...cat,position:rtl?'right':'left'}}:{x:{...cat,reverse:rtl,ticks:{color:mut}},y:val},
+      plugins:{legend:{display:series.length>1,rtl,labels:{color:mut}},tooltip:{rtl,callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}}}});
+}
