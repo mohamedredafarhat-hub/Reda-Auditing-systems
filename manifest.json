@@ -32,6 +32,7 @@
     "parts/js/51_overview_details.js",
     "parts/js/52_quarter_charts.js",
     "parts/js/55_fb_page.js",
+    "parts/js/56_fb_quarters.js",
     "parts/js/58_salaries_page.js",
     "parts/js/59_salaries_checks.js",
     "parts/js/60_audit_findings.js",

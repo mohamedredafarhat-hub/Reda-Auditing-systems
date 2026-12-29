@@ -7,6 +7,7 @@ function fbVariance(actual,base){
   const p=dl(actual,base);return p==null?'<span class="mut">—</span>':chip(p,false);
 }
 function drawFB(){
+  drawFbQuarters();
   Object.keys(fbCharts).forEach(k=>{if(fbCharts[k])fbCharts[k].destroy()});fbCharts={};
   const ix=fbSelectedIx(),year=+$('#fb-y').value,month=+$('#fb-m').value,priorIx=ix.map(i=>i-12),current=fbStats(ix),prior=fbStats(priorIx),hasPrior=prior.rows>0;
   const periodText=month?`${fbMonthName(month-1)} ${year}`:`${year} (${ix.length} ${tr('شهر')})`;
