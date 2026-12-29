@@ -35,16 +35,17 @@ function drawPlDetails(){
   body.push(`<tr class="grp">${slTd(tr(title),'tl')}${cells(total,cost,true)}</tr>`);
   // month by month for the selected year
   const months=IDX.filter(i=>Math.floor(i/12)===y),mv=i=>M[i]?kp([i])[k]:null;
-  const monthly=months.map(i=>`<tr${m&&i===P.cur[0]?' class="grp"':''}>${slTd(mshort(i),'tl')}${cells([mv(i),mv(i-12),mv(i-24)],cost)}</tr>`);
+  const bs=buckets(months),bv=(b,n)=>{const ix=b.ix.map(i=>i-n);return ix.every(i=>M[i])?kp(ix)[k]:null};
+  const monthly=bs.map(b=>`<tr${m&&b.ix.includes(P.cur[0])?' class="grp"':''}>${slTd(b.label,'tl')}${cells([bv(b,0),bv(b,12),bv(b,24)],cost)}</tr>`);
   box.innerHTML=`<h2>${tr(title)}<button type="button" class="icon-btn no-print" data-pl-close>${tr('إغلاق')}</button></h2>`
     +`<div class="sm">${tr('المبالغ بالجنيه. اضغط على البند لعرض الحسابات.')} ${tr('الشرطة تعني أن شهور المقارنة غير متاحة.')}</div>`
     +dBox('pl-c1')+dFold(`${tr('الإجمالي')} ${cols[0].h}`,num(total[0])+' '+delta(total[0],total[total.length-2],cost),table(head,body))
-    +dBox('pl-c2')+dFold(`${tr('المقارنة الشهرية')} ${y}`,num(months.every(i=>M[i])&&months.length?kp(months)[k]:null),table([tr('الشهر'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly));
+    +dBox('pl-c2')+dFold(`${tr(gran==='q'?'المقارنة الربع سنوية':'المقارنة الشهرية')} ${y}`,num(months.every(i=>M[i])&&months.length?kp(months)[k]:null),table([tr('الفترة'),String(y),String(y-1),tr('التغير'),String(y-2),tr('التغير')],monthly));
   // items chart shows the opened item's largest accounts; with all closed, the items
   plChart=g=>{const list=g==null?groups:groups[g].rows.slice(0,10);
     dBar('pl-c1',list.map(x=>tr(x.name)),cols.map((c,n)=>[c.h,list.map(x=>x.v[n])]),true,isPct)};
   plChart(null);
-  qDraw('pl-c2',months.map(mshort),months.map(i=>mv(i-12)),months.map(mv),months.map(i=>HASB&&BM[i]?kp([i],BM)[k]:null),y,isPct);
+  qDraw('pl-c2',bs.map(b=>b.label),bs.map(b=>bv(b,12)),bs.map(b=>bv(b,0)),bs.map(b=>HASB&&b.ix.every(i=>BM[i])?kp(b.ix,BM)[k]:null),y,isPct);
 }
 let plChart=null;
 function plClick(ev){
@@ -54,7 +55,7 @@ function plClick(ev){
   else if(row){const open=row.getAttribute('aria-expanded')!=='true';row.setAttribute('aria-expanded',open);for(let n=row.nextElementSibling;n&&n.classList.contains('pl-acc');n=n.nextElementSibling)n.hidden=!open;plChart(open?+row.dataset.plG:null)}
 }
 ['#kp','#pl-d'].forEach(id=>{$(id).addEventListener('click',plClick);$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-pl-k],[data-pl-g]')){e.preventDefault();plClick(e)}})});
-Object.assign(EN,{"المبالغ بالجنيه. اضغط على البند لعرض الحسابات.":"Amounts in EGP. Press an item to see its accounts.","الشرطة تعني أن شهور المقارنة غير متاحة.":"A dash means the comparison months are not available.","المقارنة الشهرية":"Monthly comparison","إغلاق":"Close"});
+Object.assign(EN,{"المبالغ بالجنيه. اضغط على البند لعرض الحسابات.":"Amounts in EGP. Press an item to see its accounts.","الشرطة تعني أن شهور المقارنة غير متاحة.":"A dash means the comparison months are not available.","المقارنة الشهرية":"Monthly comparison","المقارنة الربع سنوية":"Quarterly comparison","الفترة":"Period","إغلاق":"Close"});
 
 // one bar chart per breakdown table; series = [[label, values]]
 const dCharts={};

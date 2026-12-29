@@ -5,7 +5,7 @@ function drawFbQuarters(){
   Object.keys(qCharts).filter(id=>id.startsWith('fbq-')).forEach(id=>{qCharts[id].destroy();delete qCharts[id]});
   const y=+$('#fb-y').value||+$('#y').value,m=+$('#fb-y').value?+$('#fb-m').value:+$('#m').value;
   const months=(IDX||[]).filter(i=>Math.floor(i/12)===y&&(!m||i%12<m));
-  const qs=[0,1,2,3].map(q=>months.filter(i=>Math.floor((i%12)/3)===q)).filter(q=>q.length),qn=qs.map(q=>tr('الربع')+' '+(Math.floor((q[0]%12)/3)+1));
+  const bs=buckets(months),qs=bs.map(b=>b.ix),qn=bs.map(b=>b.label);
   const outlet=n=>n.replace(/\s+bev(erage)?$/i,'').trim(),isFB=a=>a.g==='Revenue'&&/^f\s*&\s*b|food/i.test(a.dept);
   const skip=/allowance|rental|misc|cigar|other|talabat|package/i;
   const group=(acc)=>{const o={};for(const a of Object.values(acc||{}))if(isFB(a)&&!skip.test(a.name)){const k=outlet(a.name);(o[k]=o[k]||[]).push(a)}return o};

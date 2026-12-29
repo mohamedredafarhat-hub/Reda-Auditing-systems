@@ -3,13 +3,13 @@ function drawCharts(){
   ['a','b','c3','c4','c5'].forEach(k=>ch[k]&&ch[k].destroy());
   const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),bd=cs.getPropertyValue('--bd').trim();
   Chart.defaults.color=cs.getPropertyValue('--mut').trim();Chart.defaults.borderColor=bd;
-  const Lb=SEL.map(mshort);
+  const Lb=SEL.map(mshort),B=buckets(SEL),Bl=B.map(b=>b.label);
   ch.a=new Chart($('#c1'),{type:'bar',data:{labels:Lb,datasets:[
     {label:tr('الإيراد'),data:SEL.map(i=>sm([i],'Revenue')/1e6),order:2,backgroundColor:acc,borderRadius:4},
     {type:'line',label:tr('الربح التشغيلي'),data:SEL.map(i=>kp([i]).pr/1e6),order:1,borderColor:'#20B486',backgroundColor:'#20B486',tension:.25,pointRadius:3},...(HASB?[{type:'line',label:tr('إيراد الميزانية'),data:SEL.map(i=>BM[i]?sm([i],'Revenue',BM)/1e6:null),order:0,borderColor:'#94a3b8',borderDash:[5,4],pointRadius:0,tension:.25}]:[])]},
     options:{maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:10},grid:{display:false}},y:{grid:{color:bd}}}}});
   const cl=['#d97706','#8b5cf6','#ef4444','#06b6d4'];
-  ch.b=new Chart($('#c2'),{type:'line',data:{labels:Lb,datasets:OPX.map((g,j)=>({label:tr(GL[g]),data:SEL.map(i=>{const r=sm([i],'Revenue');return r?sm([i],g)/r*100:null}),borderColor:cl[j],backgroundColor:cl[j],tension:.25,pointRadius:SEL.length>1?1.5:4}))},
+  ch.b=new Chart($('#c2'),{type:'line',data:{labels:Bl,datasets:OPX.map((g,j)=>({label:tr(GL[g]),data:B.map(b=>{const r=sm(b.ix,'Revenue');return r?sm(b.ix,g)/r*100:null}),borderColor:cl[j],backgroundColor:cl[j],tension:.25,pointRadius:B.length>1?2:4}))},
     options:{maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:10},grid:{display:false}},y:{grid:{color:bd}}}}});
 
   // c3: Gross Profit Waterfall Bridge
@@ -37,10 +37,10 @@ function drawCharts(){
   }
 
   // c4: Stacked Cost & Gross Profit Composition vs Revenue
-  ch.c4=new Chart($('#c4'),{type:'bar',data:{labels:Lb,datasets:[
-    ...OPX.map((g,j)=>({label:tr(GL[g]),data:SEL.map(i=>sm([i],g)/1e6),backgroundColor:cl[j],stack:'s',borderRadius:2})),
-    {label:tr('الربح الإجمالي'),data:SEL.map(i=>kp([i]).pr/1e6),backgroundColor:'#20B486',stack:'s',borderRadius:3},
-    {type:'line',label:tr('الإيراد'),data:SEL.map(i=>sm([i],'Revenue')/1e6),borderColor:acc,backgroundColor:acc,borderDash:[4,3],pointRadius:2,tension:.2}
+  ch.c4=new Chart($('#c4'),{type:'bar',data:{labels:Bl,datasets:[
+    ...OPX.map((g,j)=>({label:tr(GL[g]),data:B.map(b=>sm(b.ix,g)/1e6),backgroundColor:cl[j],stack:'s',borderRadius:2})),
+    {label:tr('الربح الإجمالي'),data:B.map(b=>kp(b.ix).pr/1e6),backgroundColor:'#20B486',stack:'s',borderRadius:3},
+    {type:'line',label:tr('الإيراد'),data:B.map(b=>sm(b.ix,'Revenue')/1e6),borderColor:acc,backgroundColor:acc,borderDash:[4,3],pointRadius:2,tension:.2}
   ]},options:{maintainAspectRatio:false,scales:{x:{stacked:true,ticks:{maxTicksLimit:10},grid:{display:false}},y:{stacked:true,grid:{color:bd}}}}});
 
   // c5: Top Departments Horizontal Comparison

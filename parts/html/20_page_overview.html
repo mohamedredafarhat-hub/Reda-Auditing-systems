@@ -1,5 +1,11 @@
 <div id="pg-overview">
 <div class="grid" id="kp"></div>
+<div class="fb-slicer-bar no-print" role="group"><span class="fb-slicer-label">عرض الرسوم</span><button type="button" class="fb-slicer" data-gran="q">ربع سنوي</button><button type="button" class="fb-slicer" data-gran="m">شهري</button></div>
+<div class="card">
+    <h2>هيكل التكاليف وهامش الربح (بالمليون)</h2>
+    <div class="cv"><canvas id="c4"></canvas></div>
+    <div class="sm">يوضح توزيع كل جنيه إيراد بين بنود التشغيل والربح الإجمالي لكل فترة.</div>
+  </div>
 
 <div class="card">
   <h2>ملخص الأداء المالي للفترة (بالمليون)</h2>
@@ -9,16 +15,16 @@
 <div class="card" id="pl-d" hidden></div>
 
 <div class="two">
-  <div class="card"><h2>الإيرادات بالأرباع</h2><div class="cv"><canvas id="q-rev"></canvas></div></div>
-  <div class="card"><h2>المصروفات التشغيلية بالأرباع</h2><div class="cv"><canvas id="q-exp"></canvas></div></div>
+  <div class="card"><h2>مقارنة الإيرادات</h2><div class="cv"><canvas id="q-rev"></canvas></div></div>
+  <div class="card"><h2>مقارنة المصروفات التشغيلية</h2><div class="cv"><canvas id="q-exp"></canvas></div></div>
 </div>
 <div class="card">
-  <h2><span>الأقسام بالأرباع</span>
+  <h2><span>مقارنة الأقسام</span>
     <select id="q-mode" class="sub-sel no-print"><option value="net">صافي الربح</option><option value="rev">الإيراد</option><option value="exp">المصروفات</option></select></h2>
   <div class="two" id="q-dep"></div>
 </div>
 
-<div class="two">
+<div>
   <div class="card">
     <h2>
       <span>تحليل جسر الربح الإجمالي (بالمليون)</span>
@@ -30,11 +36,6 @@
     </h2>
     <div class="cv"><canvas id="c3"></canvas></div>
     <div class="sm" id="wf-note">يوضح أثر تغير الإيراد وبنود التكلفة على صافي التغير في الربح الإجمالي.</div>
-  </div>
-  <div class="card">
-    <h2>هيكل التكاليف وهامش الربح (بالمليون)</h2>
-    <div class="cv"><canvas id="c4"></canvas></div>
-    <div class="sm">يوضح توزيع كل جنيه إيراد بين بنود التشغيل والربح الإجمالي شهريًا.</div>
   </div>
 </div>
 

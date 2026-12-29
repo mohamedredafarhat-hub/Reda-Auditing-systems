@@ -1,5 +1,17 @@
 // Power BI style comparison: last year and this year side by side, budget as a line, values inside the bars
 const qCharts={};
+// charts can group by quarter or by month; the choice is remembered in this browser
+let gran='q';try{if(localStorage.getItem('gran')==='m')gran='m'}catch(e){}
+function buckets(months){
+  if(gran==='m')return months.map(i=>({ix:[i],label:mshort(i)}));
+  return [0,1,2,3].map(q=>months.filter(i=>Math.floor((i%12)/3)===q)).filter(a=>a.length).map(a=>({ix:a,label:tr('الربع')+' '+(Math.floor((a[0]%12)/3)+1)}));
+}
+function granShow(){document.querySelectorAll('[data-gran]').forEach(b=>{const on=b.dataset.gran===gran;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+document.querySelectorAll('[data-gran]').forEach(b=>b.addEventListener('click',()=>{
+  gran=b.dataset.gran;try{localStorage.setItem('gran',gran)}catch(e){}
+  granShow();if(IDX&&IDX.length)render();if($('#pg-fb').style.display!=='none')drawFB();
+}));
+granShow();
 const qShort=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(1)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(0)+'K':v.toFixed(0);
 function qColors(){
   const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim(),n=parseInt(css('--card').replace('#',''),16);
@@ -32,7 +44,7 @@ function drawQuarterCharts(){
   const box=$('#q-dep');if(!box||!IDX||!IDX.length)return;
   // quarters of the selected year, up to the selected month; last year and budget cover the same months
   const y=+$('#y').value,m=+$('#m').value,months=IDX.filter(i=>Math.floor(i/12)===y&&(!m||i%12<m));
-  const qs=[0,1,2,3].map(q=>months.filter(i=>Math.floor((i%12)/3)===q)).filter(q=>q.length),qn=qs.map(q=>tr('الربع')+' '+(Math.floor((q[0]%12)/3)+1));
+  const bs=buckets(months),qs=bs.map(b=>b.ix),qn=bs.map(b=>b.label);
   const draw=(id,val)=>qDraw(id,qn,
     qs.map(q=>{const p=q.map(i=>i-12);return p.every(i=>M[i])?val(p,M,ACC):null}),
     qs.map(q=>val(q,M,ACC)),
@@ -50,4 +62,5 @@ function drawQuarterCharts(){
   deps.forEach((d,n)=>draw('q-d'+n,dval(d)));
 }
 $('#q-mode').addEventListener('change',drawQuarterCharts);
-Object.assign(EN,{"الربع":"Qtr","الميزانية":"Budget","الإيرادات بالأرباع":"Revenue by quarter","المصروفات التشغيلية بالأرباع":"Operating expenses by quarter","الأقسام بالأرباع":"Departments by quarter","صافي الربح":"Net profit","الإيراد":"Revenue","المصروفات":"Expenses"});
+Object.assign(EN,{"الربع":"Qtr","عرض الرسوم":"Chart period","ربع سنوي":"Quarterly","شهري":"Monthly","الميزانية":"Budget","الإيرادات بالأرباع":"Revenue by quarter","المصروفات التشغيلية بالأرباع":"Operating expenses by quarter","الأقسام بالأرباع":"Departments by quarter","صافي الربح":"Net profit","الإيراد":"Revenue","المصروفات":"Expenses"});
+Object.assign(EN,{"مقارنة الإيرادات":"Revenue comparison","مقارنة المصروفات التشغيلية":"Operating expenses comparison","مقارنة الأقسام":"Department comparison","المطاعم":"Restaurants","القاعات":"Ballrooms","يوضح توزيع كل جنيه إيراد بين بنود التشغيل والربح الإجمالي لكل فترة.":"How each pound of revenue splits between operating items and gross profit, per period."});
