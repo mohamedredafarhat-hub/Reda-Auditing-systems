@@ -387,10 +387,15 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 .bs-pickbar button:disabled{opacity:.5;cursor:default}
 #px-area .bs-pick{display:none}
 @media screen{
-  table.tfit,table.tfit>tbody,table.tfit>thead,table.tfit>tfoot{display:block;width:100%;min-width:0!important}
-  table.tfit>*>tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--bd);border-radius:10px;margin:0 0 8px;overflow:hidden}
-  table.tfit>*>tr[hidden],table.tfit>*>tr.tfit-head{display:none}
-  table.tfit>*>tr>td,table.tfit>*>tr>th{display:block;position:static;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;text-align:start;border:0;padding:6px 10px}
-  table.tfit>*>tr>:first-child,table.tfit>*>tr>[colspan]{grid-column:1/-1}
-  table.tfit>*>tr>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;opacity:.65}
+  table.tfit{width:100%;min-width:0!important}
+  table.tfit>*>tr>th,table.tfit>*>tr>td{font-size:var(--tfs,9px);padding:4px 2px!important;min-width:0!important}
+  table.tfit>*>tr>th{white-space:normal!important;line-height:1.25;vertical-align:bottom}
+  table.tfit>*>tr>td{white-space:nowrap!important}
+  table.tfit>*>tr>[colspan]{white-space:normal!important}
+  table.tfit>*>tr>td :is(b,span,div,bdi,small){font-size:inherit}
+  table.tfit>*>tr>td .chip{padding:1px 3px}
+  table.tfit>*>tr>th,table.tfit>*>tr>td,table.tfit>*>tr>td *{overflow-wrap:normal!important;word-break:normal!important}
+  table.tfit.tfit-wrap>*>tr>td.tfit-long{white-space:normal!important}
 }
+/* use the width of a computer screen, so wide tables stay on one line */
+@media screen and (min-width:1000px){.w{max-width:min(1600px,96vw)!important}}

@@ -1,16 +1,16 @@
-// A table wider than its box is shown as stacked rows (label + value), so there is no sideways scrolling.
+// A table wider than its box is compacted, keeping its columns: headers wrap, values stay on one line.
+// Smaller text first, then long names may wrap, and only then the whole table is scaled down.
 function fitTables(){
-  document.querySelectorAll('#app table').forEach(t=>{
-    const box=t.parentElement;
-    t.classList.remove('tfit');
-    if(!box.clientWidth||t.scrollWidth<=box.clientWidth+1)return; // hidden or already fits
-    const rows=[...t.rows],head=rows.find(r=>r.cells.length>1&&[...r.cells].every(c=>c.tagName==='TH'&&c.colSpan===1));
-    const labels=head?[...head.cells].map(c=>c.textContent.trim()):[];
-    for(const r of rows){
-      if(r===head){r.classList.add('tfit-head');continue}
-      [...r.cells].forEach((c,i)=>{if(c.colSpan===1&&labels[i])c.dataset.l=labels[i]});
-    }
+  [...document.querySelectorAll('#app table')].reverse().forEach(t=>{ // inner tables first
+    const box=t.parentElement,over=()=>t.scrollWidth>box.clientWidth+1;
+    t.classList.remove('tfit','tfit-wrap');t.style.removeProperty('--tfs');t.style.zoom='';
+    if(!box.clientWidth||!over())return; // hidden or already fits
     t.classList.add('tfit');
+    for(const size of [12,11,10,9]){t.style.setProperty('--tfs',size+'px');if(!over())return}
+    t.classList.add('tfit-wrap');
+    // only long names and notes may take a second line; numbers and months never do
+    for(const r of t.rows)for(const c of r.cells)c.classList.toggle('tfit-long',c.textContent.trim().length>14&&/\p{L}{3}/u.test(c.textContent));
+    if(over())t.style.zoom=(box.clientWidth/t.scrollWidth).toFixed(3);
   });
 }
 let fitTimer=null;
