@@ -399,3 +399,5 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 }
 /* use the width of a computer screen, so wide tables stay on one line */
 @media screen and (min-width:1000px){.w{max-width:min(1600px,96vw)!important}}
+/* growth table: the opened row takes no fit padding (it made the table overflow and shrink), */
+table.sl-exp.tfit>tbody>tr.sl-sub>td{padding:0!important}

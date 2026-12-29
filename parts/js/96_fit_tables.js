@@ -6,11 +6,12 @@ function fitTables(){
     t.classList.remove('tfit','tfit-wrap');t.style.removeProperty('--tfs');t.style.zoom='';
     if(!box.clientWidth||!over())return; // hidden or already fits
     t.classList.add('tfit');
-    for(const size of [14,13,12,11,10,9]){t.style.setProperty('--tfs',size+'px');if(!over())return}
+    const keep=t.classList.contains('sl-exp'); // salary growth tables stay readable: scroll instead of tiny text
+    for(const size of keep?[14,13,12]:[14,13,12,11,10,9]){t.style.setProperty('--tfs',size+'px');if(!over())return}
     t.classList.add('tfit-wrap');
     // only long names and notes may take a second line; numbers and months never do
     for(const r of t.rows)for(const c of r.cells)c.classList.toggle('tfit-long',c.textContent.trim().length>14&&/\p{L}{3}/u.test(c.textContent));
-    if(over())t.style.zoom=(box.clientWidth/t.scrollWidth).toFixed(3);
+    if(!keep&&over())t.style.zoom=(box.clientWidth/t.scrollWidth).toFixed(3);
   });
 }
 let fitTimer=null;
