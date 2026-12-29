@@ -15,9 +15,10 @@ function slThemeColors(){const cs=getComputedStyle(document.documentElement);Cha
 
 function drawSalaries(){
   Object.values(slCharts).forEach(c=>c&&c.destroy());slCharts={};
-  ['#sl-kpi','#sl-dist','#sl-insights','#sl-gdepts','#sl-rank-t','#sl-jl-kpi','#sl-jl-depts','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
+  ['#sl-kpi','#sl-kpi-d','#sl-dist','#sl-insights','#sl-gdepts','#sl-rank-t','#sl-jl-kpi','#sl-jl-depts','#sl-trf','#sl-find','#sl-fsum','#sl-rec','#sl-rec-d','#sl-bas','#sl-bas-e','#sl-ttl','#sl-chk'].forEach(s=>{const e=$(s);if(e)e.innerHTML=''});
   $('#sl-rank-more').style.display='none';
   slSyncSlicers();
+  $('#sl-kpi-d').hidden=true;slKpiData=null;
   if(!SAL.rows.length){$('#sl-note').textContent=tr('لم يتم تحميل ملف الرواتب بعد. اختر ملف الرواتب (شيت Data) مع باقي الملفات.');return}
   const S=slSel(),rows=slRows(S),nm=SAL.months.length;
   $('#sl-note').textContent=`${tr('بيانات الرواتب')}: ${SAL.rows.length.toLocaleString('en-US')} ${tr('سجل')} | ${Object.keys(SAL.emp).length.toLocaleString('en-US')} ${tr('موظف')} | ${slLab(SAL.months[0])} – ${slLab(SAL.months[nm-1])} (${nm} ${tr('شهر')})`;
@@ -46,8 +47,55 @@ function slDrawKpi(rows,bm,mon){
     [tr('السلف والقروض'),k0(tot.loan),`${share(tot.loan)} ${tr('من الإجمالي')}`+mom('loan'),'k-ng'],
     [tr('عدد الموظفين (آخر شهر)'),k0(la.n),`${tr('متوسط الإجمالي للموظف')}: ${k0(la.n?la.earn/la.n:0)} ${c}`+(pa?`<br>${tr('آخر شهر عن السابق')}: ${la.n-pa.n>=0?'+':''}${la.n-pa.n}`:''),'k-rev']
   ];
-  $('#sl-kpi').innerHTML=[0,1,6,3,2,4,5].map(i=>cards[i]).map(([t,v,s,k])=>`<div class="card ${k}"><div class="mut">${t}</div><div class="big">${v}</div><div class="sm">${s}</div></div>`).join('');
+  // service charge: coefficient differs by month; months with no balance sheet are left out
+  const q={};for(const i of mon)q[i]=slSCRate(i);
+  const cov=mon.filter(i=>q[i]!=null),base=cov.reduce((a,i)=>a+SLM.gross(bm[i]),0),sc=cov.reduce((a,i)=>a+SLM.gross(bm[i])*q[i],0),has=cov.length>0;
+  const miss=!has?tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.'):cov.length<mon.length?`<span class="warn">${tr('شهور بدون رسم خدمة')}: ${mon.length-cov.length}</span>`:'';
+  cards.push([tr('حصيلة رسم الخدمة'),has?k0(sc):'—',miss,'k-pr'],[tr('معامل رسم الخدمة'),has&&base?(sc/base).toFixed(3):'—',miss,'k-mg'],[tr('إجمالي المرتب مع رسم الخدمة'),has?k0(tot.earn+sc):'—',miss,'k-rev']);
+  const keys=['earn','net','tax','ins','ded','loan','head','sc','rate','esc'];
+  slKpiData={rows,bm,mon,q,titles:cards.map(c=>c[0]),keys};
+  $('#sl-kpi').innerHTML=[0,7,9,1,6,8,3,2,4,5].map(i=>`<div class="card clk ${cards[i][3]}" data-sl-kpi="${keys[i]}" role="button" tabindex="0"><div class="mut">${cards[i][0]}</div><div class="big">${cards[i][1]}</div><div class="sm">${cards[i][2]}</div></div>`).join('');
+  slDrawKpiDetail();
 }
+
+// details behind a summary card: departments, each opening into its employees
+let slKpiData=null,slKpiOpen=null;
+function slDrawKpiDetail(){
+  const box=$('#sl-kpi-d');
+  document.querySelectorAll('#sl-kpi [data-sl-kpi]').forEach(c=>{const on=c.dataset.slKpi===slKpiOpen;c.classList.toggle('on',on);c.setAttribute('aria-expanded',on)});
+  if(!slKpiOpen||!slKpiData){box.innerHTML='';box.hidden=true;return}
+  const {rows,bm,mon,q,titles,keys}=slKpiData,k=slKpiOpen,title=titles[keys.indexOf(k)];
+  const head=`<h2>${title}<button type="button" class="icon-btn no-print" data-sl-kclose>${tr('إغلاق')}</button></h2>`;
+  const table=(h,body)=>`<div class="sc"><table class="sl-exp">${slTbl(h.map(t=>tr(t)),body)}</table></div>`;
+  box.hidden=false;
+  const needSC=k==='sc'||k==='rate'||k==='esc';
+  if(needSC&&!mon.some(i=>q[i]!=null)){box.innerHTML=head+`<div class="sm">${tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.')}</div>`;return}
+  if(k==='rate'){ // one coefficient per month for everyone, so the breakdown is by month
+    box.innerHTML=head+table(['الشهر','معامل رسم الخدمة','حصيلة رسم الخدمة','إجمالي المرتبات'],mon.map(i=>{const g=SLM.gross(bm[i]);return `<tr>${slTd(slLab(i),'tl')}${slTd(q[i]==null?'—':q[i].toFixed(3))}${slTd(q[i]==null?'—':k0(g*q[i]))}${slTd(k0(g))}</tr>`}));
+    return;
+  }
+  const val=r=>k==='head'?1:k==='sc'?r.earn*(q[r.i]||0):k==='esc'?r.earn*(1+(q[r.i]||0)):r[k];
+  const list=k==='head'?bm[mon[mon.length-1]]:rows,dm={};
+  let total=0;
+  for(const r of list){
+    const d=dm[r.dep||'—']=dm[r.dep||'—']||{v:0,e:{}},e=d.e[r.code]=d.e[r.code]||{code:r.code,name:r.name,v:0};
+    const v=val(r);d.v+=v;e.v+=v;total+=v;e.name=r.name;
+  }
+  const pct=v=>total?(v/total*100).toFixed(1)+'%':'—';
+  const body=Object.entries(dm).sort((a,b)=>b[1].v-a[1].v).map(([dep,d])=>{
+    const es=Object.values(d.e).sort((a,b)=>b.v-a.v||a.name.localeCompare(b.name));
+    return `<tr class="clk" data-sl-kd aria-expanded="false" tabindex="0">${slTd(`<span class="sl-dept-caret">▾</span> <b><bdi>${htmlEsc(dep)}</bdi></b> <span class="mut">(${es.length})</span>`,'tl')}${slTd('<b>'+k0(d.v)+'</b>')}${slTd(pct(d.v))}</tr>`+
+      es.map(e=>`<tr class="sl-kemp" hidden>${slTd(`<bdi>${htmlEsc(e.name)}</bdi> <span class="mut">· <bdi>${htmlEsc(e.code)}</bdi></span>`,'tl ac')}${slTd(k==='head'?'1':k0(e.v))}${slTd(pct(e.v))}</tr>`).join('');
+  });
+  box.innerHTML=head+`<div class="sm">${tr('اضغط على الإدارة لعرض موظفيها.')}</div>`+table(['الإدارة',k==='head'?'عدد الموظفين':'المبلغ','%'],body);
+}
+function slKpiClick(ev){
+  const card=ev.target.closest('[data-sl-kpi]'),dep=ev.target.closest('[data-sl-kd]');
+  if(card){slKpiOpen=slKpiOpen===card.dataset.slKpi?null:card.dataset.slKpi;slDrawKpiDetail();if(slKpiOpen)$('#sl-kpi-d').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(ev.target.closest('[data-sl-kclose]')){slKpiOpen=null;slDrawKpiDetail()}
+  else if(dep){const open=dep.getAttribute('aria-expanded')!=='true';dep.setAttribute('aria-expanded',open);for(let n=dep.nextElementSibling;n&&n.classList.contains('sl-kemp');n=n.nextElementSibling)n.hidden=!open}
+}
+['#sl-kpi','#sl-kpi-d'].forEach(id=>{$(id).addEventListener('click',slKpiClick);$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sl-kpi],[data-sl-kd]')){e.preventDefault();slKpiClick(e)}})});
 
 // Department payroll: donut (top 7 + others) and the full list beside it
 function slDrawDist(rows,bm,mon,tc){

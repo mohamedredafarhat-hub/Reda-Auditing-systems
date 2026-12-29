@@ -152,3 +152,5 @@ Object.assign(EN,{"تحليلات الرواتب والأجور": "Payroll Analy
 Object.assign(EN,{"لا توجد نتائج":"No results"});
 Object.assign(EN,{"الميزانية العمومية":"Balance sheet","إجمالي الأصول":"Total assets"});
 Object.assign(EN,{"معامل رسم الخدمة":"Service charge factor","رسم الخدمة":"Service charge","إجمالي المرتب مع رسم الخدمة":"Gross pay + service charge","حمّل ملف الميزانية العمومية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge."});
+
+Object.assign(EN,{"حصيلة رسم الخدمة":"Service charge collected","معامل رسم الخدمة":"Service charge coefficient","إجمالي المرتب مع رسم الخدمة":"Gross salary with service charge","حمّل ملف الميزانية العمومية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge.","شهور بدون رسم خدمة":"Months without service charge","إغلاق":"Close","اضغط على الإدارة لعرض موظفيها.":"Press a department to see its employees.","المبلغ":"Amount"});
