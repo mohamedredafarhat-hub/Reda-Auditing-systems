@@ -386,3 +386,11 @@ button.on,.nav button.on,.lang button.on,.fb-slicer.on,.fchip.on,.an-chip.on,#as
 .bs-pickbar button{cursor:pointer}
 .bs-pickbar button:disabled{opacity:.5;cursor:default}
 #px-area .bs-pick{display:none}
+@media screen{
+  table.tfit,table.tfit>tbody,table.tfit>thead,table.tfit>tfoot{display:block;width:100%;min-width:0!important}
+  table.tfit>*>tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--bd);border-radius:10px;margin:0 0 8px;overflow:hidden}
+  table.tfit>*>tr[hidden],table.tfit>*>tr.tfit-head{display:none}
+  table.tfit>*>tr>td,table.tfit>*>tr>th{display:block;position:static;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;text-align:start;border:0;padding:6px 10px}
+  table.tfit>*>tr>:first-child,table.tfit>*>tr>[colspan]{grid-column:1/-1}
+  table.tfit>*>tr>td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:400;opacity:.65}
+}
