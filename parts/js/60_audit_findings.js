@@ -26,7 +26,11 @@ function anomalies(P){
   // one filter button per rule; same selection as the drop-down
   const btn=(t,label,n)=>`<button type="button" class="an-chip${t==='st'?' low':''}${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
   $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).sort((a,b)=>(a==='st')-(b==='st')).map(t=>btn(t,T[t],counts[t]||0)).join('');
-  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||t==='cr'?r:r.slice(0,AUDIT_RULES.pl.display.topPerType)))}
+  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||sel===t||t==='cr'?r:r.slice(0,AUDIT_RULES.pl.display.topPerType)))}
+  // say so when the table holds fewer notes than the counter, and offer the rest
+  const want=sel?rows.filter(r=>r.t===sel).length:AN_TOTAL,more=$('#an-more');
+  more.hidden=out.length>=want;
+  more.innerHTML=out.length>=want?'':`<span>${tr('المعروض')}: <b>${out.length}</b> / <b>${want}</b> (${tr('أكبر 12 من كل نوع')})</span> <button type="button" class="fb-slicer" data-an-showall>${tr('عرض الكل')}</button>`;
   // shown apart and collapsed, unless chosen in the filter
   const st=sel?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
   $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;
@@ -60,3 +64,5 @@ function drawDeptChange(P){
     +deps.map(([d,l])=>row(`<bdi>${htmlEsc(d)}</bdi>`,l,'')).join('')+row('الإجمالي',acc,' class="b"');
 }
 Object.assign(EN,{"تغير الحساب عن الشهر السابق":"Account change from previous month","مقارنة الأقسام بالشهر السابق":"Departments against the previous month","المصروفات":"Expenses","الربح":"Profit","تغير أي حساب 30% أو أكثر عن الشهر السابق بفارق 5 آلاف على الأقل.":"Any account moving 30% or more from the previous month, by at least 5,000."});
+$('#an-more').addEventListener('click',e=>{if(!e.target.closest('[data-an-showall]'))return;const c=$('#an-all');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))});
+Object.assign(EN,{"المعروض":"Shown","أكبر 12 من كل نوع":"largest 12 of each type"});
