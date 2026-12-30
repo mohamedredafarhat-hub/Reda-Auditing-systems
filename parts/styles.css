@@ -423,3 +423,4 @@ details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:r
 .an-pick{width:18px;height:18px;cursor:pointer}
 #pg-review tr.px-skip:not(.grp)>td:not(.an-pick-c){opacity:.45}
 @media print{#pg-review tr.px-skip,#pg-review .an-pick-c{display:none!important}}
+#an tr.tg>td{font-size:15px;background:var(--acc-soft);color:var(--acc);font-weight:800;text-align:start}

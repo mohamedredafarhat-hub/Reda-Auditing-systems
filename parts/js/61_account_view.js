@@ -7,9 +7,9 @@ function drawNewAccounts(P){
   $('#nz-card').hidden=!rows.length;if(!rows.length)return;
   const sum=rows.reduce((t,r)=>t+r.v,0);
   $('#nz-sum').innerHTML=`${tr('عدد الحسابات')}: <b>${new Set(rows.map(r=>r.a)).size}</b> | ${tr('إجمالي المبلغ')}: <b>${k0(sum)}</b>`;
-  $('#nz-t').innerHTML=`<tr>${pickHead()}<th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
-    +rows.map(r=>{const k=['nz',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)} data-v="${r.v}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`}).join('')
-    +`<tr class="b"><td class="an-pick-c no-print"></td><td class="tl">الإجمالي</td><td></td><td></td><td id="nz-total">${k0(sum)}</td></tr>`;
+  $('#nz-t').innerHTML=`<tr>${pickHead()}<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
+    +rows.map(r=>{const k=['nz',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)} data-v="${r.v}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(accCodes()[r.a.dept+'|'+r.a.name]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`}).join('')
+    +`<tr class="b"><td class="an-pick-c no-print"></td><td class="tl">الإجمالي</td><td></td><td></td><td></td><td id="nz-total">${k0(sum)}</td></tr>`;
   pickSync();
 }
 
@@ -73,7 +73,7 @@ function pickSync(){
     const boxes=[...t.querySelectorAll('[data-pick]')],on=boxes.filter(b=>b.checked).length;
     all.checked=on===boxes.length;all.indeterminate=on>0&&on<boxes.length;
     // a department heading is left out when none of its notes is printed
-    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&!n.classList.contains('grp');n=n.nextElementSibling)if(!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
+    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&!n.matches(g.classList.contains('tg')?'.tg':'.grp');n=n.nextElementSibling)if(!n.classList.contains('grp')&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
   });
   const nz=$('#nz-total');if(nz)nz.textContent=k0([...document.querySelectorAll('#nz-t tr[data-v]:not(.px-skip)')].reduce((s,r)=>s+ +r.dataset.v,0));
 }

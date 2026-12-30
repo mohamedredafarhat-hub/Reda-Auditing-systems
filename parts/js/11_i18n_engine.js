@@ -1,5 +1,8 @@
 let LANG='ar';try{LANG=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
-const RX=new RegExp('(?<![\\u0600-\\u06FF])(?:'+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0600-\\u06FF])','g');
+let RX;
+// rebuilt after all files have added their phrases (see 99_init)
+const rxBuild=()=>RX=new RegExp('(?<![\\u0600-\\u06FF])(?:'+Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\u0600-\\u06FF])','g');
+rxBuild();
 const trEn=t=>t.replace(RX,m=>EN[m]).replace(/[←→]/g,c=>c==='←'?'→':'←');
 const tr=t=>LANG==='en'?trEn(t):t;
 const ORIG=new WeakMap(),ARX=/[\u0600-\u06FF]/;
@@ -26,4 +29,4 @@ new MutationObserver(ms=>{
   for(const m of ms)for(const n of m.addedNodes)ADDED.add(n);
   clearTimeout(LT);LT=setTimeout(()=>{if(LANG==='en')for(const n of ADDED)if(n.isConnected)trTree(n);ADDED.clear()},0);
 }).observe(document.body,{childList:true,subtree:true});
-document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{LANG=b.dataset.lang;try{localStorage.setItem('lang',LANG)}catch(e){}applyLang();if(typeof SAL!=='undefined'&&SAL.rows.length){slLang();if($('#pg-salaries').style.display==='block')drawSalaries()}if(typeof AST!=='undefined'&&AST.ok&&$('#pg-assets').style.display==='block')drawAssets();if(typeof IDX!=='undefined'&&IDX&&IDX.length){drawCharts();if($('#pg-history').style.display==='block')drawHist();if($('#pg-budget').style.display==='block')drawBudget(periods());if($('#pg-fb').style.display==='block'){fillFBMonths(+$('#fb-m').value);drawFB()}}}));
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{LANG=b.dataset.lang;try{localStorage.setItem('lang',LANG)}catch(e){}applyLang();if(typeof IDX!=='undefined'&&IDX&&IDX.length){render();drawAccountView()}if(typeof SAL!=='undefined'&&SAL.rows.length){slLang();if($('#pg-salaries').style.display==='block')drawSalaries()}if(typeof AST!=='undefined'&&AST.ok&&$('#pg-assets').style.display==='block')drawAssets();if(typeof IDX!=='undefined'&&IDX&&IDX.length){drawCharts();if($('#pg-history').style.display==='block')drawHist();if($('#pg-budget').style.display==='block')drawBudget(periods());if($('#pg-fb').style.display==='block'){fillFBMonths(+$('#fb-m').value);drawFB()}}}));
