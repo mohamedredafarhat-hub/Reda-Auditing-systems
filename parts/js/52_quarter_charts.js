@@ -9,7 +9,7 @@ function buckets(months){
 function granShow(){document.querySelectorAll('[data-gran]').forEach(b=>{const on=b.dataset.gran===gran;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 document.querySelectorAll('[data-gran]').forEach(b=>b.addEventListener('click',()=>{
   gran=b.dataset.gran;try{localStorage.setItem('gran',gran)}catch(e){}
-  granShow();if(IDX&&IDX.length)render();if($('#pg-fb').style.display!=='none')drawFB();
+  granShow();if(IDX&&IDX.length){render();drawAccountView()}if($('#pg-fb').style.display!=='none')drawFB();
   if($('#pg-salaries').style.display!=='none')drawSalaries();
 }));
 granShow();

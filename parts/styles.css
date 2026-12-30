@@ -417,3 +417,4 @@ details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:r
 #pg-overview .card[hidden],#pg-fb .card[hidden]{display:none}
 #pg-fb .two h3,#q-dep h3{margin-block:6px;text-align:center}
 #pg-review .card[hidden]{display:none}
+#av-q{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:16px}

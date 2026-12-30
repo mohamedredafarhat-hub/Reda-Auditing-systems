@@ -36,6 +36,7 @@
     "parts/js/58_salaries_page.js",
     "parts/js/59_salaries_checks.js",
     "parts/js/60_audit_findings.js",
+    "parts/js/61_account_view.js",
     "parts/js/65_overview_charts.js",
     "parts/js/70_yoy_page.js",
     "parts/js/75_budget_page.js",

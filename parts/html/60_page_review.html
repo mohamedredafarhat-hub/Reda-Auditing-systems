@@ -24,6 +24,26 @@
   <div class="sc"><table id="md-t"></table></div>
 </div>
 
+<div class="card" id="nz-card" hidden>
+  <h2>حسابات لم يكن عليها حركة الشهر السابق</h2>
+  <div class="sm" id="nz-sum"></div>
+  <div class="sc"><table id="nz-t"></table></div>
+</div>
+
+<div class="card" id="av-card">
+  <h2>متابعة حساب</h2>
+  <input type="search" id="av-q" autocomplete="off" placeholder="اكتب اسم الحساب أو الكود">
+  <div class="fb-slicer-bar" id="av-list"></div>
+  <div class="bar"><label>من شهر <select id="av-from"></select></label><label>إلى شهر <select id="av-to"></select></label></div>
+  <div class="fb-slicer-bar no-print" role="group"><span class="fb-slicer-label">عرض الرسوم</span><button type="button" class="fb-slicer" data-gran="q">ربع سنوي</button><button type="button" class="fb-slicer" data-gran="m">شهري</button></div>
+  <div id="av-out" hidden>
+    <h3 id="av-name"></h3>
+    <div class="sm" id="av-sum"></div>
+    <div class="cv"><canvas id="av-c"></canvas></div>
+    <div class="sc"><table id="av-t"></table></div>
+  </div>
+</div>
+
 <div class="card">
   <h2>فحص تصنيف الحسابات (بالجنيه)</h2>
   <div class="sc"><table id="t5"></table></div>

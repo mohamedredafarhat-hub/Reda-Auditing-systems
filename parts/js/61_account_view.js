@@ -1,0 +1,62 @@
+// accounts that have an amount this month but had nothing the month before (no percentage can be worked out for them)
+function drawNewAccounts(P){
+  const rows=[];
+  for(const a of Object.values(ACC)){if(a.g==='Alloc'||a.g==='Unmapped')continue;
+    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0))rows.push({a,i,v})}}
+  rows.sort((x,y)=>y.i-x.i||Math.abs(y.v)-Math.abs(x.v));
+  $('#nz-card').hidden=!rows.length;if(!rows.length)return;
+  const sum=rows.reduce((t,r)=>t+r.v,0);
+  $('#nz-sum').innerHTML=`${tr('عدد الحسابات')}: <b>${new Set(rows.map(r=>r.a)).size}</b> | ${tr('إجمالي المبلغ')}: <b>${k0(sum)}</b>`;
+  $('#nz-t').innerHTML=`<tr><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
+    +rows.map(r=>`<tr><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`).join('')
+    +`<tr class="b"><td class="tl">الإجمالي</td><td></td><td></td><td>${k0(sum)}</td></tr>`;
+}
+
+// follow one account: search by name or code, choose the months, see the chart and the figures
+let avKey=null,avChart=null;
+const avCode=k=>/^\d+$/.test(k)?k:'';
+const avNorm=s=>String(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();
+function avFill(){
+  if(!IDX||!IDX.length)return;
+  const sig=IDX[0]+'-'+LAST+LANG,f=$('#av-from'),t=$('#av-to');
+  if(f.dataset.sig!==sig){
+    const o=IDX.map(i=>`<option value="${i}">${lab(i)}</option>`).join('');f.innerHTML=o;t.innerHTML=o;f.dataset.sig=sig;
+    f.value=IDX[Math.max(0,IDX.length-12)];t.value=LAST;
+  }
+}
+function avSearch(){
+  const q=avNorm($('#av-q').value),box=$('#av-list');
+  if(!q||!ACC){box.innerHTML='';return}
+  const hit=Object.entries(ACC).filter(([k,a])=>avNorm(`${avCode(k)} ${a.name} ${a.dept}`).includes(q));
+  box.innerHTML=hit.slice(0,12).map(([k,a])=>`<button type="button" class="fb-slicer" data-av="${htmlEsc(k)}"><bdi>${avCode(k)?k+' · ':''}${htmlEsc(a.name)} · ${htmlEsc(a.dept)}</bdi></button>`).join('')
+    ||`<span class="sm mut">${tr('لا توجد نتائج')}</span>`;
+  if(hit.length>12)box.innerHTML+=`<span class="sm mut">${tr('اكتب أكثر لتضييق النتائج')}</span>`;
+}
+function drawAccountView(){
+  avFill();
+  if(avChart){avChart.destroy();avChart=null}
+  const a=avKey&&ACC&&ACC[avKey];$('#av-out').hidden=!a;if(!a)return;
+  const from=Math.min(+$('#av-from').value,+$('#av-to').value),to=Math.max(+$('#av-from').value,+$('#av-to').value);
+  const ix=IDX.filter(i=>i>=from&&i<=to),b=BACC[avKey],v=i=>a.s[i]||0,bv=i=>HASB&&BM[i]&&b?b.s[i]||0:null;
+  const groups=gran==='m'?ix.map(i=>({ix:[i],label:lab(i)}))
+    :[...new Set(ix.map(i=>Math.floor(i/3)))].map(q=>({ix:ix.filter(i=>Math.floor(i/3)===q),label:`${tr('الربع')} ${q%4+1} ${Math.floor(q/4)}`}));
+  const act=groups.map(g=>g.ix.reduce((s,i)=>s+v(i),0)),bud=groups.map(g=>g.ix.every(i=>bv(i)!=null)?g.ix.reduce((s,i)=>s+bv(i),0):null);
+  const total=act.reduce((s,x)=>s+x,0),posted=ix.filter(i=>v(i)).length;
+  $('#av-name').innerHTML=`<bdi>${avCode(avKey)?avKey+' · ':''}${htmlEsc(a.name)}</bdi> <span class="mut">· <bdi>${htmlEsc(a.dept)}</bdi></span>`;
+  $('#av-sum').innerHTML=`${tr('إجمالي المبلغ')}: <b>${k0(total)}</b> | ${tr('متوسط الشهر')}: <b>${k0(ix.length?total/ix.length:0)}</b> | ${tr('شهور بحركة')}: <b>${posted} / ${ix.length}</b>`;
+  const k=qColors(),rtl=document.documentElement.dir==='rtl';
+  const sets=[{type:'bar',label:tr('الفعلي'),data:act,backgroundColor:k.cur,order:2}];
+  if(bud.some(x=>x!=null))sets.push({type:'line',label:tr('الميزانية'),data:bud,borderColor:k.bud,backgroundColor:k.bud,order:1});
+  if(typeof Chart!=='undefined')avChart=new Chart($('#av-c'),{data:{labels:groups.map(g=>g.label),datasets:sets},plugins:[qLabels],
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:14}},
+      scales:{x:{reverse:rtl,grid:{display:false},ticks:{color:k.mut}},y:{beginAtZero:true,position:rtl?'right':'left',grid:{color:k.bd},ticks:{color:k.mut,callback:qShort}}},
+      plugins:{qLabels:{},legend:{rtl,labels:{color:k.mut}},tooltip:{rtl,callbacks:{label:c=>`${c.dataset.label}: ${k0(c.raw)}`}}}}});
+  $('#av-t').innerHTML=`<tr><th class="tl">الفترة</th><th>الفعلي</th><th>الفرق</th><th>التغير</th><th>الميزانية</th></tr>`
+    +groups.map((g,n)=>{const p=n?act[n-1]:null,d=p==null?null:act[n]-p,pc=p?dl(act[n],p):null;
+      return `<tr><td class="tl">${g.label}</td><td>${k0(act[n])}</td><td>${d==null?'—':(d>0?'+':'')+k0(d)}</td><td>${pc==null?'—':(pc>0?'+':'')+pc.toFixed(1)+'%'}</td><td>${bud[n]==null?'—':k0(bud[n])}</td></tr>`}).join('')
+    +`<tr class="b"><td class="tl">الإجمالي</td><td>${k0(total)}</td><td></td><td></td><td>${bud.every(x=>x!=null)?k0(bud.reduce((s,x)=>s+x,0)):'—'}</td></tr>`;
+}
+$('#av-q').addEventListener('input',avSearch);
+$('#av-list').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;avKey=b.dataset.av;$('#av-q').value='';$('#av-list').innerHTML='';drawAccountView()});
+['#av-from','#av-to'].forEach(id=>$(id).addEventListener('change',drawAccountView));
+Object.assign(EN,{"حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","عدد الحسابات":"Accounts","إجمالي المبلغ":"Total amount","متابعة حساب":"Follow an account","اكتب اسم الحساب أو الكود":"Type the account name or code","من شهر":"From","إلى شهر":"To","لا توجد نتائج":"No results","اكتب أكثر لتضييق النتائج":"Type more to narrow the results","متوسط الشهر":"Monthly average","شهور بحركة":"Months with entries"});
