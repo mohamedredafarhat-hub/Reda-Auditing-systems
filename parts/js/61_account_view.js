@@ -7,9 +7,10 @@ function drawNewAccounts(P){
   $('#nz-card').hidden=!rows.length;if(!rows.length)return;
   const sum=rows.reduce((t,r)=>t+r.v,0);
   $('#nz-sum').innerHTML=`${tr('عدد الحسابات')}: <b>${new Set(rows.map(r=>r.a)).size}</b> | ${tr('إجمالي المبلغ')}: <b>${k0(sum)}</b>`;
-  $('#nz-t').innerHTML=`<tr><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
-    +rows.map(r=>`<tr><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`).join('')
-    +`<tr class="b"><td class="tl">الإجمالي</td><td></td><td></td><td>${k0(sum)}</td></tr>`;
+  $('#nz-t').innerHTML=`<tr>${pickHead()}<th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
+    +rows.map(r=>{const k=['nz',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)} data-v="${r.v}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`}).join('')
+    +`<tr class="b"><td class="an-pick-c no-print"></td><td class="tl">الإجمالي</td><td></td><td></td><td id="nz-total">${k0(sum)}</td></tr>`;
+  pickSync();
 }
 
 // follow one account: search by name or code, choose the months, see the chart and the figures
@@ -60,3 +61,26 @@ $('#av-q').addEventListener('input',avSearch);
 $('#av-list').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;avKey=b.dataset.av;$('#av-q').value='';$('#av-list').innerHTML='';drawAccountView()});
 ['#av-from','#av-to'].forEach(id=>$(id).addEventListener('change',drawAccountView));
 Object.assign(EN,{"حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","عدد الحسابات":"Accounts","إجمالي المبلغ":"Total amount","متابعة حساب":"Follow an account","اكتب اسم الحساب أو الكود":"Type the account name or code","من شهر":"From","إلى شهر":"To","لا توجد نتائج":"No results","اكتب أكثر لتضييق النتائج":"Type more to narrow the results","متوسط الشهر":"Monthly average","شهور بحركة":"Months with entries"});
+
+// every note has a "print" box; unticked notes are left out of Print / PDF. The choice lasts until the page is closed.
+const pickOff=new Set();
+const pickHead=()=>`<th class="an-pick-c no-print"><label>${tr('طباعة')}<br><input type="checkbox" class="an-pick" data-pick-all checked></label></th>`;
+const pickCell=k=>`<td class="an-pick-c no-print"><input type="checkbox" class="an-pick" data-pick="${htmlEsc(k)}" aria-label="${tr('طباعة')}"${pickOff.has(k)?'':' checked'}></td>`;
+const pickRow=k=>pickOff.has(k)?' class="px-skip"':'';
+function pickSync(){
+  document.querySelectorAll('#pg-review table').forEach(t=>{
+    const all=t.querySelector('[data-pick-all]');if(!all)return;
+    const boxes=[...t.querySelectorAll('[data-pick]')],on=boxes.filter(b=>b.checked).length;
+    all.checked=on===boxes.length;all.indeterminate=on>0&&on<boxes.length;
+    // a department heading is left out when none of its notes is printed
+    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&!n.classList.contains('grp');n=n.nextElementSibling)if(!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
+  });
+  const nz=$('#nz-total');if(nz)nz.textContent=k0([...document.querySelectorAll('#nz-t tr[data-v]:not(.px-skip)')].reduce((s,r)=>s+ +r.dataset.v,0));
+}
+$('#pg-review').addEventListener('change',e=>{
+  const b=e.target.closest('.an-pick');if(!b)return;
+  const list=b.hasAttribute('data-pick-all')?[...b.closest('table').querySelectorAll('[data-pick]')]:[b];
+  for(const x of list){x.checked=b.checked;b.checked?pickOff.delete(x.dataset.pick):pickOff.add(x.dataset.pick);x.closest('tr').classList.toggle('px-skip',!b.checked)}
+  pickSync();
+});
+Object.assign(EN,{"طباعة":"Print"});

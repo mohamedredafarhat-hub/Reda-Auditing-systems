@@ -30,19 +30,21 @@ function anomalies(P){
   // shown apart and collapsed, unless chosen in the filter
   const st=sel?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
   $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;
-  $('#an-st').innerHTML='<tr><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr><td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
+  $('#an-st').innerHTML='<tr>'+pickHead()+'<th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr${pickRow('st|'+r.dept+'|'+r.acct)}>${pickCell('st|'+r.dept+'|'+r.acct)}<td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
   const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='md'||r.t==='cr'?'warn':'neg'));
-  const head='<tr><th class="tl">اسم الحساب</th><th class="tl">نوع الملاحظة</th><th class="tl">الشهر</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
-  if(!out.length){$('#an').innerHTML=head+'<tr><td colspan="8" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
+  const head='<tr>'+pickHead()+'<th class="tl">اسم الحساب</th><th class="tl">نوع الملاحظة</th><th class="tl">الشهر</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
+  if(!out.length){$('#an').innerHTML=head+'<tr><td colspan="9" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
   const by={};out.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
   const depts=Object.keys(by).sort((a,b)=>(a===HOTEL?-1:b===HOTEL?1:by[b].length-by[a].length||a.localeCompare(b)));
   const to=Object.keys(T);let h=head;
   for(const d of depts){
-    h+=`<tr class="grp"><td colspan="8">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
+    h+=`<tr class="grp"><td colspan="9">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
     by[d].sort((a,b)=>String(a.acct).localeCompare(String(b.acct))||to.indexOf(a.t)-to.indexOf(b.t)).forEach(r=>{
-      h+=`<tr><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.lbl?'<bdi>'+htmlEsc(r.lbl)+'</bdi>':T[r.t]}</td><td class="tl">${r.m}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`})}
+      const k=[r.t,r.dept,r.acct,r.m,r.basis,r.lbl].join('|');
+      h+=`<tr${pickRow(k)}>${pickCell(k)}<td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.lbl?'<bdi>'+htmlEsc(r.lbl)+'</bdi>':T[r.t]}</td><td class="tl">${r.m}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`})}
   $('#an').innerHTML=h;
+  pickSync();
 }
 // each department's revenue, expenses and profit for the selected month against the month before
 function drawDeptChange(P){

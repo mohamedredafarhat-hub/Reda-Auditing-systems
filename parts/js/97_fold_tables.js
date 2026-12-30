@@ -14,7 +14,7 @@ function foldTotal(t){
 }
 function foldTables(){
   document.querySelectorAll('#app table').forEach(t=>{
-    if(t.parentElement.closest('table')||t.querySelector('input,select,textarea'))return;
+    if(t.parentElement.closest('table')||t.querySelector('input:not(.an-pick),select,textarea'))return;
     const host=t.closest('.sc')||t;
     let d=host.closest('details');
     if(d&&!d.classList.contains('auto'))return; // already folded by its own section

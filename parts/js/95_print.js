@@ -51,6 +51,7 @@ function pxPrint(host){
   if(from.length&&out.classList.contains('cv')){out.removeAttribute('style');out.className=''}
   out.querySelectorAll('.px-bar').forEach(e=>e.remove());
   out.querySelectorAll('details').forEach(d=>d.open=true);
+  out.querySelectorAll('.px-skip,.an-pick-c').forEach(e=>e.remove());
   area.append(h,f,out);document.body.append(area);document.body.classList.add('px-on');
   const img=area.querySelector('img');
   (img&&img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>window.print());
