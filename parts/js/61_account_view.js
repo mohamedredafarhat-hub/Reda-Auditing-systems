@@ -30,6 +30,7 @@ function drawAccountView(){
   const total=act.reduce((s,x)=>s+x,0),posted=ix.filter(i=>v(i)).length;
   $('#av-name').innerHTML=`<bdi>${avCode(avKey)?avKey+' · ':''}${htmlEsc(a.name)}</bdi> <span class="mut">· <bdi>${htmlEsc(a.dept)}</bdi></span>`;
   $('#av-sum').innerHTML=`${tr('إجمالي المبلغ')}: <b>${k0(total)}</b> | ${tr('متوسط الشهر')}: <b>${k0(ix.length?total/ix.length:0)}</b> | ${tr('عدد أشهر الحركة')}: <b>${posted} / ${ix.length}</b>`;
+  $('#av-print').textContent=pxLabel();
   const k=qColors(),rtl=document.documentElement.dir==='rtl';
   const sets=[{type:'bar',label:tr('الفعلي'),data:act,backgroundColor:k.cur,order:2}];
   if(bud.some(x=>x!=null))sets.push({type:'line',label:tr('الموازنة'),data:bud,borderColor:k.bud,backgroundColor:k.bud,order:1});
@@ -89,3 +90,5 @@ Object.assign(EN,{"حسابات مستحدثة أو أُعيد تنشيطها":"
 Object.assign(EN,{"حساب مستحدث (أول حركة)":"New account (first entry)","آخر حركة":"Last activity"});
 Object.assign(EN,{"لا توجد حركة سابقة ضمن البيانات المتاحة":"Not seen before in the loaded files"});
 Object.assign(EN,{"حسابات الإيراد":"Revenue accounts","حسابات المصروفات":"Expense accounts"});
+// prints the account's name, totals, chart and table together
+$('#av-print').addEventListener('click',()=>pxPrint($('#av-out')));

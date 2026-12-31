@@ -427,3 +427,9 @@ details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:r
 #an tr.tm>td{font-size:16px;font-weight:800;text-align:start;border-block-end:2px solid var(--acc)}
 #an th.an-when{font-size:15px;text-align:start}
 #an tr.ts>td{text-align:start;font-size:13px;color:var(--mut);background:transparent}
+/* account statement printout: chart and table on one page */
+#px-area #av-out .cv{height:auto}
+#px-area #av-out .px-img{max-height:80mm}
+#px-area #av-out summary{display:none}
+#px-area #av-out table{font-size:8.5pt}
+#px-area #av-out th,#px-area #av-out td{padding:2pt 3pt}
