@@ -49,14 +49,19 @@ function anomalies(P){
   const single=months.length===1,when=single?months[0]:P.cur.length?lab(Math.min(...P.cur))+' – '+lab(Math.max(...P.cur)):'';
   $('#an').dataset.note=out.length?`${tr(single?'الشهر':'الفترة')}: ${when}`:'';
   let h=head;
-  for(const month of months){
-    const byKind=new Map();out.filter(r=>r.m===month).forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
+  // inside each department: revenue accounts first, then expense accounts
+  const rev=new Set([...Object.values(BACC),...Object.values(ACC)].filter(a=>a.g==='Revenue').map(a=>a.dept+'|'+a.name));
+  const side=r=>rev.has(r.dept+'|'+r.acct)?0:1;
+  { // each type appears once, also when several months are shown
+    const byKind=new Map();out.forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
     for(const [name,list] of byKind){
       h+=`<tr class="grp tg"><td colspan="8">${name} <span class="mut">(${list.length})</span></td></tr>`;
       const by={};list.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
       for(const d of Object.keys(by).sort((a,b)=>(a===HOTEL?-1:b===HOTEL?1:by[b].length-by[a].length||a.localeCompare(b)))){
         h+=`<tr class="grp"><td colspan="8">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
-        by[d].sort((a,b)=>String(a.acct).localeCompare(String(b.acct))).forEach(r=>{
+        let shown=-1;
+        by[d].sort((a,b)=>side(a)-side(b)||String(a.acct).localeCompare(String(b.acct))).forEach(r=>{
+          if(d!==HOTEL&&side(r)!==shown){shown=side(r);h+=`<tr class="grp ts"><td colspan="8">${shown?'حسابات المصروفات':'حسابات الإيراد'} <span class="mut">(${by[d].filter(x=>side(x)===shown).length})</span></td></tr>`}
           const k=[r.t,r.dept,r.acct,r.m,r.basis,r.lbl].join('|');
   h+=`<tr${pickRow(k)} data-v="${r.act??''}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(codes[r.dept+'|'+r.acct]||'—')}</bdi></td><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`});
       }

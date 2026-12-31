@@ -58,8 +58,8 @@ function pickSync(){
     const boxes=[...t.querySelectorAll('[data-pick]')],on=boxes.filter(b=>b.checked).length;
     all.checked=on===boxes.length;all.indeterminate=on>0&&on<boxes.length;
     // a month, type or department heading is left out when none of its notes is printed
-    const rank=r=>r.classList.contains('tm')?0:r.classList.contains('tg')?1:r.classList.contains('grp')?2:3;
-    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&rank(n)>rank(g);n=n.nextElementSibling)if(rank(n)===3&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
+    const rank=r=>r.classList.contains('tm')?0:r.classList.contains('tg')?1:r.classList.contains('ts')?3:r.classList.contains('grp')?2:4;
+    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&rank(n)>rank(g);n=n.nextElementSibling)if(rank(n)===4&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
   });
 }
 $('#pg-review').addEventListener('change',e=>{
@@ -88,3 +88,4 @@ function addAccountNotes(P,add){
 Object.assign(EN,{"حسابات مستحدثة أو أُعيد تنشيطها":"New or reactivated accounts","حسابات بلا حركة في الشهر السابق":"Accounts with nothing posted the month before","بلا حركة في الشهر السابق":"Nothing the month before","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked for new accounts because the 12 months before them are not loaded","حساب جديد":"New account","أُعيد تنشيطه بعد 12 شهرًا أو أكثر":"Back after 12 months or more","إجمالي المبلغ":"Total amount"});
 Object.assign(EN,{"حساب مستحدث (أول حركة)":"New account (first entry)","آخر حركة":"Last activity"});
 Object.assign(EN,{"لا توجد حركة سابقة ضمن البيانات المتاحة":"Not seen before in the loaded files"});
+Object.assign(EN,{"حسابات الإيراد":"Revenue accounts","حسابات المصروفات":"Expense accounts"});
