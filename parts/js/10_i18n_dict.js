@@ -1,6 +1,6 @@
 const EN={
   "غالبًا عمود التاريخ أو المبلغ فاضي في هذه النسخة من الملف، تأكد إنك تختار ملف البيانات الأصلي": "Most likely the date or amount column is empty in this version of the file; make sure you select the original data file",
-  "مبلغ اتحسب من معادلة لأن قيمتها المحفوظة مش موجودة في الملف": "amount(s) calculated from a formula because the saved value is missing in the file",
+  "مبلغ اتحسب من معادلة لأن قيمتها المحفوظة غير متاحة في الملف": "amount(s) calculated from a formula because the saved value is missing in the file",
   "صف أرقام حساباتها غير موجودة في دليل الحسابات": "rows whose account numbers are not in the chart of accounts",
   "صف اتربط بالاسم لأن رقم الحساب فاضي في الملف": "rows matched by name because the account number is empty in the file",
     "داخل المتصفح فقط، ولا يُرفع شيء لأي خادم": "files inside the browser only; nothing is uploaded to any server",

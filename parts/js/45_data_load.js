@@ -69,7 +69,7 @@ async function load(files){
   const ys=[...new Set(IDX.map(i=>Math.floor(i/12)))];
   $('#y').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');$('#y').value=ys[ys.length-1];
   fillM();$('#m').value=0;
-  if(REC)$('#st').innerHTML+=` | <span class="warn">${REC} مبلغ اتحسب من معادلة لأن قيمتها المحفوظة مش موجودة في الملف</span>`;
+  if(REC)$('#st').innerHTML+=` | <span class="warn">${REC} مبلغ اتحسب من معادلة لأن قيمتها المحفوظة غير متاحة في الملف</span>`;
   if(EMP)$('#st').innerHTML+=` | <span class="neg">${EMP} صف مبلغه فاضي ومستبعد — الأرقام ناقصة</span>`;
   $('#st').innerHTML+=HASB?` | الموازنة: ${nb.toLocaleString('en-US')} صف`+(BREC?` (${BREC} مبلغ اتحسب من معادلة)`:'')+(bun?` | <span class="warn">${bun} صف موازنة غير مطابق للدليل</span>`:''):' | <span class="warn">لم يتم اختيار ملف الموازنة: بدون مقارنات بالموازنة</span>';
   if(AST.ok)$('#st').innerHTML+=` | ${tr('بيانات الأصول')}: ${AST.entry.length.toLocaleString('en-US')} ${tr('سطر إدخال')}`;
