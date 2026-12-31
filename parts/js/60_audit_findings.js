@@ -48,7 +48,6 @@ function anomalies(P){
   $('#an').dataset.note=out.length?`${tr(single?'الشهر':'الفترة')}: ${when}`:'';
   let h=head;
   for(const month of months){
-    if(!single)h+=`<tr class="grp tm"><td colspan="8">${tr('الشهر')}: ${month}</td></tr>`;
     const byKind=new Map();out.filter(r=>r.m===month).forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
     for(const [name,list] of byKind){
       h+=`<tr class="grp tg"><td colspan="8">${name} <span class="mut">(${list.length})</span></td></tr>`;
