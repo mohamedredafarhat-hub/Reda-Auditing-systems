@@ -37,20 +37,27 @@ function anomalies(P){
   $('#an-st').innerHTML='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr${pickRow('st|'+r.dept+'|'+r.acct)}>${pickCell('st|'+r.dept+'|'+r.acct)}<td class="tl"><bdi>${htmlEsc(accCodes()[r.dept+'|'+r.acct]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);
   const cls=r=>r.diff==null?'':(r.t==='sw'?(r.diff>0?'pos':'neg'):(r.t==='dn'||r.t==='ng'||r.t==='al'||r.t==='md'||r.t==='fr'||r.t==='nz'||r.t==='cr'?'warn':'neg'));
-  if(!out.length){$('#an').innerHTML='<tr><td colspan="9" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
+  if(!out.length){$('#an').innerHTML='<tr><td colspan="8" class="tl mut">لا توجد ملاحظات حسب المعايير الحالية.</td></tr>';return}
   // grouped by note type, then by department, so the type is written once instead of on every row
   const kind=r=>r.lbl?'<bdi>'+htmlEsc(r.lbl)+'</bdi>':T[r.t],codes=accCodes();
-  const byKind=new Map();out.forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
-  const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">الشهر</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
+  // the month is written once above its notes, not on every row
+  const order=P.cur.slice().sort((a,b)=>a-b).map(lab),at=m=>{const n=order.indexOf(m);return n<0?order.length:n};
+  const months=[...new Set(out.map(r=>r.m))].sort((a,b)=>at(a)-at(b));
+  const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
   let h=head;
-  for(const [name,list] of byKind){
-    h+=`<tr class="grp tg"><td colspan="9">${name} <span class="mut">(${list.length})</span>${['fr','nz'].includes(list[0].t)?` · ${tr('إجمالي المبلغ')}: <b data-sum></b>`:''}</td></tr>`;
-    const by={};list.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
-    for(const d of Object.keys(by).sort((a,b)=>(a===HOTEL?-1:b===HOTEL?1:by[b].length-by[a].length||a.localeCompare(b)))){
-      h+=`<tr class="grp"><td colspan="9">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
-      by[d].sort((a,b)=>String(a.acct).localeCompare(String(b.acct))).forEach(r=>{
-        const k=[r.t,r.dept,r.acct,r.m,r.basis,r.lbl].join('|');
-        h+=`<tr${pickRow(k)} data-v="${r.act??''}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(codes[r.dept+'|'+r.acct]||'—')}</bdi></td><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.m}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`})}
+  for(const month of months){
+    h+=`<tr class="grp tm"><td colspan="8">${tr('الشهر')}: ${month}</td></tr>`;
+    const byKind=new Map();out.filter(r=>r.m===month).forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
+    for(const [name,list] of byKind){
+      h+=`<tr class="grp tg"><td colspan="8">${name} <span class="mut">(${list.length})</span></td></tr>`;
+      const by={};list.forEach(r=>(by[r.dept]=by[r.dept]||[]).push(r));
+      for(const d of Object.keys(by).sort((a,b)=>(a===HOTEL?-1:b===HOTEL?1:by[b].length-by[a].length||a.localeCompare(b)))){
+        h+=`<tr class="grp"><td colspan="8">${d===HOTEL?HOTEL:'<bdi>'+htmlEsc(d)+'</bdi>'} <span class="mut">(${by[d].length})</span></td></tr>`;
+        by[d].sort((a,b)=>String(a.acct).localeCompare(String(b.acct))).forEach(r=>{
+          const k=[r.t,r.dept,r.acct,r.m,r.basis,r.lbl].join('|');
+  h+=`<tr${pickRow(k)} data-v="${r.act??''}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(codes[r.dept+'|'+r.acct]||'—')}</bdi></td><td class="ac">${r.ui?r.acct:'<bdi>'+htmlEsc(r.acct)+'</bdi>'}</td><td class="tl">${r.basis||'—'}</td><td>${f(r.act)}</td><td>${f(r.ref)}</td><td class="${cls(r)}">${sg(r.diff)}</td><td class="${cls(r)}">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(1)+'%'}</td></tr>`});
+      }
+    }
   }
   $('#an').innerHTML=h;
   pickSync();

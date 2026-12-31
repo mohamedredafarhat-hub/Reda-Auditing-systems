@@ -57,11 +57,10 @@ function pickSync(){
     const all=t.querySelector('[data-pick-all]');if(!all)return;
     const boxes=[...t.querySelectorAll('[data-pick]')],on=boxes.filter(b=>b.checked).length;
     all.checked=on===boxes.length;all.indeterminate=on>0&&on<boxes.length;
-    // a department heading is left out when none of its notes is printed
-    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&!n.matches(g.classList.contains('tg')?'.tg':'.grp');n=n.nextElementSibling)if(!n.classList.contains('grp')&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
+    // a month, type or department heading is left out when none of its notes is printed
+    const rank=r=>r.classList.contains('tm')?0:r.classList.contains('tg')?1:r.classList.contains('grp')?2:3;
+    t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&rank(n)>rank(g);n=n.nextElementSibling)if(rank(n)===3&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
   });
-  // amount totals in the headings of the account lists count the ticked rows
-  document.querySelectorAll('#an tr.tg [data-sum]').forEach(el=>{let t=0;for(let n=el.closest('tr').nextElementSibling;n&&!n.matches('.tg');n=n.nextElementSibling)if(n.dataset.v&&!n.classList.contains('px-skip'))t+=+n.dataset.v;el.textContent=k0(t)});
 }
 $('#pg-review').addEventListener('change',e=>{
   const b=e.target.closest('.an-pick');if(!b)return;
