@@ -81,9 +81,10 @@ function addAccountNotes(P,add){
       add('fr',a.dept,a.name,lab(i),a.s[i],0,last==null?'جديد: أول مرة يظهر':`آخر ظهور: ${lab(last)}`);fresh.add(a.dept+'|'+a.name+'|'+i);break;
     }}
   for(const a of Object.values(ACC)){if(a.g==='Alloc'||a.g==='Unmapped')continue;
-    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0)&&!fresh.has(a.dept+'|'+a.name+'|'+i))add('nz',a.dept,a.name,lab(i),v,0,'الشهر السابق بدون حركة')}}
+    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0)&&!fresh.has(a.dept+'|'+a.name+'|'+i)){const last=IDX.filter(j=>j<i&&a.s[j]).pop();add('nz',a.dept,a.name,lab(i),v,0,last==null?'لم يظهر من قبل في الملفات المحمّلة':`آخر ظهور: ${lab(last)}`)}}}
   const skipped=P.cur.length-can.length,note=$('#fr-note');note.hidden=!skipped;
   note.textContent=skipped?`${tr('شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة')}: ${skipped}`:'';
 }
 Object.assign(EN,{"حسابات جديدة أو عادت للاستخدام":"New or reactivated accounts","حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","الشهر السابق بدون حركة":"Nothing the month before","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked for new accounts because the 12 months before them are not loaded","حساب جديد":"New account","عاد بعد 12 شهرًا أو أكثر":"Back after 12 months or more","إجمالي المبلغ":"Total amount"});
 Object.assign(EN,{"جديد: أول مرة يظهر":"New: first time it appears","آخر ظهور":"Last seen"});
+Object.assign(EN,{"لم يظهر من قبل في الملفات المحمّلة":"Not seen before in the loaded files"});
