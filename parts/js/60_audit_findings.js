@@ -1,3 +1,5 @@
+// note types ticked in the chips; empty means all types
+const anSel=new Set();
 function anomalies(P){
   const inP=i=>P.cur.includes(i),rows=[],HOTEL='الفندق ككل';
   const T={ob:'مصروف أعلى من الموازنة',rb:'إيراد أقل من الموازنة',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',fr:'حسابات جديدة أو عادت للاستخدام',nz:'حسابات لم يكن عليها حركة الشهر السابق',cr:'قاعدة مخصصة'};
@@ -22,17 +24,17 @@ function anomalies(P){
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
   AN_TOTAL=rows.filter(r=>r.t!=='st').length; // stopped posting is information only
-  const sel=$('#an-type').value,all=$('#an-all').checked;let out=[];
+  const picked=anSel.size>0,all=$('#an-all').checked;let out=[];
   // one filter button per rule; same selection as the drop-down
-  const btn=(t,label,n)=>`<button type="button" class="an-chip${t==='st'?' low':''}${sel===t?' on':''}" data-an-type="${t}" aria-pressed="${sel===t}">${label}: ${n}</button>`;
-  $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||t===sel).sort((a,b)=>(a==='st')-(b==='st')).map(t=>btn(t,T[t],counts[t]||0)).join('');
-  for(const t of Object.keys(T)){if(sel?sel!==t:t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||sel===t||t==='cr'?r:r.slice(0,AUDIT_RULES.pl.display.topPerType)))}
+  const btn=(t,label,n)=>`<button type="button" class="an-chip${t==='st'?' low':''}${(t?anSel.has(t):!picked)?' on':''}" data-an-type="${t}" aria-pressed="${t?anSel.has(t):!picked}">${label}: ${n}</button>`;
+  $('#an-sum').innerHTML=btn('','كل الأنواع',AN_TOTAL)+Object.keys(T).filter(t=>counts[t]||anSel.has(t)).sort((a,b)=>(a==='st')-(b==='st')).map(t=>btn(t,T[t],counts[t]||0)).join('');
+  for(const t of Object.keys(T)){if(picked?!anSel.has(t):t==='st')continue;const r=rows.filter(x=>x.t===t).sort((a,b)=>Math.abs(b.diff!=null?b.diff:(b.act||0))-Math.abs(a.diff!=null?a.diff:(a.act||0)));out.push(...(all||anSel.has(t)||t==='cr'?r:r.slice(0,AUDIT_RULES.pl.display.topPerType)))}
   // say so when the table holds fewer notes than the counter, and offer the rest
-  const want=sel?rows.filter(r=>r.t===sel).length:AN_TOTAL,more=$('#an-more');
+  const want=picked?rows.filter(r=>anSel.has(r.t)).length:AN_TOTAL,more=$('#an-more');
   more.hidden=out.length>=want;
   more.innerHTML=out.length>=want?'':`<span>${tr('المعروض')}: <b>${out.length}</b> / <b>${want}</b> (${tr('أكبر 12 من كل نوع')})</span> <button type="button" class="fb-slicer" data-an-showall>${tr('عرض الكل')}</button>`;
   // shown apart and collapsed, unless chosen in the filter
-  const st=sel?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
+  const st=picked?[]:rows.filter(r=>r.t==='st').sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.acct).localeCompare(String(b.acct)));
   $('#an-st-box').style.display=st.length?'':'none';$('#an-st-n').textContent=st.length;
   $('#an-st').innerHTML='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">آخر ترحيل</th></tr>'+st.map(r=>`<tr${pickRow('st|'+r.dept+'|'+r.acct)}>${pickCell('st|'+r.dept+'|'+r.acct)}<td class="tl"><bdi>${htmlEsc(accCodes()[r.dept+'|'+r.acct]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.acct)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.dept)}</bdi></td><td class="tl">${r.m}</td></tr>`).join('');
   const f=v=>v==null?'—':k0(v),sg=v=>v==null?'—':(v>0?'+':'')+k0(v);

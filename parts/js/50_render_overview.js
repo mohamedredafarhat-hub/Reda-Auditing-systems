@@ -4,8 +4,10 @@ function fillM(){
 }
 $('#y').addEventListener('change',()=>{fillM();$('#m').value=0;render()});
 $('#m').addEventListener('change',render);
-$('#an-type').addEventListener('change',()=>anomalies(periods()));$('#an-all').addEventListener('change',()=>anomalies(periods()));
-$('#an-sum').addEventListener('click',e=>{const b=e.target.closest('[data-an-type]');if(!b)return;const s=$('#an-type');s.value=s.value===b.dataset.anType?'':b.dataset.anType;anomalies(periods())});
+$('#an-type').addEventListener('change',e=>{anSel.clear();if(e.target.value)anSel.add(e.target.value);anomalies(periods())});$('#an-all').addEventListener('change',()=>anomalies(periods()));
+$('#an-sum').addEventListener('click',e=>{const b=e.target.closest('[data-an-type]');if(!b)return;// each press ticks or unticks one type; "all types" clears the ticks
+  const t=b.dataset.anType;if(!t)anSel.clear();else if(!anSel.delete(t))anSel.add(t);
+  $('#an-type').value=anSel.size===1?[...anSel][0]:'';anomalies(periods())});
 $('#fb-y').addEventListener('change',()=>{fillFBMonths(0);drawFB()});
 $('#fb-m').addEventListener('change',drawFB);
 $('#wf-mode').addEventListener('change',drawCharts);
