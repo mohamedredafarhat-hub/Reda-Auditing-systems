@@ -7,7 +7,7 @@ const EN={
   "هذه مؤشرات للمراجعة وليست أخطاء مؤكدة": "These are indicators for review, not confirmed errors",
   "التناقضات والملاحظات للفترة الفعلية": "Contradictions and notes for the actual period",
   "لا توجد ملاحظات حسب المعايير الحالية": "No findings under the current criteria",
-  "لوحة مراجعة الأداء المالي للفندق": "Hotel Financial Performance Review Dashboard",
+  "نظام مراجعة الأداء المالي للفندق": "Hotel Financial Performance Review Dashboard",
   "أرقام السنة الفعلية شهرًا بشهر": "actual year figures month by month",
     "البيانات والحسابات والموازنة": "data, accounts and budget",
   "تشخيص التصنيف للفترة الفعلية": "Classification diagnostics for the actual period",

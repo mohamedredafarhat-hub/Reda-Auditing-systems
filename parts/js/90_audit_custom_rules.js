@@ -40,7 +40,7 @@ function crList(){
     d.querySelector('b bdi').textContent=c.rule.name;d.querySelector('.ex').textContent=c.explain||'';d.querySelector('.tx').textContent='“'+c.text+'”';
     d.querySelector('button').addEventListener('click',()=>{CRULES=CRULES.filter(x=>x!==c);saveCR();crList();anomalies(periods())});box.appendChild(d)})}
 function crLang(){$('#cr-q').placeholder=A2('مثال: نبّهني لأي بند رواتب في الغرف يزيد عن الموازنة بأكثر من 15% وبفارق فوق 20 ألف','Example: flag any Rooms payroll item that is more than 15% over budget by at least 20 thousand');
-  $('#cr-copy').textContent='📋 '+A2('نسخ الطلب','Copy prompt');$('#cr-prompt-note').textContent=A2('الصق هذا الطلب في المحادثة التي بنينا فيها اللوحة ليُنفَّذ التعديل بشكل دائم.','Paste this prompt in the chat where we built the dashboard to make the change permanent.');crList()}
+  $('#cr-copy').textContent='📋 '+A2('نسخ الطلب','Copy prompt');$('#cr-prompt-note').textContent=A2('الصق هذا الطلب في المحادثة التي أُنشئ فيها النظام ليُنفَّذ التعديل بشكل دائم.','Paste this prompt in the chat where we built the dashboard to make the change permanent.');crList()}
 const setCrBusy=b=>{$('#cr-apply .cr-l').style.display=b?'none':'';$('#cr-apply .cr-s').style.display=b?'':'none'};
 async function crApply(){
   const q=$('#cr-q').value.trim(),st=$('#cr-status');if(!q)return;

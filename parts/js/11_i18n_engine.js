@@ -8,7 +8,7 @@ const tr=t=>LANG==='en'?trEn(t):t;
 const ORIG=new WeakMap(),ARX=/[\u0600-\u06FF]/;
 function applyLang(){
   const r=document.documentElement;r.lang=LANG;r.dir=LANG==='en'?'ltr':'rtl';
-  document.title=LANG==='en'?EN['لوحة مراجعة الأداء المالي للفندق']:'لوحة مراجعة الأداء المالي للفندق';
+  document.title=LANG==='en'?EN['نظام مراجعة الأداء المالي للفندق']:'نظام مراجعة الأداء المالي للفندق';
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
   trTree(document.body);
 }
