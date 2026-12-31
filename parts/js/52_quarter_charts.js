@@ -35,7 +35,7 @@ function qDraw(id,labels,prev,cur,bud,y,isPct){
   const k=qColors(),rtl=document.documentElement.dir==='rtl',f=v=>v==null?'—':isPct?v.toFixed(1)+'%':k0(v);
   const bar=(label,data,color)=>({type:'bar',label,data,backgroundColor:color,order:2,categoryPercentage:.7,barPercentage:1});
   const sets=[bar(String(y-1),prev,k.prev),bar(String(y),cur,k.cur)];
-  if(bud.some(v=>v!=null))sets.push({type:'line',label:tr('الميزانية'),data:bud,borderColor:k.bud,backgroundColor:k.bud,borderWidth:2.5,pointRadius:2,order:1});
+  if(bud.some(v=>v!=null))sets.push({type:'line',label:tr('الموازنة'),data:bud,borderColor:k.bud,backgroundColor:k.bud,borderWidth:2.5,pointRadius:2,order:1});
   qCharts[id]=new Chart(cv,{data:{labels,datasets:sets},plugins:[qLabels],
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:14}},
       scales:{x:{reverse:rtl,grid:{display:false},ticks:{color:k.mut}},y:{beginAtZero:true,position:rtl?'right':'left',grid:{color:k.bd,borderDash:[4,4]},border:{display:false},ticks:{color:k.mut,callback:v=>isPct?v+'%':qShort(v)}}},
@@ -63,6 +63,6 @@ function drawQuarterCharts(){
   deps.forEach((d,n)=>draw('q-d'+n,dval(d)));
 }
 $('#q-mode').addEventListener('change',drawQuarterCharts);
-Object.assign(EN,{"الربع":"Qtr","عرض الرسوم":"Chart period","ربع سنوي":"Quarterly","شهري":"Monthly","الميزانية":"Budget","الإيرادات بالأرباع":"Revenue by quarter","المصروفات التشغيلية بالأرباع":"Operating expenses by quarter","الأقسام بالأرباع":"Departments by quarter","صافي الربح":"Net profit","الإيراد":"Revenue","المصروفات":"Expenses"});
+Object.assign(EN,{"الربع":"Qtr","عرض الرسوم":"Chart period","ربع سنوي":"Quarterly","شهري":"Monthly","الموازنة":"Budget","الإيرادات بالأرباع":"Revenue by quarter","المصروفات التشغيلية بالأرباع":"Operating expenses by quarter","الأقسام بالأرباع":"Departments by quarter","صافي الربح":"Net profit","الإيراد":"Revenue","المصروفات":"Expenses"});
 Object.assign(EN,{"مقارنة الإيرادات":"Revenue comparison","مقارنة المصروفات التشغيلية":"Operating expenses comparison","مقارنة الأقسام":"Department comparison","المطاعم":"Restaurants","القاعات":"Ballrooms","يوضح توزيع كل جنيه إيراد بين بنود التشغيل والربح الإجمالي لكل فترة.":"How each pound of revenue splits between operating items and gross profit, per period."});
 Object.assign(EN,{"الاتجاه السنوي للإيرادات (بالمليون جنيه)":"Annual revenue trend (EGP millions)"});

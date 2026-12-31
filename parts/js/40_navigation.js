@@ -2,7 +2,7 @@ const SECTIONS=[
   {t:'الأداء المالي',ic:'📊',p:['overview','history','budget']},
   {t:'تحليلات الأغذية والمشروبات',ic:'🍽️',p:['fb']},
   {t:'تحليلات الرواتب',ic:'👥',p:['salaries']},
-  {t:'الميزانية العمومية',ic:'⚖️',p:['bs']},
+  {t:'الميزانية',ic:'⚖️',p:['bs']},
   {t:'إدارة الأصول',ic:'📦',p:['assets']},
   {t:'التدقيق والاستثناءات',ic:'🔎',p:['review']}];
 function homeStat(id){
@@ -20,7 +20,7 @@ function drawHomeKpi(){
   const P=periods(),A=kp(P.cur),Pb=P.cur.filter(i=>BM[i]),gap=HASB&&Pb.length?kp(Pb).net-kp(Pb,BM).net:null;
   $('#home-period').textContent=lab(P.cur[0])+' – '+lab(P.cur[P.cur.length-1]);
   el.innerHTML=[['إجمالي الإيراد',k0(A.rev),'k-rev'],['إجمالي المصروفات',k0(A.exp+A.no),'k-exp'],['الربح الصافي',k0(A.net),'k-pr'],
-    ['فرق صافي الربح عن الميزانية',gap==null?'—':(gap>0?'+':'')+k0(gap),gap==null?'':gap<0?'k-bad':'k-pr'],['ملاحظات المراجعة',k0(AN_TOTAL),'k-mg']]
+    ['فرق صافي الربح عن الموازنة',gap==null?'—':(gap>0?'+':'')+k0(gap),gap==null?'':gap<0?'k-bad':'k-pr'],['ملاحظات المراجعة',k0(AN_TOTAL),'k-mg']]
     .map(([t,v,k])=>`<div class="card ${k}"><div class="mut">${tr(t)}</div><div class="big">${v}</div></div>`).join('');
 }
 function drawHome(){

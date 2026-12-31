@@ -32,12 +32,12 @@ function drawAccountView(){
   $('#av-sum').innerHTML=`${tr('إجمالي المبلغ')}: <b>${k0(total)}</b> | ${tr('متوسط الشهر')}: <b>${k0(ix.length?total/ix.length:0)}</b> | ${tr('شهور بحركة')}: <b>${posted} / ${ix.length}</b>`;
   const k=qColors(),rtl=document.documentElement.dir==='rtl';
   const sets=[{type:'bar',label:tr('الفعلي'),data:act,backgroundColor:k.cur,order:2}];
-  if(bud.some(x=>x!=null))sets.push({type:'line',label:tr('الميزانية'),data:bud,borderColor:k.bud,backgroundColor:k.bud,order:1});
+  if(bud.some(x=>x!=null))sets.push({type:'line',label:tr('الموازنة'),data:bud,borderColor:k.bud,backgroundColor:k.bud,order:1});
   if(typeof Chart!=='undefined')avChart=new Chart($('#av-c'),{data:{labels:groups.map(g=>g.label),datasets:sets},plugins:[qLabels],
     options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:14}},
       scales:{x:{reverse:rtl,grid:{display:false},ticks:{color:k.mut}},y:{beginAtZero:true,position:rtl?'right':'left',grid:{color:k.bd},ticks:{color:k.mut,callback:qShort}}},
       plugins:{qLabels:{},legend:{rtl,labels:{color:k.mut}},tooltip:{rtl,callbacks:{label:c=>`${c.dataset.label}: ${k0(c.raw)}`}}}}});
-  $('#av-t').innerHTML=`<tr><th class="tl">الفترة</th><th>الفعلي</th><th>الفرق</th><th>التغير</th><th>الميزانية</th></tr>`
+  $('#av-t').innerHTML=`<tr><th class="tl">الفترة</th><th>الفعلي</th><th>الفرق</th><th>التغير</th><th>الموازنة</th></tr>`
     +groups.map((g,n)=>{const p=n?act[n-1]:null,d=p==null?null:act[n]-p,pc=p?dl(act[n],p):null;
       return `<tr><td class="tl">${g.label}</td><td>${k0(act[n])}</td><td>${d==null?'—':(d>0?'+':'')+k0(d)}</td><td>${pc==null?'—':(pc>0?'+':'')+pc.toFixed(1)+'%'}</td><td>${bud[n]==null?'—':k0(bud[n])}</td></tr>`}).join('')
     +`<tr class="b"><td class="tl">الإجمالي</td><td>${k0(total)}</td><td></td><td></td><td>${bud.every(x=>x!=null)?k0(bud.reduce((s,x)=>s+x,0)):'—'}</td></tr>`;

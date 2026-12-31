@@ -26,7 +26,7 @@ function drawFB(){
   const share=(v,total)=>total?v/total*100:0;
   $('#fb-note').textContent=`${tr('الفترة المختارة')}: ${periodText} | ${tr('الأيام المسجلة')}: ${current.activeDays} | ${tr('تغطية البيانات اليومية')}: ${FBR[0].key} – ${FBR[FBR.length-1].key} | ${tr('المصدر: جدول Date entry للتفاصيل اليومية، وتصنيف المنافذ من جدول Calculations.')}`+(FBRPT?` | ${tr('تاريخ التقرير')}: ${FBRPT.key}`:'');
   const kpis=[
-    [tr('إجمالي إيراد F&B'),fbMoney(current.revenue),`${tr('نمو عن العام السابق')}: ${comparisonBase?chip(change,false):'—'}${officialBudget?`<br>${tr('مقابل الميزانية')}: ${fbVariance(current.revenue,officialBudget)}`:''}`,'k-rev'],
+    [tr('إجمالي إيراد F&B'),fbMoney(current.revenue),`${tr('نمو عن العام السابق')}: ${comparisonBase?chip(change,false):'—'}${officialBudget?`<br>${tr('مقابل الموازنة')}: ${fbVariance(current.revenue,officialBudget)}`:''}`,'k-rev'],
     [tr('إيراد الطعام'),fbMoney(current.food),`${share(current.food,current.revenue).toFixed(1)}% ${tr('حصة من الإيراد')}`,'k-pr'],
     [tr('إيراد المشروبات'),fbMoney(current.beverage),`${share(current.beverage,current.revenue).toFixed(1)}% ${tr('حصة من الإيراد')}`,'k-mg'],
     [tr('إيرادات أخرى خاصة بـ F&B'),fbMoney(current.other),`${share(current.other,current.revenue).toFixed(1)}% ${tr('حصة من الإيراد')}`,'k-exp'],
@@ -52,9 +52,9 @@ function drawFB(){
     if(movement)insights.push(fbInsight(tr('أعلى تغير بين المنافذ'),movement));
   }
   if(officialBudget){
-    const delta=current.revenue-officialBudget,pct=dl(current.revenue,officialBudget),direction=delta<0?tr('أقل من الميزانية'):tr('أعلى من الميزانية'),pctText=pct==null?'—':`${pct>=0?'+':''}${pct.toFixed(1)}%`;
-    insights.push(fbInsight(tr('مقارنة الميزانية الرسمية'),`${direction} بـ ${Math.abs(delta).toLocaleString('en-US',{maximumFractionDigits:0})} ${LANG==='en'?'EGP':'ج.م.'} (${pctText}).`,delta<0?'warn':'good'));
-  }else insights.push(fbInsight(tr('مقارنة الميزانية الرسمية'),tr('لا تتوفر ميزانية لهذه الفترة في التقرير المحمل.')));
+    const delta=current.revenue-officialBudget,pct=dl(current.revenue,officialBudget),direction=delta<0?tr('أقل من الموازنة'):tr('أعلى من الموازنة'),pctText=pct==null?'—':`${pct>=0?'+':''}${pct.toFixed(1)}%`;
+    insights.push(fbInsight(tr('مقارنة الموازنة الرسمية'),`${direction} بـ ${Math.abs(delta).toLocaleString('en-US',{maximumFractionDigits:0})} ${LANG==='en'?'EGP':'ج.م.'} (${pctText}).`,delta<0?'warn':'good'));
+  }else insights.push(fbInsight(tr('مقارنة الموازنة الرسمية'),tr('لا تتوفر موازنة لهذه الفترة في التقرير المحمل.')));
   if(officialActual!=null){const gap=current.revenue-officialActual,ok=Math.abs(gap)<1;insights.push(fbInsight(tr('مطابقة إجمالي التقرير'),`${ok?tr('متطابق مع إجمالي التقرير'):tr('فرق يحتاج إلى مطابقة')}: ${fx(gap)} ${LANG==='en'?'EGP':'ج.م.'} | ${tr('قيمة التقرير')}: ${fx(officialActual)} ${LANG==='en'?'EGP':'ج.م.'}`,ok?'good':'warn'));}
   const selectedRows=FBR.filter(r=>ix.includes(r.i)),lastSelected=selectedRows[selectedRows.length-1];
   if(summaryMatches&&FBRPT&&lastSelected){const gap=Math.round((FBRPT.date-fbDateParts(lastSelected.key).date)/864e5);if(gap>0)insights.push(fbInsight(tr('اكتمال البيانات اليومية'),`${tr('آخر يوم به حركة مسجلة')}: ${lastSelected.key} | ${tr('تاريخ التقرير')}: ${FBRPT.key} (${gap} ${tr('يوم')}) — ${tr('الأرقام اليومية لا تغطي حتى تاريخ التقرير')}`,'warn'));}

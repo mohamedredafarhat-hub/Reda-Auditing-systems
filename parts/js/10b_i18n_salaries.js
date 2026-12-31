@@ -12,7 +12,7 @@ Object.assign(EN,{
   "الفرق %": "Difference %",
   "الرواتب في P&L % من الإيراد": "P&L payroll % of revenue",
   "ملف الرواتب % من الإيراد": "Salaries file % of revenue",
-  "الميزانية: الرواتب % من الإيراد": "Budget: payroll % of revenue",
+  "الموازنة: الرواتب % من الإيراد": "Budget: payroll % of revenue",
   "لا توجد بيانات المرتب الأساسي للفترة المختارة (شيت Basic Salary يغطي أشهرًا محددة فقط).": "No basic salary data for the selected period (the Basic Salary sheet covers only certain months).",
   "الشهر المعروض": "Month shown",
   "الأشهر التي لها مرتب أساسي": "Months with basic salary",
@@ -31,7 +31,7 @@ Object.assign(EN,{
   "غير موجود في شيت Employes": "Not in the Employes sheet",
   "الفحص": "Check",
   "عدد الحالات": "Number of cases",
-  "مطابقة الرواتب مع P&L ونسبتها من الإيراد والميزانية": "Salaries vs P&L reconciliation, and payroll as % of revenue and budget",
+  "مطابقة الرواتب مع P&L ونسبتها من الإيراد والموازنة": "Salaries vs P&L reconciliation, and payroll as % of revenue and budget",
   "المطابقة حسب قطاع P&L (مجموع الأشهر المقارنة)": "Reconciliation by P&L sector (total of months compared)",
   "فرق الرواتب عن P&L قد يكون طبيعيًا (حصة صاحب العمل في التأمينات، مستحقات، توزيعات). الأرقام نقاط للفحص، والفرق الذي يتجاوز 5% يظهر باللون الأحمر.": "A gap between salaries and P&L can be normal (employer insurance share, accruals, allocations). The figures are points to check; gaps above 5% are shown in red.",
   "المرتب الأساسي مقابل الإضافات": "Basic salary vs extras",
@@ -131,7 +131,7 @@ Object.assign(EN,{
   "القواعد: صافي سالب أو صفر، صافي أقل من 20% من الإجمالي، وتغير الإجمالي 25% أو أكثر (وبفارق 1000 على الأقل) عن الشهر السابق لنفس الموظف.": "Rules: negative or zero net, net below 20% of gross, and gross change of 25% or more (and at least 1,000) versus the same employee's previous month.",
   "→ الصفحة السابقة: تقرير المراجعة": "Previous page: audit report",
   "ملف الرواتب": "Salaries file",
-  "اختر الملفات معًا (البيانات والحسابات والميزانية وملف إيرادات F&B وملف الرواتب)": "Select the files together (data, accounts, budget, F&B revenue file and salaries file)",
+  "اختر الملفات معًا (البيانات والحسابات والموازنة وملف إيرادات F&B وملف الرواتب)": "Select the files together (data, accounts, budget, F&B revenue file and salaries file)",
     "كل الملاحظات": "All findings",
   "باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.": "The other pages need the data file (P&L) and the chart of accounts.",
 });
@@ -150,8 +150,8 @@ Object.assign(EN,{"معيار الزيادة":"Rank increase by","بالنسبة
 
 Object.assign(EN,{"تحليلات الرواتب والأجور": "Payroll Analytics", "توزيع تكلفة الأجور حسب الإدارة": "Payroll Cost Distribution by Department", "أبرز ملاحظات الرواتب": "Key Payroll Observations", "اتجاهات تكلفة الأجور": "Payroll Cost Trends", "نمو الأجور والقوى العاملة حسب الإدارة": "Departmental Payroll and Headcount Growth", "تصنيف زيادات مرتبات الموظفين": "Employee Salary Increase Ranking", "حركة القوى العاملة": "Workforce Movement", "استثناءات تدقيق الرواتب": "Payroll Audit Exceptions", "مطابقة الرواتب ومؤشرات التكلفة": "Payroll Reconciliation and Cost Ratios", "التسوية حسب قطاع P&L (إجمالي أشهر المقارنة)": "Reconciliation by P&L Sector (compared months)", "تحليل المرتب الأساسي والبدلات": "Base Salary and Additional Pay Analysis", "أعلى 10 موظفين حسب نسبة البدلات": "Top 10 Employees by Additional Pay Ratio", "هيكل الأجور حسب المسمى الوظيفي": "Compensation by Job Title", "فحوص سلامة بيانات الموظفين (الوهمية والمكررة)": "Employee Data Integrity Checks (ghost and duplicate records)", "الملخص التنفيذي": "Executive Summary", "تحليل النمو": "Growth Analysis", "التدقيق والفحوص": "Audit and Checks", "المطابقة والأجور": "Reconciliation and Pay", "التنقلات الداخلية": "Internal Transfers"});
 Object.assign(EN,{"لا توجد نتائج":"No results"});
-Object.assign(EN,{"الميزانية العمومية":"Balance sheet","إجمالي الأصول":"Total assets"});
-Object.assign(EN,{"معامل رسم الخدمة":"Service charge factor","رسم الخدمة":"Service charge","إجمالي المرتب مع رسم الخدمة":"Gross pay + service charge","حمّل ملف الميزانية العمومية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge."});
+Object.assign(EN,{"الميزانية":"Balance sheet","إجمالي الأصول":"Total assets"});
+Object.assign(EN,{"معامل رسم الخدمة":"Service charge factor","رسم الخدمة":"Service charge","إجمالي المرتب مع رسم الخدمة":"Gross pay + service charge","حمّل ملف الميزانية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge."});
 
-Object.assign(EN,{"حصيلة رسم الخدمة":"Service charge collected","معامل رسم الخدمة":"Service charge coefficient","إجمالي المرتب مع رسم الخدمة":"Gross salary with service charge","حمّل ملف الميزانية العمومية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge.","شهور بدون رسم خدمة":"Months without service charge","إغلاق":"Close","اضغط على الإدارة لعرض موظفيها.":"Press a department to see its employees.","المبلغ":"Amount"});
+Object.assign(EN,{"حصيلة رسم الخدمة":"Service charge collected","معامل رسم الخدمة":"Service charge coefficient","إجمالي المرتب مع رسم الخدمة":"Gross salary with service charge","حمّل ملف الميزانية لحساب رسم الخدمة.":"Load the balance sheet file to calculate the service charge.","شهور بدون رسم خدمة":"Months without service charge","إغلاق":"Close","اضغط على الإدارة لعرض موظفيها.":"Press a department to see its employees.","المبلغ":"Amount"});
 Object.assign(EN,{"الصافي شامل السلف":"Net including loans","خصومات أخرى":"Other deductions","% من إجمالي الحصيلة":"% of total collected","% من إجمالي المرتب":"% of gross salary","الإدارة / الموظف":"Department / employee","موظف":"employees","اضغط على الإدارة لعرض موظفيها، وعلى الموظف لعرض شهور رسم الخدمة.":"Press a department to see its employees, and an employee to see service charge months."});

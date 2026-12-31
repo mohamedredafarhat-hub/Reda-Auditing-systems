@@ -50,7 +50,7 @@ function slDrawKpi(rows,bm,mon){
   // service charge: coefficient differs by month; months with no balance sheet are left out
   const q={};for(const i of mon)q[i]=slSCRate(i);
   const cov=mon.filter(i=>q[i]!=null),base=cov.reduce((a,i)=>a+SLM.gross(bm[i]),0),sc=cov.reduce((a,i)=>a+SLM.gross(bm[i])*q[i],0),has=cov.length>0;
-  const miss=!has?tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.'):cov.length<mon.length?`<span class="warn">${tr('شهور بدون رسم خدمة')}: ${mon.length-cov.length}</span>`:'';
+  const miss=!has?tr('حمّل ملف الميزانية لحساب رسم الخدمة.'):cov.length<mon.length?`<span class="warn">${tr('شهور بدون رسم خدمة')}: ${mon.length-cov.length}</span>`:'';
   cards.push([tr('حصيلة رسم الخدمة'),has?k0(sc):'—',(has&&base?`${tr('معامل رسم الخدمة')}: <b>${(sc/base).toFixed(3)}</b> `:'')+miss,'k-pr'],[tr('إجمالي المرتب مع رسم الخدمة'),has?k0(tot.earn+sc):'—',miss,'k-rev']);
   cards[1][2]+=`<br>${tr('الصافي شامل السلف')}: <b>${k0(tot.net+tot.loan)}</b>`;
   const keys=['earn','net','tax','ins','ded','loan','head','sc','esc'];
@@ -70,7 +70,7 @@ function slDrawKpiDetail(){
   const table=(h,body)=>`<div class="sc"><table class="sl-exp">${slTbl(h.map(t=>tr(t)),body)}</table></div>`;
   box.hidden=false;
   const needSC=k==='sc'||k==='esc';
-  if(needSC&&!mon.some(i=>q[i]!=null)){box.innerHTML=head+`<div class="sm">${tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.')}</div>`;return}
+  if(needSC&&!mon.some(i=>q[i]!=null)){box.innerHTML=head+`<div class="sm">${tr('حمّل ملف الميزانية لحساب رسم الخدمة.')}</div>`;return}
   // tax, insurance, deductions and loans are measured against the gross salary of the same row;
   // the other cards: department share of the total, employee share of the department
   const ofGross=['tax','ins','ded','loan'].includes(k);
@@ -210,7 +210,7 @@ function slHistory(code){
   let prev=null;
   const S=slSel(),months=e.months.filter(i=>slInRange(i,S)&&slMatchAttr(e.byMonth[i],S)); // follow the page filters
   const body=months.map(i=>{const r=e.byMonth[i],ch=prev?dl(r.earn,prev.earn):null,d=prev?r.earn-prev.earn:null;prev=r;const q=slSCRate(i),sc=q==null?null:r.earn*q;return`<tr>${slTd(slLab(i),'tl')}${slTd(slChip(ch))}${slTd(d==null?'—':`<bdi dir="ltr">${d>0?'+':''}${k0(d)}</bdi>`)}${slTd(k0(r.earn))}${slTd(k0(r.net))}${slTd(k0(r.ded))}${slTd(k0(r.loan))}${slTd(k0(r.tax))}${slTd(k0(r.ins))}${slTd(q==null?'—':q.toFixed(3))}${slTd(sc==null?'—':k0(sc))}${slTd(sc==null?'—':'<b>'+k0(r.earn+sc)+'</b>')}</tr>`});
-  const note=BS.ok?'':`<div class="sm mut">${tr('حمّل ملف الميزانية العمومية لحساب رسم الخدمة.')}</div>`;
+  const note=BS.ok?'':`<div class="sm mut">${tr('حمّل ملف الميزانية لحساب رسم الخدمة.')}</div>`;
   return `${note}<div class="sc"><table>${slTbl(heads,body)}</table></div>`;
 }
 // all employees ranked by increase: top 10 unless expanded; a row opens the salary history

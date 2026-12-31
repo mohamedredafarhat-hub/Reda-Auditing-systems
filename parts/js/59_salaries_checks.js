@@ -11,7 +11,7 @@ function drawSalChecks(rows,bm,mon,S){
   else{
     $('#sl-rec-note').textContent=`${tr('الأشهر المقارنة')}: ${both.map(slLab).join(' | ')} | ${tr('المطابقة تتجاهل فلاتر القطاع والإدارة والقسم الفرعي والموظف.')}`;
     const sal=i=>all[i].reduce((a,r)=>a+r.earn,0);
-    const hd=[tr('الشهر'),tr('إجمالي المرتبات (ملف الرواتب)'),tr('الرواتب في P&L'),tr('الفرق'),tr('الفرق %'),tr('الإيراد'),tr('الرواتب في P&L % من الإيراد'),tr('ملف الرواتب % من الإيراد'),tr('الميزانية: الرواتب % من الإيراد')];
+    const hd=[tr('الشهر'),tr('إجمالي المرتبات (ملف الرواتب)'),tr('الرواتب في P&L'),tr('الفرق'),tr('الفرق %'),tr('الإيراد'),tr('الرواتب في P&L % من الإيراد'),tr('ملف الرواتب % من الإيراد'),tr('الموازنة: الرواتب % من الإيراد')];
     const body=both.map(i=>{const s=sal(i),p=M[i].Payroll||0,rv=M[i].Revenue||0,bp=(BM[i]||{}).Payroll,br=(BM[i]||{}).Revenue;return`<tr>${slTd(slLab(i),'tl')}${slTd(k0(s))}${slTd(k0(p))}${slTd((s-p>=0?'+':'')+k0(s-p))}${slTd(slFlag(p?(s-p)/Math.abs(p)*100:null))}${slTd(k0(rv))}${slTd(slPc(p,rv))}${slTd(slPc(s,rv))}${slTd(br?slPc(bp||0,br):'—')}</tr>`});
     $('#sl-rec').innerHTML=slTbl(hd,body);
     const D={};const g=(k,n)=>D[k]=D[k]||{n,s:0,p:0,rv:0};

@@ -7,7 +7,7 @@ function cleanRule(r){
   const o={name:String(r.name||'Custom rule').slice(0,60),kind:['expense','revenue','all'].includes(r.kind)?r.kind:'all',dept:Array.isArray(r.dept)?r.dept.map(String).slice(0,8):[],account_contains:Array.isArray(r.account_contains)?r.account_contains.map(String).slice(0,8):[],
     measure:CR_M.includes(r.measure)?r.measure:'actual',stat:CR_S.includes(r.stat)?r.stat:'actual_amount',op:r.op==='<'?'<':'>',value:Number(r.value),granularity:r.granularity==='month'?'month':'period',min_amount:Math.abs(Number(r.min_amount))||0};
   if(!isFinite(o.value))return {error:A2('القاعدة بدون قيمة حدّية رقمية.','The rule has no numeric threshold.')};
-  if((o.stat==='amount_diff'||o.stat==='pct_diff')&&o.measure==='actual')return {error:A2('المقارنة تحتاج مرجعًا (الميزانية أو العام الماضي…).','A comparison needs a reference (budget, last year…).')};
+  if((o.stat==='amount_diff'||o.stat==='pct_diff')&&o.measure==='actual')return {error:A2('المقارنة تحتاج مرجعًا (الموازنة أو العام الماضي…).','A comparison needs a reference (budget, last year…).')};
   return {rule:o}}
 function crRows(P){
   const out=[];
@@ -18,7 +18,7 @@ function crRows(P){
     const base=P.cur.filter(i=>M[i]);const units=r.granularity==='month'?base.map(i=>[i]):(base.length?[base]:[]);
     pool.forEach(e=>units.forEach(ix=>{
       let a=sumEnt(e,ix,0),ref=null,basis='';
-      if(r.measure==='vs_budget'){const ib=ix.filter(i=>BM[i]);if(!ib.length)return;a=sumEnt(e,ib,0);ref=sumEnt(e,ib,1);basis='الميزانية'}
+      if(r.measure==='vs_budget'){const ib=ix.filter(i=>BM[i]);if(!ib.length)return;a=sumEnt(e,ib,0);ref=sumEnt(e,ib,1);basis='الموازنة'}
       else if(r.measure==='vs_last_year'){const il=ix.filter(i=>M[i-12]);if(!il.length)return;a=sumEnt(e,il,0);ref=sumEnt(e,il.map(i=>i-12),0);basis='العام الماضي'}
       else if(r.measure==='vs_previous_month'){const n=ix.length,pw=Array.from({length:n},(_,k)=>ix[0]-n+k);if(!pw.every(i=>M[i]))return;ref=sumEnt(e,pw,0);basis='الفترة السابقة'}
       else if(r.measure==='vs_avg6'){const pw=Array.from({length:6},(_,k)=>ix[0]-6+k).filter(i=>M[i]);if(pw.length<4)return;ref=sumEnt(e,pw,0)/pw.length*ix.length;basis='متوسط ستة شهور سابقة'}
@@ -39,7 +39,7 @@ function crList(){
     d.innerHTML='<div class="cr-t"><b><bdi></bdi></b><div class="mut"><bdi class="ex"></bdi></div><div class="mut"><bdi class="tx"></bdi></div></div><button type="button" class="icon-btn" style="padding:2px 8px">✕</button>';
     d.querySelector('b bdi').textContent=c.rule.name;d.querySelector('.ex').textContent=c.explain||'';d.querySelector('.tx').textContent='“'+c.text+'”';
     d.querySelector('button').addEventListener('click',()=>{CRULES=CRULES.filter(x=>x!==c);saveCR();crList();anomalies(periods())});box.appendChild(d)})}
-function crLang(){$('#cr-q').placeholder=A2('مثال: نبّهني لأي بند رواتب في الغرف يزيد عن الميزانية بأكثر من 15% وبفارق فوق 20 ألف','Example: flag any Rooms payroll item that is more than 15% over budget by at least 20 thousand');
+function crLang(){$('#cr-q').placeholder=A2('مثال: نبّهني لأي بند رواتب في الغرف يزيد عن الموازنة بأكثر من 15% وبفارق فوق 20 ألف','Example: flag any Rooms payroll item that is more than 15% over budget by at least 20 thousand');
   $('#cr-copy').textContent='📋 '+A2('نسخ الطلب','Copy prompt');$('#cr-prompt-note').textContent=A2('الصق هذا الطلب في المحادثة التي بنينا فيها اللوحة ليُنفَّذ التعديل بشكل دائم.','Paste this prompt in the chat where we built the dashboard to make the change permanent.');crList()}
 const setCrBusy=b=>{$('#cr-apply .cr-l').style.display=b?'none':'';$('#cr-apply .cr-s').style.display=b?'':'none'};
 async function crApply(){

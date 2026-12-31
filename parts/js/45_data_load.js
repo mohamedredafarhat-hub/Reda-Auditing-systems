@@ -21,7 +21,7 @@ async function load(files){
   $('#b-bud').classList.toggle('ok',!!bud);
   $('#b-fb').classList.toggle('ok',FBR.length>0);
   if((!fact||!lk)&&(SAL.rows.length||AST.ok||BS.ok)){
-    IDX=[];$('#st').innerHTML=`${tr('تم تحميل فقط')}: ${[SAL.rows.length?tr('بيانات الرواتب'):'',AST.ok?tr('بيانات الأصول'):'',BS.ok?tr('الميزانية العمومية'):''].filter(Boolean).join(' + ')} | <span class="warn">${tr('باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.')}</span>`;
+    IDX=[];$('#st').innerHTML=`${tr('تم تحميل فقط')}: ${[SAL.rows.length?tr('بيانات الرواتب'):'',AST.ok?tr('بيانات الأصول'):'',BS.ok?tr('الميزانية'):''].filter(Boolean).join(' + ')} | <span class="warn">${tr('باقي الصفحات تحتاج ملف البيانات (P&L) ودليل الحسابات.')}</span>`;
     dzToggle.style.display='inline-flex';dzToggle.textContent=tr('إخفاء');$('#app').style.display='block';AN_TOTAL=0;go('home');return;
   }
   if(!fact||!lk){$('#st').innerHTML='<span class="neg">لازم تختار الملفين: شيت "P&amp;L" في ملف البيانات وشيت "PL" في ملف الحسابات.</span>';return}
@@ -71,7 +71,7 @@ async function load(files){
   fillM();$('#m').value=0;
   if(REC)$('#st').innerHTML+=` | <span class="warn">${REC} مبلغ اتحسب من معادلة لأن قيمتها المحفوظة مش موجودة في الملف</span>`;
   if(EMP)$('#st').innerHTML+=` | <span class="neg">${EMP} صف مبلغه فاضي ومستبعد — الأرقام ناقصة</span>`;
-  $('#st').innerHTML+=HASB?` | الميزانية: ${nb.toLocaleString('en-US')} صف`+(BREC?` (${BREC} مبلغ اتحسب من معادلة)`:'')+(bun?` | <span class="warn">${bun} صف ميزانية غير مطابق للدليل</span>`:''):' | <span class="warn">لم يتم اختيار ملف الميزانية: بدون مقارنات بالميزانية</span>';
+  $('#st').innerHTML+=HASB?` | الموازنة: ${nb.toLocaleString('en-US')} صف`+(BREC?` (${BREC} مبلغ اتحسب من معادلة)`:'')+(bun?` | <span class="warn">${bun} صف موازنة غير مطابق للدليل</span>`:''):' | <span class="warn">لم يتم اختيار ملف الموازنة: بدون مقارنات بالموازنة</span>';
   if(AST.ok)$('#st').innerHTML+=` | ${tr('بيانات الأصول')}: ${AST.entry.length.toLocaleString('en-US')} ${tr('سطر إدخال')}`;
   if(SAL.rows.length)$('#st').innerHTML+=` | ${tr('بيانات الرواتب')}: ${SAL.rows.length.toLocaleString('en-US')} ${tr('سجل')}`;else if(salError)$('#st').innerHTML+=` | <span class="warn">${htmlEsc(tr(salError))}</span>`;
   dzToggle.style.display='inline-flex';

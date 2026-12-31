@@ -1,6 +1,6 @@
 function anomalies(P){
   const inP=i=>P.cur.includes(i),rows=[],HOTEL='الفندق ككل';
-  const T={ob:'مصروف أعلى من الميزانية',rb:'إيراد أقل من الميزانية',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',fr:'حسابات جديدة أو عادت للاستخدام',nz:'حسابات لم يكن عليها حركة الشهر السابق',cr:'قاعدة مخصصة'};
+  const T={ob:'مصروف أعلى من الموازنة',rb:'إيراد أقل من الموازنة',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',fr:'حسابات جديدة أو عادت للاستخدام',nz:'حسابات لم يكن عليها حركة الشهر السابق',cr:'قاعدة مخصصة'};
   const add=(t,dept,acct,m,act,ref,basis,ui)=>{const ok=act!=null&&ref!=null;rows.push({t,dept,acct,m,act,ref,basis,ui,diff:ok?act-ref:null,pct:ok?dl(act,ref):null})};
   SP.filter(x=>inP(x.i)).forEach(x=>add(x.up?'up':'dn',x.a.dept,x.a.name,lab(x.i),x.v,x.md,'متوسط ستة شهور سابقة'));
   P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>AUDIT_RULES.pl.revenueSwing.percent)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
@@ -17,8 +17,8 @@ function anomalies(P){
     if(bm.length){const per=bm.length>1?lab(bm[0])+' – '+lab(bm[bm.length-1]):lab(bm[0]);
       for(const no in BACC){const b=BACC[no];if(b.g==='Alloc'||b.g==='NonOp')continue;
         const bv=bm.reduce((s,i)=>s+(b.s[i]||0),0),av=bm.reduce((s,i)=>s+((((ACC[no]||{}).s)||{})[i]||0),0),df=av-bv;
-        if(b.g==='Revenue'){if(bv>AUDIT_RULES.pl.revenueUnderBudget.minBudget&&av<AUDIT_RULES.pl.revenueUnderBudget.ratio*bv)add('rb',b.dept,b.name,per,av,bv,'الميزانية')}
-        else if((bv>0&&av>AUDIT_RULES.pl.expenseOverBudget.ratio*bv&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff)||(bv<=0&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff))add('ob',b.dept,b.name,per,av,bv,'الميزانية')}}}
+        if(b.g==='Revenue'){if(bv>AUDIT_RULES.pl.revenueUnderBudget.minBudget&&av<AUDIT_RULES.pl.revenueUnderBudget.ratio*bv)add('rb',b.dept,b.name,per,av,bv,'الموازنة')}
+        else if((bv>0&&av>AUDIT_RULES.pl.expenseOverBudget.ratio*bv&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff)||(bv<=0&&df>AUDIT_RULES.pl.expenseOverBudget.minDiff))add('ob',b.dept,b.name,per,av,bv,'الموازنة')}}}
   crRows(P).forEach(x=>rows.push(x));
   const counts={};rows.forEach(r=>counts[r.t]=(counts[r.t]||0)+1);
   AN_TOTAL=rows.filter(r=>r.t!=='st').length; // stopped posting is information only

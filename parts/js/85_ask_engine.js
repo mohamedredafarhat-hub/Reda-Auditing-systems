@@ -44,11 +44,11 @@ function tbl(rows){
   if(!rows.length)return '';const hb=HASB&&rows.some(r=>r.b!=null);
   const f=(r,v)=>v==null?'—':(r.pct?v.toFixed(2)+'%':k0(v));
   const vr=(r,a,b)=>{if(a==null||b==null)return '<td>—</td><td>—</td>';const d=a-b,p=r.pct?null:dl(a,b),c=(d>=0)!==r.inv?'pos':'neg';return `<td class="${c}">${d>0?'+':''}${r.pct?d.toFixed(2)+' pts':k0(d)}</td><td class="${c}">${p==null?'—':(p>0?'+':'')+p.toFixed(1)+'%'}</td>`};
-  let h='<div class="sc"><table><tr><th class="tl">'+A2('البند','Item')+'</th><th>'+A2('الفعلي','Actual')+'</th>'+(hb?'<th>'+A2('الميزانية','Budget')+'</th><th>'+A2('الفرق','Var.')+'</th><th>%</th>':'')+'<th>'+A2('العام الماضي','Last year')+'</th><th>'+A2('الفرق','Var.')+'</th><th>%</th></tr>';
+  let h='<div class="sc"><table><tr><th class="tl">'+A2('البند','Item')+'</th><th>'+A2('الفعلي','Actual')+'</th>'+(hb?'<th>'+A2('الموازنة','Budget')+'</th><th>'+A2('الفرق','Var.')+'</th><th>%</th>':'')+'<th>'+A2('العام الماضي','Last year')+'</th><th>'+A2('الفرق','Var.')+'</th><th>%</th></tr>';
   rows.forEach(r=>{const B=hb?vr(r,r.aB,r.b):'',L=vr(r,r.aL,r.l);
     h+=`<tr><td class="tl">${r.html||htmlEsc(r.label)}</td><td>${f(r,r.a)}</td>`+(hb?`<td>${f(r,r.b)}</td>${B}`:'')+`<td>${f(r,r.l)}</td>${L}</tr>`;
-    PL.push(r.label+': '+A2('الفعلي','actual')+' '+f(r,r.a)+(r.b!=null?', '+A2('الميزانية','budget')+' '+f(r,r.b):'')+(r.l!=null?', '+A2('العام الماضي','last year')+' '+f(r,r.l):''))});
-  h+='</table></div>';if(rows.some(r=>r.part))h+='<div class="sm">'+A2('الميزانية متاحة لبعض أشهر الفترة فقط، والفرق محسوب على نفس الأشهر.','The budget covers only some months of the period; variances use the same months.')+'</div>';return h}
+    PL.push(r.label+': '+A2('الفعلي','actual')+' '+f(r,r.a)+(r.b!=null?', '+A2('الموازنة','budget')+' '+f(r,r.b):'')+(r.l!=null?', '+A2('العام الماضي','last year')+' '+f(r,r.l):''))});
+  h+='</table></div>';if(rows.some(r=>r.part))h+='<div class="sm">'+A2('الموازنة متاحة لبعض أشهر الفترة فقط، والفرق محسوب على نفس الأشهر.','The budget covers only some months of the period; variances use the same months.')+'</div>';return h}
 function rankTbl(items,refLabel){
   let h='<div class="sc"><table><tr><th class="tl">'+A2('القسم','Department')+'</th><th class="tl">'+A2('الحساب','Account')+'</th><th>'+A2('الفعلي','Actual')+'</th><th>'+refLabel+'</th><th>'+A2('الفرق','Var.')+'</th><th>%</th></tr>';
   items.forEach(o=>{const c=(o.d>=0)!==o.inv?'pos':'neg',p=dl(o.a,o.r);
@@ -60,7 +60,7 @@ function answer(q){
   const per=parsePer(text,words);
   if(per&&!per.ix.length)return {html:`<div class="ask-und">${A2('لا توجد بيانات للفترة','No data for the period')}: <b>${htmlEsc(per.label)}</b></div>`,plain:''};
   const ix=per?per.ix:P0.cur.filter(i=>M[i]),label=per?per.label:(ix.length>1?lab(ix[0])+' – '+lab(ix[ix.length-1]):lab(ix[0]));
-  const wantB=/budget|ميزاني/.test(text),wantL=/last year|previous year|prior year|\byoy\b|العام الماضي|السنه الماضيه|السنه السابقه|العام السابق/.test(text);
+  const wantB=/budget|ميزاني|موازن/.test(text),wantL=/last year|previous year|prior year|\byoy\b|العام الماضي|السنه الماضيه|السنه السابقه|العام السابق/.test(text);
   const topN=/\btop\b|biggest|largest|highest|most|اعلي|اكبر|ابرز|اكثر/.test(text),up=/increase|rise|rose|overrun|over budget|above|exceed|زياد|ارتفاع|تجاوز|زاد/.test(text),down=/decrease|drop|fell|below|under|shortfall|lowest|انخفاض|نقص|اقل|هبوط/.test(text);
   const stopped=/stopp|not posting|inactive|توقف/.test(text),monthly=/monthly|by month|each month|per month|trend|month by month|شهري|كل شهر|اتجاه/.test(text),listing=/breakdown|details|list|accounts|items|بنود|تفاصيل|حسابات/.test(text),summary=/summary|overview|how are we|performance|ملخص|نظره عامه|الاداء/.test(text);
   const revScope=/revenue|income|outlet|sales|ايراد|منافذ/.test(text),nN=(text.match(/(?:top|اعلي|اكبر)\s*(\d+)/)||[])[1],N=Math.min(+nN||10,30);
@@ -86,8 +86,8 @@ function answer(q){
       if(!bx.length){body='<div class="sm">'+A2('لا توجد بيانات للمقارنة في هذه الفترة.','No comparison data for this period.')+'</div>'}
       else{const items=pool.map(e=>{const a=basis==='b'?sumEnt(e,bx,0):sumEnt(e,bx,0),r=basis==='b'?sumEnt(e,bx,1):sumEnt(e,bx.map(i=>i-12),0);return {e,a,r,d:a-r,inv:!revScope}}).filter(o=>o.d!==0);
         const dir=down&&!up?-1:1;items.sort((x,y)=>dir*(y.d-x.d));
-        und.push(basis==='b'?A2('مقابل الميزانية','vs budget'):A2('مقابل العام الماضي','vs last year'));kind=(dir>0?A2('أكبر زيادة','Largest increases'):A2('أكبر انخفاض','Largest decreases'))+' ('+N+')';
-        body=rankTbl(items.slice(0,N),basis==='b'?A2('الميزانية','Budget'):A2('العام الماضي','Last year'))}}
+        und.push(basis==='b'?A2('مقابل الموازنة','vs budget'):A2('مقابل العام الماضي','vs last year'));kind=(dir>0?A2('أكبر زيادة','Largest increases'):A2('أكبر انخفاض','Largest decreases'))+' ('+N+')';
+        body=rankTbl(items.slice(0,N),basis==='b'?A2('الموازنة','Budget'):A2('العام الماضي','Last year'))}}
     else{const items=pool.map(e=>({e,a:sumEnt(e,ix,0),r:null,d:0,inv:!revScope})).filter(o=>o.a!==0).sort((x,y)=>Math.abs(y.a)-Math.abs(x.a)).slice(0,topN?N:30);
       kind=(topN?A2('الأعلى','Top')+' '+N:A2('تفاصيل الحسابات','Account breakdown'));
       body='<div class="sc"><table><tr><th class="tl">'+A2('القسم','Department')+'</th><th class="tl">'+A2('الحساب','Account')+'</th><th>'+A2('الفعلي','Actual')+'</th></tr>'+items.map(o=>{PL.push(o.e.dept+' / '+o.e.name+': '+k0(o.a));return `<tr><td class="tl"><bdi>${htmlEsc(o.e.dept)}</bdi></td><td class="tl"><bdi>${htmlEsc(o.e.name)}</bdi></td><td>${k0(o.a)}</td></tr>`}).join('')+'</table></div>'}}
