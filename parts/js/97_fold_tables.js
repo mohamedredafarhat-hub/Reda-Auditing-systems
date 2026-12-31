@@ -10,7 +10,7 @@ function foldTotal(t){
       return `${tot.cells[0].textContent.trim()}: ${tot.cells[i].textContent.trim()}${head?` (${head})`:''}`;
     }
   }
-  return `${tr('عدد الصفوف')}: ${data.length}`;
+  return `${tr('عدد البنود')}: ${data.length}`;
 }
 function foldTables(){
   document.querySelectorAll('#app table').forEach(t=>{
@@ -36,7 +36,7 @@ function foldTables(){
     if(d.dataset.sig!==sig){d.dataset.sig=sig;label.textContent=tr('عرض الجدول');total.textContent=text}
   });
 }
-Object.assign(EN,{"عدد الصفوف":"Rows","عرض الجدول":"Show table"});
+Object.assign(EN,{"عدد البنود":"Rows","عرض الجدول":"Show table"});
 let foldTimer=null;
 new MutationObserver(()=>{if(!foldTimer)foldTimer=setTimeout(()=>{foldTimer=null;foldTables()},150)}).observe(document.getElementById('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['style','hidden']});
 foldTables();

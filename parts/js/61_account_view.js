@@ -29,7 +29,7 @@ function drawAccountView(){
   const act=groups.map(g=>g.ix.reduce((s,i)=>s+v(i),0)),bud=groups.map(g=>g.ix.every(i=>bv(i)!=null)?g.ix.reduce((s,i)=>s+bv(i),0):null);
   const total=act.reduce((s,x)=>s+x,0),posted=ix.filter(i=>v(i)).length;
   $('#av-name').innerHTML=`<bdi>${avCode(avKey)?avKey+' · ':''}${htmlEsc(a.name)}</bdi> <span class="mut">· <bdi>${htmlEsc(a.dept)}</bdi></span>`;
-  $('#av-sum').innerHTML=`${tr('إجمالي المبلغ')}: <b>${k0(total)}</b> | ${tr('متوسط الشهر')}: <b>${k0(ix.length?total/ix.length:0)}</b> | ${tr('شهور بحركة')}: <b>${posted} / ${ix.length}</b>`;
+  $('#av-sum').innerHTML=`${tr('إجمالي المبلغ')}: <b>${k0(total)}</b> | ${tr('متوسط الشهر')}: <b>${k0(ix.length?total/ix.length:0)}</b> | ${tr('عدد أشهر الحركة')}: <b>${posted} / ${ix.length}</b>`;
   const k=qColors(),rtl=document.documentElement.dir==='rtl';
   const sets=[{type:'bar',label:tr('الفعلي'),data:act,backgroundColor:k.cur,order:2}];
   if(bud.some(x=>x!=null))sets.push({type:'line',label:tr('الموازنة'),data:bud,borderColor:k.bud,backgroundColor:k.bud,order:1});
@@ -45,7 +45,7 @@ function drawAccountView(){
 $('#av-q').addEventListener('input',avSearch);
 $('#av-list').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!b)return;avKey=b.dataset.av;$('#av-q').value='';$('#av-list').innerHTML='';drawAccountView()});
 ['#av-from','#av-to'].forEach(id=>$(id).addEventListener('change',drawAccountView));
-Object.assign(EN,{"حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","عدد الحسابات":"Accounts","إجمالي المبلغ":"Total amount","متابعة حساب":"Follow an account","اكتب اسم الحساب أو الكود":"Type the account name or code","من شهر":"From","إلى شهر":"To","لا توجد نتائج":"No results","اكتب أكثر لتضييق النتائج":"Type more to narrow the results","متوسط الشهر":"Monthly average","شهور بحركة":"Months with entries"});
+Object.assign(EN,{"حسابات بلا حركة في الشهر السابق":"Accounts with nothing posted the month before","عدد الحسابات":"Accounts","إجمالي المبلغ":"Total amount","كشف حركة حساب":"Follow an account","اكتب اسم الحساب أو الكود":"Type the account name or code","من شهر":"From","إلى شهر":"To","لا توجد نتائج":"No results","اكتب أكثر لتضييق النتائج":"Type more to narrow the results","متوسط الشهر":"Monthly average","عدد أشهر الحركة":"Months with entries"});
 
 // every note has a "print" box; unticked notes are left out of Print / PDF. The choice lasts until the page is closed.
 const pickOff=new Set();
@@ -78,13 +78,13 @@ function addAccountNotes(P,add){
     for(const i of can){
       if(!a.s[i]||[...Array(12)].some((_,n)=>a.s[i-n-1]))continue;
       const last=IDX.filter(j=>j<i&&a.s[j]).pop();
-      add('fr',a.dept,a.name,lab(i),a.s[i],0,last==null?'جديد: أول مرة يظهر':`آخر ظهور: ${lab(last)}`);fresh.add(a.dept+'|'+a.name+'|'+i);break;
+      add('fr',a.dept,a.name,lab(i),a.s[i],0,last==null?'حساب مستحدث (أول حركة)':`آخر حركة: ${lab(last)}`);fresh.add(a.dept+'|'+a.name+'|'+i);break;
     }}
   for(const a of Object.values(ACC)){if(a.g==='Alloc'||a.g==='Unmapped')continue;
-    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0)&&!fresh.has(a.dept+'|'+a.name+'|'+i)){const last=IDX.filter(j=>j<i&&a.s[j]).pop();add('nz',a.dept,a.name,lab(i),v,0,last==null?'لم يظهر من قبل في الملفات المحمّلة':`آخر ظهور: ${lab(last)}`)}}}
+    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0)&&!fresh.has(a.dept+'|'+a.name+'|'+i)){const last=IDX.filter(j=>j<i&&a.s[j]).pop();add('nz',a.dept,a.name,lab(i),v,0,last==null?'لا توجد حركة سابقة ضمن البيانات المتاحة':`آخر حركة: ${lab(last)}`)}}}
   const skipped=P.cur.length-can.length,note=$('#fr-note');note.hidden=!skipped;
   note.textContent=skipped?`${tr('شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة')}: ${skipped}`:'';
 }
-Object.assign(EN,{"حسابات جديدة أو عادت للاستخدام":"New or reactivated accounts","حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","الشهر السابق بدون حركة":"Nothing the month before","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked for new accounts because the 12 months before them are not loaded","حساب جديد":"New account","عاد بعد 12 شهرًا أو أكثر":"Back after 12 months or more","إجمالي المبلغ":"Total amount"});
-Object.assign(EN,{"جديد: أول مرة يظهر":"New: first time it appears","آخر ظهور":"Last seen"});
-Object.assign(EN,{"لم يظهر من قبل في الملفات المحمّلة":"Not seen before in the loaded files"});
+Object.assign(EN,{"حسابات مستحدثة أو أُعيد تنشيطها":"New or reactivated accounts","حسابات بلا حركة في الشهر السابق":"Accounts with nothing posted the month before","بلا حركة في الشهر السابق":"Nothing the month before","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked for new accounts because the 12 months before them are not loaded","حساب جديد":"New account","أُعيد تنشيطه بعد 12 شهرًا أو أكثر":"Back after 12 months or more","إجمالي المبلغ":"Total amount"});
+Object.assign(EN,{"حساب مستحدث (أول حركة)":"New account (first entry)","آخر حركة":"Last activity"});
+Object.assign(EN,{"لا توجد حركة سابقة ضمن البيانات المتاحة":"Not seen before in the loaded files"});

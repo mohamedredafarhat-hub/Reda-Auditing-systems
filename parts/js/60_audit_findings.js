@@ -2,7 +2,7 @@
 const anSel=new Set();
 function anomalies(P){
   const inP=i=>P.cur.includes(i),rows=[],HOTEL='الفندق ككل';
-  const T={ob:'مصروف أعلى من الموازنة',rb:'إيراد أقل من الموازنة',up:'ارتفاع مصروف غير معتاد',dn:'انخفاض مفاجئ في المصروف',ng:'قيد سالب كبير',st:'توقف الترحيل: آخر ترحيل',sw:'تغير كبير في إيراد الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',fr:'حسابات جديدة أو عادت للاستخدام',nz:'حسابات لم يكن عليها حركة الشهر السابق',cr:'قاعدة مخصصة'};
+  const T={ob:'تجاوز المصروف للموازنة',rb:'قصور الإيراد عن الموازنة',up:'ارتفاع غير اعتيادي في المصروف',dn:'انخفاض غير اعتيادي في المصروف',ng:'قيد سالب بقيمة جوهرية',st:'توقف الترحيل: آخر ترحيل',sw:'تغير جوهري في إيرادات الفندق',al:'تحويلات غير متوازنة',md:'تغير الحساب عن الشهر السابق',fr:'حسابات مستحدثة أو أُعيد تنشيطها',nz:'حسابات بلا حركة في الشهر السابق',cr:'قاعدة مخصصة'};
   const add=(t,dept,acct,m,act,ref,basis,ui)=>{const ok=act!=null&&ref!=null;rows.push({t,dept,acct,m,act,ref,basis,ui,diff:ok?act-ref:null,pct:ok?dl(act,ref):null})};
   SP.filter(x=>inP(x.i)).forEach(x=>add(x.up?'up':'dn',x.a.dept,x.a.name,lab(x.i),x.v,x.md,'متوسط ستة شهور سابقة'));
   P.cur.filter(i=>M[i-1]).forEach(i=>{const a=sm([i],'Revenue'),b=sm([i-1],'Revenue'),p=dl(a,b);if(p!=null&&Math.abs(p)>AUDIT_RULES.pl.revenueSwing.percent)add('sw',HOTEL,'إجمالي الإيراد',lab(i),a,b,'الشهر السابق',1)});
@@ -45,7 +45,7 @@ function anomalies(P){
   // the month is written once above its notes, not on every row
   const order=P.cur.slice().sort((a,b)=>a-b).map(lab),at=m=>{const n=order.indexOf(m);return n<0?order.length:n};
   const months=[...new Set(out.map(r=>r.m))].sort((a,b)=>at(a)-at(b));
-  const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
+  const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">أساس المقارنة</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
   const single=months.length===1,when=single?months[0]:P.cur.length?lab(Math.min(...P.cur))+' – '+lab(Math.max(...P.cur)):'';
   $('#an').dataset.note=out.length?`${tr(single?'الشهر':'الفترة')}: ${when}`:'';
   let h=head;

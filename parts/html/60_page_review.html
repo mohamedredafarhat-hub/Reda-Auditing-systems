@@ -1,6 +1,6 @@
 <div id="pg-review" style="display:none">
 <div class="card" id="av-card">
-  <h2>متابعة حساب</h2>
+  <h2>كشف حركة حساب</h2>
   <input type="search" id="av-q" autocomplete="off" placeholder="اكتب اسم الحساب أو الكود">
   <div class="fb-slicer-bar" id="av-list"></div>
   <div class="bar"><label>من شهر <select id="av-from"></select></label><label>إلى شهر <select id="av-to"></select></label></div>
@@ -15,7 +15,7 @@
 
 <div class="card">
   <h2>نتائج التدقيق والاستثناءات</h2>
-  <div class="bar" style="margin-bottom:10px"><label>نوع الملاحظة <select id="an-type"><option value="">كل الأنواع</option><option value="ob">مصروف أعلى من الموازنة</option><option value="rb">إيراد أقل من الموازنة</option><option value="up">ارتفاع مصروف غير معتاد</option><option value="dn">انخفاض مفاجئ في المصروف</option><option value="ng">قيد سالب كبير</option><option value="st">توقف الترحيل: آخر ترحيل</option><option value="sw">تغير كبير في إيراد الفندق</option><option value="al">تحويلات غير متوازنة</option><option value="md">تغير الحساب عن الشهر السابق</option><option value="fr">حسابات جديدة أو عادت للاستخدام</option><option value="nz">حسابات لم يكن عليها حركة الشهر السابق</option><option value="cr">قاعدة مخصصة</option></select></label><label><input type="checkbox" id="an-all" checked> عرض كل البنود بدل أعلى 12 لكل نوع</label></div>
+  <div class="bar" style="margin-bottom:10px"><label>نوع الملاحظة <select id="an-type"><option value="">كل الأنواع</option><option value="ob">تجاوز المصروف للموازنة</option><option value="rb">قصور الإيراد عن الموازنة</option><option value="up">ارتفاع غير اعتيادي في المصروف</option><option value="dn">انخفاض غير اعتيادي في المصروف</option><option value="ng">قيد سالب بقيمة جوهرية</option><option value="st">توقف الترحيل: آخر ترحيل</option><option value="sw">تغير جوهري في إيرادات الفندق</option><option value="al">تحويلات غير متوازنة</option><option value="md">تغير الحساب عن الشهر السابق</option><option value="fr">حسابات مستحدثة أو أُعيد تنشيطها</option><option value="nz">حسابات بلا حركة في الشهر السابق</option><option value="cr">قاعدة مخصصة</option></select></label><label><input type="checkbox" id="an-all" checked> عرض كل البنود بدل أعلى 12 لكل نوع</label></div>
   <div id="an-sum"></div>
   <div class="sm warn" id="fr-note" hidden></div>
   <div class="sm" id="an-more" hidden></div>

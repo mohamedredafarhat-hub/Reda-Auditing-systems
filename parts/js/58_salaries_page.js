@@ -51,7 +51,7 @@ function slDrawKpi(rows,bm,mon){
   const q={};for(const i of mon)q[i]=slSCRate(i);
   const cov=mon.filter(i=>q[i]!=null),base=cov.reduce((a,i)=>a+SLM.gross(bm[i]),0),sc=cov.reduce((a,i)=>a+SLM.gross(bm[i])*q[i],0),has=cov.length>0;
   const miss=!has?tr('حمّل ملف الميزانية لحساب رسم الخدمة.'):cov.length<mon.length?`<span class="warn">${tr('شهور بدون رسم خدمة')}: ${mon.length-cov.length}</span>`:'';
-  cards.push([tr('حصيلة رسم الخدمة'),has?k0(sc):'—',(has&&base?`${tr('معامل رسم الخدمة')}: <b>${(sc/base).toFixed(3)}</b> `:'')+miss,'k-pr'],[tr('إجمالي المرتب مع رسم الخدمة'),has?k0(tot.earn+sc):'—',miss,'k-rev']);
+  cards.push([tr('إجمالي رسم الخدمة المحصّل'),has?k0(sc):'—',(has&&base?`${tr('معامل رسم الخدمة')}: <b>${(sc/base).toFixed(3)}</b> `:'')+miss,'k-pr'],[tr('إجمالي المرتب مع رسم الخدمة'),has?k0(tot.earn+sc):'—',miss,'k-rev']);
   cards[1][2]+=`<br>${tr('الصافي شامل السلف')}: <b>${k0(tot.net+tot.loan)}</b>`;
   const keys=['earn','net','tax','ins','ded','loan','head','sc','esc'];
   slKpiData={rows,bm,mon,q,titles:cards.map(c=>c[0]),keys};
@@ -89,7 +89,7 @@ function slDrawKpiDetail(){
   const coef=a=>a.cov?(a.sc/a.cov).toFixed(3):'—';
   const other=a=>a.earn-a.tax-a.ins-a.loan-a.net; // whatever else separates gross from net
   const cols=k==='net'?['إجمالي المرتبات','الضرائب','التأمينات','السلف والقروض','خصومات أخرى','صافي المرتبات','الصافي شامل السلف','%']
-    :k==='sc'?['إجمالي المرتبات','حصيلة رسم الخدمة','معامل رسم الخدمة','% من إجمالي الحصيلة']
+    :k==='sc'?['إجمالي المرتبات','إجمالي رسم الخدمة المحصّل','معامل رسم الخدمة','% من إجمالي الحصيلة']
     :k==='head'?['عدد الموظفين','%']
     :ofGross?['إجمالي المرتبات','المبلغ','% من إجمالي المرتب']
     :['المبلغ','%'];

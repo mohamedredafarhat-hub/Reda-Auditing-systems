@@ -9,8 +9,8 @@ function collectBudgetExceptions(ix){
   for(const no in BACC){
     const b=BACC[no];if(!b||['Alloc','NonOp','Unmapped'].includes(b.g))continue;
     const bv=ix.reduce((s,i)=>s+(b.s[i]||0),0),a=(ACC[no]||{}),av=ix.reduce((s,i)=>s+((a.s||{})[i]||0),0),gap=av-bv;
-    if(b.g==='Revenue'&&bv>AUDIT_RULES.pl.revenueUnderBudget.minBudget&&av<AUDIT_RULES.pl.revenueUnderBudget.ratio*bv)rows.push({b,av,bv,gap,amount:bv-av,reason:tr('الإيراد أقل من الموازنة')});
-    else if(OPX.includes(b.g)&&((bv>0&&av>AUDIT_RULES.pl.expenseOverBudget.ratio*bv&&gap>AUDIT_RULES.pl.expenseOverBudget.minDiff)||(bv<=0&&gap>AUDIT_RULES.pl.expenseOverBudget.minDiff)))rows.push({b,av,bv,gap,amount:gap,reason:tr('مصروف أعلى من الموازنة')});
+    if(b.g==='Revenue'&&bv>AUDIT_RULES.pl.revenueUnderBudget.minBudget&&av<AUDIT_RULES.pl.revenueUnderBudget.ratio*bv)rows.push({b,av,bv,gap,amount:bv-av,reason:tr('القصور الإيراد عن الموازنة')});
+    else if(OPX.includes(b.g)&&((bv>0&&av>AUDIT_RULES.pl.expenseOverBudget.ratio*bv&&gap>AUDIT_RULES.pl.expenseOverBudget.minDiff)||(bv<=0&&gap>AUDIT_RULES.pl.expenseOverBudget.minDiff)))rows.push({b,av,bv,gap,amount:gap,reason:tr('تجاوز المصروف للموازنة')});
   }
   return rows.sort((a,b)=>b.amount-a.amount);
 }
