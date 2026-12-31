@@ -425,3 +425,4 @@ details.fold:not([open])>summary .sl-dept-caret{display:inline-block;transform:r
 @media print{#pg-review tr.px-skip,#pg-review .an-pick-c{display:none!important}}
 #an tr.tg>td{font-size:15px;background:var(--acc-soft);color:var(--acc);font-weight:800;text-align:start}
 #an tr.tm>td{font-size:16px;font-weight:800;text-align:start;border-block-end:2px solid var(--acc)}
+#an th.an-when{font-size:15px;text-align:start}

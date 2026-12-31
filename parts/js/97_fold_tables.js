@@ -1,7 +1,7 @@
 // every other table also folds behind one row stating its total (or its row count when it has no total row)
 const foldOpen=new Set();
 function foldTotal(t){
-  const rows=[...t.rows],data=rows.filter(r=>[...r.cells].some(c=>c.tagName==='TD'));
+  const rows=[...t.rows],data=rows.filter(r=>!r.classList.contains('grp')&&[...r.cells].some(c=>c.tagName==='TD'));
   const tot=[...data].reverse().find(r=>/^\s*[▾▸]?\s*(الإجمالي|إجمالي|المجموع|total|grand total)/i.test(r.cells[0].textContent))||[...data].reverse().find(r=>r.classList.contains('b'));
   if(tot){
     const i=[...tot.cells].findIndex((c,n)=>n&&/\d/.test(c.textContent));
@@ -32,7 +32,7 @@ function foldTables(){
     }
     const hide=!t.querySelector('td')||host.hidden||host.style.display==='none';
     if(d.hidden!==hide)d.hidden=hide;
-    const label=d.querySelector('summary>span>span:last-child'),total=d.querySelector('summary>b'),text=hide?'':foldTotal(t),sig=LANG+text;
+    const label=d.querySelector('summary>span>span:last-child'),total=d.querySelector('summary>b'),text=hide?'':(t.dataset.note?t.dataset.note+' · ':'')+foldTotal(t),sig=LANG+text;
     if(d.dataset.sig!==sig){d.dataset.sig=sig;label.textContent=tr('عرض الجدول');total.textContent=text}
   });
 }

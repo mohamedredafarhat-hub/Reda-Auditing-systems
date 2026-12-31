@@ -44,9 +44,11 @@ function anomalies(P){
   const order=P.cur.slice().sort((a,b)=>a-b).map(lab),at=m=>{const n=order.indexOf(m);return n<0?order.length:n};
   const months=[...new Set(out.map(r=>r.m))].sort((a,b)=>at(a)-at(b));
   const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
-  let h=head;
+  const single=months.length===1,when=single?months[0]:P.cur.length?lab(Math.min(...P.cur))+' – '+lab(Math.max(...P.cur)):'';
+  $('#an').dataset.note=out.length?`${tr(single?'الشهر':'الفترة')}: ${when}`:'';
+  let h=`<tr><th class="an-when" colspan="8">${tr(single?'الشهر':'الفترة')}: ${when}</th></tr>`+head;
   for(const month of months){
-    h+=`<tr class="grp tm"><td colspan="8">${tr('الشهر')}: ${month}</td></tr>`;
+    if(!single)h+=`<tr class="grp tm"><td colspan="8">${tr('الشهر')}: ${month}</td></tr>`;
     const byKind=new Map();out.filter(r=>r.m===month).forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));
     for(const [name,list] of byKind){
       h+=`<tr class="grp tg"><td colspan="8">${name} <span class="mut">(${list.length})</span></td></tr>`;
