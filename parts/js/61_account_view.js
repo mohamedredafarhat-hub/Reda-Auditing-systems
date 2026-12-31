@@ -1,18 +1,3 @@
-// accounts that have an amount this month but had nothing the month before (no percentage can be worked out for them)
-function drawNewAccounts(P){
-  const rows=[];
-  for(const a of Object.values(ACC)){if(a.g==='Alloc'||a.g==='Unmapped')continue;
-    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0))rows.push({a,i,v})}}
-  rows.sort((x,y)=>y.i-x.i||Math.abs(y.v)-Math.abs(x.v));
-  $('#nz-card').hidden=!rows.length;if(!rows.length)return;
-  const sum=rows.reduce((t,r)=>t+r.v,0);
-  $('#nz-sum').innerHTML=`${tr('عدد الحسابات')}: <b>${new Set(rows.map(r=>r.a)).size}</b> | ${tr('إجمالي المبلغ')}: <b>${k0(sum)}</b>`;
-  $('#nz-t').innerHTML=`<tr>${pickHead()}<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الشهر</th><th>المبلغ</th></tr>`
-    +rows.map(r=>{const k=['nz',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)} data-v="${r.v}">${pickCell(k)}<td class="tl"><bdi>${htmlEsc(accCodes()[r.a.dept+'|'+r.a.name]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td></tr>`}).join('')
-    +`<tr class="b"><td class="an-pick-c no-print"></td><td class="tl">الإجمالي</td><td></td><td></td><td></td><td id="nz-total">${k0(sum)}</td></tr>`;
-  pickSync();
-}
-
 // follow one account: search by name or code, choose the months, see the chart and the figures
 let avKey=null,avChart=null;
 const avCode=k=>/^\d+$/.test(k)?k:'';
@@ -75,7 +60,8 @@ function pickSync(){
     // a department heading is left out when none of its notes is printed
     t.querySelectorAll('tr.grp').forEach(g=>{let any=false;for(let n=g.nextElementSibling;n&&!n.matches(g.classList.contains('tg')?'.tg':'.grp');n=n.nextElementSibling)if(!n.classList.contains('grp')&&!n.classList.contains('px-skip'))any=true;g.classList.toggle('px-skip',!any)});
   });
-  const nz=$('#nz-total');if(nz)nz.textContent=k0([...document.querySelectorAll('#nz-t tr[data-v]:not(.px-skip)')].reduce((s,r)=>s+ +r.dataset.v,0));
+  // amount totals in the headings of the account lists count the ticked rows
+  document.querySelectorAll('#an tr.tg [data-sum]').forEach(el=>{let t=0;for(let n=el.closest('tr').nextElementSibling;n&&!n.matches('.tg');n=n.nextElementSibling)if(n.dataset.v&&!n.classList.contains('px-skip'))t+=+n.dataset.v;el.textContent=k0(t)});
 }
 $('#pg-review').addEventListener('change',e=>{
   const b=e.target.closest('.an-pick');if(!b)return;
@@ -85,24 +71,18 @@ $('#pg-review').addEventListener('change',e=>{
 });
 Object.assign(EN,{"طباعة":"Print"});
 
-// accounts used for the first time, or used again after 12 months with no entries
-function drawFreshAccounts(P){
-  // a month can only be judged when the 12 months before it are all loaded
-  const can=P.cur.filter(i=>[...Array(12)].every((_,n)=>M[i-n-1])).sort((a,b)=>a-b),rows=[];
+// New or reactivated accounts, and accounts with nothing posted the month before, are note types like the others
+function addAccountNotes(P,add){
+  // a month can only be judged new/reactivated when the 12 months before it are all loaded
+  const can=P.cur.filter(i=>[...Array(12)].every((_,n)=>M[i-n-1])).sort((a,b)=>a-b),fresh=new Set();
   for(const a of Object.values(ACC)){if(a.g==='Alloc')continue;
     for(const i of can){
       if(!a.s[i]||[...Array(12)].some((_,n)=>a.s[i-n-1]))continue;
-      const before=IDX.filter(j=>j<i&&a.s[j]);
-      rows.push({a,i,v:a.s[i],last:before.length?before[before.length-1]:null,total:P.cur.reduce((t,j)=>t+(a.s[j]||0),0)});break;
+      add('fr',a.dept,a.name,lab(i),a.s[i],0,IDX.some(j=>j<i&&a.s[j])?'عاد بعد 12 شهرًا أو أكثر':'حساب جديد');fresh.add(a.dept+'|'+a.name+'|'+i);break;
     }}
-  $('#fr-card').hidden=!P.cur.length;
-  const skipped=P.cur.length-can.length,codes=accCodes();
-  $('#fr-sum').innerHTML=(can.length?`${tr('عدد الحسابات')}: <b>${rows.length}</b>`:'')
-    +(skipped?` <span class="warn">${tr('شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة')}: ${skipped}</span>`:'');
-  if(!rows.length){$('#fr-t').innerHTML=can.length?`<tr><td class="mut">${tr('لا توجد حسابات.')}</td></tr>`:'';return}
-  rows.sort((x,y)=>y.i-x.i||Math.abs(y.v)-Math.abs(x.v));
-  $('#fr-t').innerHTML=`<tr>${pickHead()}<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الحالة</th><th class="tl">آخر استخدام سابق</th><th class="tl">أول شهر استخدام</th><th>مبلغ أول شهر</th><th>إجمالي الفترة</th></tr>`
-    +rows.map(r=>{const k=['fr',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)}>${pickCell(k)}<td class="tl"><bdi>${htmlEsc(codes[r.a.dept+'|'+r.a.name]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${tr(r.last==null?'حساب جديد':'عاد بعد 12 شهرًا أو أكثر')}</td><td class="tl">${r.last==null?'—':lab(r.last)}</td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td><td>${k0(r.total)}</td></tr>`}).join('');
-  pickSync();
+  for(const a of Object.values(ACC)){if(a.g==='Alloc'||a.g==='Unmapped')continue;
+    for(const i of P.cur){const v=a.s[i]||0;if(M[i-1]&&v&&!(a.s[i-1]||0)&&!fresh.has(a.dept+'|'+a.name+'|'+i))add('nz',a.dept,a.name,lab(i),v,0,'الشهر السابق بدون حركة')}}
+  const skipped=P.cur.length-can.length,note=$('#fr-note');note.hidden=!skipped;
+  note.textContent=skipped?`${tr('شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة')}: ${skipped}`:'';
 }
-Object.assign(EN,{"حسابات جديدة أو عادت للاستخدام":"New or reactivated accounts","حسابات استُخدمت لأول مرة، أو بعد 12 شهرًا بدون حركة.":"Accounts used for the first time, or after 12 months with no entries.","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked because the 12 months before them are not loaded","لا توجد حسابات.":"No accounts.","الحالة":"Status","حساب جديد":"New account","عاد بعد 12 شهرًا أو أكثر":"Back after 12 months or more","آخر استخدام سابق":"Last used before","أول شهر استخدام":"First month used","مبلغ أول شهر":"First month amount","إجمالي الفترة":"Period total"});
+Object.assign(EN,{"حسابات جديدة أو عادت للاستخدام":"New or reactivated accounts","حسابات لم يكن عليها حركة الشهر السابق":"Accounts with nothing posted the month before","الشهر السابق بدون حركة":"Nothing the month before","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked for new accounts because the 12 months before them are not loaded","حساب جديد":"New account","عاد بعد 12 شهرًا أو أكثر":"Back after 12 months or more","إجمالي المبلغ":"Total amount"});
