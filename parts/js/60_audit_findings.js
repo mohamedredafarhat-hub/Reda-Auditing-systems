@@ -11,7 +11,7 @@ function anomalies(P){
   Object.values(ACC).filter(a=>a.g!=='Alloc'&&a.g!=='Unmapped').forEach(a=>P.cur.filter(i=>M[i-1]).forEach(i=>{
     const v=a.s[i]||0,b=a.s[i-1]||0,p=dl(v,b);
     if(p!=null&&Math.abs(p)>=mc.percent&&Math.abs(v-b)>=mc.minDiff&&!SP.some(x=>x.a===a&&x.i===i))add('md',a.dept,a.name,lab(i),v,b,'الشهر السابق')}));
-  drawDeptChange(P);drawNewAccounts(P);drawAccountView();
+  drawDeptChange(P);drawNewAccounts(P);drawFreshAccounts(P);drawAccountView();
   NEG.filter(o=>inP(o.i)).forEach(o=>add('ng',o.dept,o.name,lab(o.i),o.amt,null,''));
   if(HASB){const bm=P.cur.filter(i=>BM[i]);
     if(bm.length){const per=bm.length>1?lab(bm[0])+' – '+lab(bm[bm.length-1]):lab(bm[0]);

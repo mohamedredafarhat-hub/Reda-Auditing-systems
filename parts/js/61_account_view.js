@@ -84,3 +84,25 @@ $('#pg-review').addEventListener('change',e=>{
   pickSync();
 });
 Object.assign(EN,{"طباعة":"Print"});
+
+// accounts used for the first time, or used again after 12 months with no entries
+function drawFreshAccounts(P){
+  // a month can only be judged when the 12 months before it are all loaded
+  const can=P.cur.filter(i=>[...Array(12)].every((_,n)=>M[i-n-1])).sort((a,b)=>a-b),rows=[];
+  for(const a of Object.values(ACC)){if(a.g==='Alloc')continue;
+    for(const i of can){
+      if(!a.s[i]||[...Array(12)].some((_,n)=>a.s[i-n-1]))continue;
+      const before=IDX.filter(j=>j<i&&a.s[j]);
+      rows.push({a,i,v:a.s[i],last:before.length?before[before.length-1]:null,total:P.cur.reduce((t,j)=>t+(a.s[j]||0),0)});break;
+    }}
+  $('#fr-card').hidden=!P.cur.length;
+  const skipped=P.cur.length-can.length,codes=accCodes();
+  $('#fr-sum').innerHTML=(can.length?`${tr('عدد الحسابات')}: <b>${rows.length}</b>`:'')
+    +(skipped?` <span class="warn">${tr('شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة')}: ${skipped}</span>`:'');
+  if(!rows.length){$('#fr-t').innerHTML=can.length?`<tr><td class="mut">${tr('لا توجد حسابات.')}</td></tr>`:'';return}
+  rows.sort((x,y)=>y.i-x.i||Math.abs(y.v)-Math.abs(x.v));
+  $('#fr-t').innerHTML=`<tr>${pickHead()}<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">القسم</th><th class="tl">الحالة</th><th class="tl">آخر استخدام سابق</th><th class="tl">أول شهر استخدام</th><th>مبلغ أول شهر</th><th>إجمالي الفترة</th></tr>`
+    +rows.map(r=>{const k=['fr',r.a.dept,r.a.name,r.i].join('|');return `<tr${pickRow(k)}>${pickCell(k)}<td class="tl"><bdi>${htmlEsc(codes[r.a.dept+'|'+r.a.name]||'—')}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.name)}</bdi></td><td class="tl"><bdi>${htmlEsc(r.a.dept)}</bdi></td><td class="tl">${tr(r.last==null?'حساب جديد':'عاد بعد 12 شهرًا أو أكثر')}</td><td class="tl">${r.last==null?'—':lab(r.last)}</td><td class="tl">${lab(r.i)}</td><td>${k0(r.v)}</td><td>${k0(r.total)}</td></tr>`}).join('');
+  pickSync();
+}
+Object.assign(EN,{"حسابات جديدة أو عادت للاستخدام":"New or reactivated accounts","حسابات استُخدمت لأول مرة، أو بعد 12 شهرًا بدون حركة.":"Accounts used for the first time, or after 12 months with no entries.","شهور لا يمكن فحصها لأن الاثني عشر شهرًا السابقة غير متاحة":"Months that cannot be checked because the 12 months before them are not loaded","لا توجد حسابات.":"No accounts.","الحالة":"Status","حساب جديد":"New account","عاد بعد 12 شهرًا أو أكثر":"Back after 12 months or more","آخر استخدام سابق":"Last used before","أول شهر استخدام":"First month used","مبلغ أول شهر":"First month amount","إجمالي الفترة":"Period total"});
