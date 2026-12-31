@@ -46,7 +46,7 @@ function anomalies(P){
   const head='<tr>'+pickHead()+'<th class="tl">رقم الحساب</th><th class="tl">اسم الحساب</th><th class="tl">مقارنة بـ</th><th>الفعلي</th><th>المرجع</th><th>الفرق</th><th>نسبة الفرق</th></tr>';
   const single=months.length===1,when=single?months[0]:P.cur.length?lab(Math.min(...P.cur))+' – '+lab(Math.max(...P.cur)):'';
   $('#an').dataset.note=out.length?`${tr(single?'الشهر':'الفترة')}: ${when}`:'';
-  let h=`<tr><th class="an-when" colspan="8">${tr(single?'الشهر':'الفترة')}: ${when}</th></tr>`+head;
+  let h=head;
   for(const month of months){
     if(!single)h+=`<tr class="grp tm"><td colspan="8">${tr('الشهر')}: ${month}</td></tr>`;
     const byKind=new Map();out.filter(r=>r.m===month).forEach(r=>(byKind.get(kind(r))||byKind.set(kind(r),[]).get(kind(r))).push(r));

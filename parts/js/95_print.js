@@ -52,6 +52,8 @@ function pxPrint(host){
   out.querySelectorAll('.px-bar').forEach(e=>e.remove());
   out.querySelectorAll('details').forEach(d=>d.open=true);
   out.querySelectorAll('.px-skip,.an-pick-c').forEach(e=>e.remove());
+  const note=host.querySelector('table[data-note]')?.dataset.note;
+  if(note){const n=document.createElement('p');n.textContent=note;out.prepend(n)}
   area.append(h,f,out);document.body.append(area);document.body.classList.add('px-on');
   const img=area.querySelector('img');
   (img&&img.decode?img.decode().catch(()=>{}):Promise.resolve()).then(()=>window.print());
